@@ -36,7 +36,7 @@ command shop {
 }
 ```
 
-> **Status: 0.7.0-SNAPSHOT.** The language, the standard library (menus, items,
+> **Status: 1.0.0.** The language, the standard library (menus, items,
 > databases, saved data, boss bars, sidebars, Vault, PlaceholderAPI, ...), the
 > Paper/Folia platform and the plugin are covered by tests. The core integration
 > probe passes on live Paper and Folia 1.21.11 with both execution backends; see [scope and evidence](docs/integration.md).
@@ -111,7 +111,7 @@ There is no published release yet; build the plugin from source:
 ./gradlew build
 ```
 
-Copy `tachyon-plugin/build/libs/TachyonScript-0.7.0-SNAPSHOT.jar` into `plugins/`
+Copy `tachyon-plugin/build/libs/TachyonScript-1.0.0.jar` into `plugins/`
 on a Paper or Folia 1.21.x server (Java 21), start it, and edit scripts in
 `plugins/TachyonScript/scripts/`. See [docs/plugin.md](docs/plugin.md) for commands,
 permissions and configuration, and the [wiki](wiki/Home.md) for a guided tour.
@@ -123,7 +123,14 @@ permissions and configuration, and the [wiki](wiki/Home.md) for a guided tour.
 tachyon-cli/build/install/tys/bin/tys check plugins/TachyonScript/scripts
 tachyon-cli/build/install/tys/bin/tys dump code my-script.tys
 tachyon-cli/build/install/tys/bin/tys dump passes my-script.tys
+tachyon-cli/build/install/tys/bin/tys security plugins/TachyonScript/scripts
+tachyon-cli/build/install/tys/bin/tys fmt plugins/TachyonScript/scripts
 ```
+
+`tys security` reports what the plugin's security checks would block or warn about, with
+the rule of every finding (exit status 3 when a script would be blocked). `tys fmt`
+re-indents scripts without changing a single token. `tys lsp` is a language server; the
+VS Code extension in [editors/vscode](editors/vscode) starts it and adds highlighting.
 
 `tys check` exits with status 1 when a script has errors, so it can run in CI.
 Use `--no-optimize` or repeat `--disable-pass=<name>` with `check`/`dump` to

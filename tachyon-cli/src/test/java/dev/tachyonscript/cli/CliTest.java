@@ -52,6 +52,30 @@ class CliTest {
     }
 
     @Test
+    void securityShowsWhatWouldBeBlockedAndWhy() throws IOException {
+        script("scripts/alias.tys", "@playerOnly\ncommand frg.define(name: string) { player.performCommand(\"rg define {name}\") }\n");
+        script("scripts/reward.tys", "event player.join {\n    server.dispatch(\"lp user {player.name} parent add vip\")\n}\n");
+        Path folder = directory.resolve("scripts");
+        assertEquals(Cli.OK, run("security", folder.toString()));
+        assertTrue(out().contains("Security: 2 files, 0 blocked, 0 with warnings, 1 advisory note (--notes lists them)"), out());
+        assertFalse(out().contains("alias.tys"), out());
+
+        script("scripts/chat.tys", "event player.chat {\n    server.dispatch(\"say \" + message)\n}\n");
+        out.reset();
+        assertEquals(Cli.BLOCKED, run("security", folder.toString(), "--notes"));
+        String output = out();
+        assertTrue(output.contains("BLOCKED  " + folder.toString().replace('\\', '/') + "/chat.tys"), output);
+        assertTrue(output.contains("2:5 CRITICAL COMMAND_TAINT"), output);
+        assertTrue(output.contains("from: message"), output);
+        assertTrue(output.contains("NOTES  "), output);
+
+        out.reset();
+        assertEquals(Cli.OK, run("security", folder.toString(), "--ignore=command_taint"));
+        assertEquals(Cli.USAGE, run("security", folder.toString(), "--ignore=NOPE"));
+        assertTrue(err().contains("--ignore"), err());
+    }
+
+    @Test
     void reportsErrorsWithLocationsAndSuggestions() throws IOException {
         Path file = script("shop.tys", "event player.join {\n    player.sned(\"hi\")\n}\n");
         assertEquals(Cli.COMPILE_ERRORS, run("check", file.toString()));

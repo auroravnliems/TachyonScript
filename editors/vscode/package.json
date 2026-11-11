@@ -1,0 +1,44 @@
+{
+  "name": "tachyonscript",
+  "displayName": "TachyonScript",
+  "description": "TachyonScript (.tys) for Minecraft servers: highlighting, snippets, and the tys language server (errors, security findings, completion, hover, outline, formatting).",
+  "version": "1.0.0",
+  "publisher": "tachyonscript",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Programming Languages", "Snippets", "Formatters", "Linters"],
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:tachyonscript"],
+  "contributes": {
+    "languages": [{
+      "id": "tachyonscript",
+      "aliases": ["TachyonScript", "tys"],
+      "extensions": [".tys"],
+      "configuration": "./language-configuration.json"
+    }],
+    "grammars": [{
+      "language": "tachyonscript",
+      "scopeName": "source.tachyonscript",
+      "path": "./syntaxes/tachyonscript.tmLanguage.json"
+    }],
+    "snippets": [{ "language": "tachyonscript", "path": "./snippets/tachyonscript.json" }],
+    "configuration": {
+      "title": "TachyonScript",
+      "properties": {
+        "tachyonscript.server.path": {
+          "type": "string",
+          "default": "tys",
+          "markdownDescription": "The `tys` command line tool (`tys` on the PATH, or the full path of `bin/tys.bat` / `bin/tys` from the tys download). It needs Java 21 or newer."
+        },
+        "tachyonscript.server.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start the tys language server for errors, security findings, completion, hover, outline and formatting."
+        }
+      }
+    }
+  },
+  "dependencies": {
+    "vscode-languageclient": "9.0.1"
+  }
+}

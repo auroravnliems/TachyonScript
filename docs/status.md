@@ -2,7 +2,7 @@
 
 What exists today, what is partial, and what is planned. This page is updated with
 every milestone; anything not listed as implemented should be assumed missing.
-Version: 0.7.0-SNAPSHOT (language level 2, IR format 2).
+Version: 1.0.0 (language level 2, IR format 2).
 
 The 2026-10-05 security hotfix retained 0.5.1 at the user's explicit request.
 AI failure policy now defaults to `warn`, including migration from legacy
@@ -33,11 +33,11 @@ memory is bounded. See the [changelog](../CHANGELOG.md) for measurements.
 | Paper/Folia platform | Core probe passed live Paper 1.21.11 build 132 (28 checks) and Folia build 14 (32 checks) with each backend; [scope](integration.md) |
 | Plugin: `/tys`, config, permissions, async reload | Implemented |
 | Addon API | Implemented (may change before 1.0) |
-| CLI (`tys check`, `tys dump`, `tys docs [--wiki]`) | Implemented; pass dumps and optimizer switches |
+| CLI (`tys check`, `tys security`, `tys fmt`, `tys dump`, `tys docs [--wiki]`) | Implemented; pass dumps, optimizer switches, offline security report |
 | Documentation: `docs/`, GitHub wiki in `wiki/` (every example compiled by the tests) | Implemented |
 | JMH benchmarks | Implemented ([results](benchmarks.md)) |
 | Bytecode backend | Implemented, opt-in (`runtime.backend: bytecode`); the interpreter stays the default |
-| Language server, formatter | Planned |
+| Language server, formatter | Implemented: `tys lsp` (diagnostics with security findings, completion, hover, outline, formatting), `tys fmt`, VS Code extension in `editors/vscode`; no go-to-definition or rename yet |
 
 ## Language
 
@@ -108,4 +108,4 @@ memory is bounded. See the [changelog](../CHANGELOG.md) for measurements.
 1. Extend the live Folia probe to player clients/menus, integrations and load; observe the new CI matrix.
 2. Gather live evidence with the bytecode backend before making it the default; broaden
    optimizer coverage as features evolve.
-3. Language server (diagnostics, completion) using the same compiler.
+3. Language server: go-to-definition, rename and type-aware member completion.

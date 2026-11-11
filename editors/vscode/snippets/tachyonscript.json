@@ -1,0 +1,59 @@
+{
+  "Event handler": {
+    "prefix": "event",
+    "body": ["event ${1:player.join} {", "    $0", "}"],
+    "description": "Handle a server event"
+  },
+  "Command": {
+    "prefix": "command",
+    "body": ["@permission(\"${2:myplugin.${1:name}}\")", "@playerOnly", "command ${1:name}(${3:target: Player}) {", "    $0", "}"],
+    "description": "A command with a permission"
+  },
+  "Repeating task": {
+    "prefix": "every",
+    "body": ["every ${1:1} ${2:second} {", "    $0", "}"],
+    "description": "Run code repeatedly"
+  },
+  "Delayed code": {
+    "prefix": "after",
+    "body": ["after ${1:1} ${2:tick} for ${3:player} {", "    $0", "}"],
+    "description": "Run code later on the player's thread"
+  },
+  "Function": {
+    "prefix": "function",
+    "body": ["function ${1:name}(${2:p: Player})${3:: bool} {", "    $0", "}"],
+    "description": "A function"
+  },
+  "Menu": {
+    "prefix": "menu",
+    "body": [
+      "let menu = Menu(${1:3}, \"${2:<gold>Menu}\")",
+      "menu.set(${3:13}, ItemStack(Material.${4:DIAMOND}, 1, \"${5:<aqua>Click me}\"), click => {",
+      "    click.close()",
+      "    $0",
+      "})",
+      "menu.open(${6:player})"
+    ],
+    "description": "A chest menu with a clickable item"
+  },
+  "Player data": {
+    "prefix": "playerdata",
+    "body": ["playerdata var ${1:coins}: ${2:long} = ${3:0L}"],
+    "description": "A value stored for every player"
+  },
+  "Health in two rows": {
+    "prefix": "healthscale",
+    "body": [
+      "every 1 second {",
+      "    for p in server.players {",
+      "        if p.maxHealth > 40 {",
+      "            p.healthScale = 40.0",
+      "        } else {",
+      "            p.healthScaled = false",
+      "        }",
+      "    }",
+      "}"
+    ],
+    "description": "Draw at most two rows of hearts however high max health gets"
+  }
+}

@@ -12,6 +12,10 @@ public final class SecurityMessages {
             return "[TachyonSecurity] " + compact(incident.summary(), 800)
                     + " Inspect: /tys security inspect " + incident.id();
         if (incident.decision().deniesExecution()) return detail(incident, true);
+        // Without findings (a skipped AI review), the summary is what there is to say.
+        if (incident.findings().isEmpty())
+            return "[TachyonSecurity/" + incident.severity() + "] " + incident.file() + " " + incident.action() + ": "
+                    + compact(incident.summary(), 800) + " — /tys security inspect " + incident.id();
         return "[TachyonSecurity/" + incident.severity() + "] " + incident.file() + " " + incident.action()
                 + ": " + incident.findings().stream().map(f -> f.ruleId() + " @ " + f.location().display())
                     .distinct().limit(3).collect(java.util.stream.Collectors.joining("; "))

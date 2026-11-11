@@ -7,6 +7,15 @@ jmh = "1.37"
 # server provides it (and Adventure) at runtime.
 paper = "1.21.11-R0.1-SNAPSHOT"
 asm = "9.10.1"
+# Optional plugin APIs, compiled against but never bundled (see docs/dependencies.md).
+nexo = "1.29.1"
+oraxen = "1.220.1"
+itemsadder = "4.0.18-beta-10"
+packetevents = "2.14.0"
+mythic = "5.13.0"
+# Annotation types referenced by the plugin APIs above (Nexo is written in Kotlin); compile only.
+kotlin-stdlib = "2.2.20"
+jetbrains-annotations = "26.0.2"
 
 [libraries]
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
@@ -19,3 +28,11 @@ asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
 asm-util = { module = "org.ow2.asm:asm-util", version.ref = "asm" }
 # The SQLite driver Paper ships with (tests only: on a server Paper provides it).
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version = "3.49.1.0" }
+nexo = { module = "com.nexomc:nexo", version.ref = "nexo" }
+oraxen = { module = "io.th0rgal:oraxen", version.ref = "oraxen" }
+itemsadder-api = { module = "beer.devs:itemsadder-api", version.ref = "itemsadder" }
+packetevents-api = { module = "com.github.retrooper:packetevents-api", version.ref = "packetevents" }
+packetevents-spigot = { module = "com.github.retrooper:packetevents-spigot", version.ref = "packetevents" }
+mythic-dist = { module = "io.lumine:Mythic-Dist", version.ref = "mythic" }
+kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin-stdlib" }
+jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "jetbrains-annotations" }

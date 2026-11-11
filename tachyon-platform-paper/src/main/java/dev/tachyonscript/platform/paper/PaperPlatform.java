@@ -12,6 +12,7 @@ import dev.tachyonscript.engine.spi.Platform;
 import dev.tachyonscript.engine.spi.PlayerDirectory;
 import dev.tachyonscript.engine.spi.Scheduler;
 import dev.tachyonscript.platform.paper.generated.GeneratedBindings;
+import dev.tachyonscript.platform.paper.integration.Integrations;
 import dev.tachyonscript.platform.paper.lib.MenuListener;
 import dev.tachyonscript.runtime.spi.TextService;
 import dev.tachyonscript.stdlib.StandardLibrary;
@@ -120,10 +121,15 @@ public final class PaperPlatform implements Platform {
         context.attach(engine);
         Bukkit.getPluginManager().registerEvents(new MenuListener(), plugin);
         Bukkit.getPluginManager().registerEvents(context.metadata(), plugin);
+        Integrations.start(plugin, context);
     }
 
     /** Removes every listener (plugin disable). */
     public void shutdown() {
+        Integrations running = Integrations.current();
+        if (running != null) {
+            running.shutdown();
+        }
         context.web().close();
         context.metadata().clear();
         events.unregisterAll();

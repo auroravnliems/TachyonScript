@@ -52,6 +52,16 @@ python validation/integration/run.py --project paper --eula-file /path/to/accept
 `interpreter`). `--seed-security <folder>` copies a security folder into the server first
 and adds a check that it was recovered, for example one damaged by an older version.
 
+`--ai-stub` enables the AI reviewer against a loopback stand-in configured like Groq's free
+plan (`provider: gpt-oss`, `max-request-bytes: 14336`, `max-output-tokens: 3072`). The
+stand-in refuses the first request with HTTP 429 and `Retry-After: 61`, the second with
+`Retry-After: 2`, and approves the rest. The server stays up until a review is approved after
+the long pause, and the run checks that the provider name only warns, that the alert
+announces the resume, that the short pause was waited out and that the deferred review
+resumed without a reload (`ai_stub_requests` in `result.json` lists every request). While AI
+review is enabled the engine refuses loads on the tick thread, so the probe checks that
+refusal and then reloads off the tick thread, as `/tys reload` does.
+
 On Windows use `gradlew.bat`; `--java` accepts an explicit Java executable. An
 existing EULA file must contain `eula=true`. `--accept-eula` is also available for
 an operator or CI environment that explicitly accepts the Minecraft EULA.

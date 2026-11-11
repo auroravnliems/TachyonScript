@@ -61,11 +61,35 @@ public final class SecurityService implements AutoCloseable {
     private final AiReviewCache aiReviews;
     /** Keys of background AI reviews that are running or queued. */
     private final Set<String> inFlight = ConcurrentHashMap.newKeySet();
+    /** Start of the failure text of a revision that cannot be sent with the current limits. */
+    static final String SKIPPED = "AI review skipped for this revision: ";
+    /**
+     * Revisions whose AI review cannot be sent with the current limits (one script too large), by
+     * AI key. Such a revision goes without AI review; it is not an outage and does not pause the
+     * reviews of other scripts, and it is not sent again until the limits change.
+     */
+    private final Map<String, String> skipped = java.util.Collections.synchronizedMap(new LinkedHashMap<>(16, .75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, String> eldest) { return size() > 256; }
+    });
+    /**
+     * Paths decided while the provider was unavailable, so without an AI review, since the last
+     * resume. After a rate limit's pause they go to {@link #onReviewed}: the engine re-checks the
+     * active scripts, which queues their reviews again without waiting for a reload. A later
+     * review of the same path does not remove it: that revision may never activate (an edit that
+     * does not compile), while the one still running has no review.
+     */
+    private final Set<String> deferred = new HashSet<>();
+    /** Runs a task after a delay in nanoseconds (the resume of deferred reviews); tests drive it themselves. */
+    interface Scheduler { void schedule(Runnable task, long delayNanos); }
+    private final Scheduler scheduler;
+    private java.util.concurrent.ScheduledThreadPoolExecutor resumer;
+    private boolean resumeScheduled;
     private ThreadPoolExecutor reviewers;
     private volatile Consumer<Set<String>> reviewed = paths -> { };
     private volatile boolean closed;
     private final LongSupplier clock;
     private long aiRetryAt;
+    private java.time.Duration aiPause = java.time.Duration.ofSeconds(60);
     private long aiFailureNoticeAt;
     private boolean aiFailureReported;
     private String aiLastFailure = "";
@@ -76,8 +100,13 @@ public final class SecurityService implements AutoCloseable {
     }
     SecurityService(SecurityOptions options, SecurityAuditStore audit, Consumer<SecurityIncident> notifications,
                     Consumer<String> errors, LongSupplier clock) throws IOException {
+        this(options, audit, notifications, errors, clock, null);
+    }
+    SecurityService(SecurityOptions options, SecurityAuditStore audit, Consumer<SecurityIncident> notifications,
+                    Consumer<String> errors, LongSupplier clock, Scheduler scheduler) throws IOException {
         this.options = options; this.audit = audit; this.notifications = notifications; this.errors = errors;
         this.clock = clock;
+        this.scheduler = scheduler != null ? scheduler : this::scheduleOnResumer;
         qwen = new QwenSecurityProvider(options);
         discord = new DiscordSecurityNotifier(options.discord(), audit.folder(), this::discordFailure, id -> audit.incident(id) != null);
         immediateBlocks.addAll(audit.blocked().keySet());
@@ -180,8 +209,11 @@ public final class SecurityService implements AutoCloseable {
                         && (approved || !SecurityPolicyEngine.decide(findings, options).deniesExecution())) {
                     String aiKey = ScriptIdentity.hash(key + "|" + QwenSecurityProvider.fingerprint(options));
                     List<SecurityFinding> stored = aiReviews.get(aiKey);
+                    String skip = skipped.get(aiKey);
                     if (stored != null) {
                         findings.addAll(stored);
+                    } else if (skip != null) {
+                        failure = skip;
                     } else if (!aiLastFailure.isEmpty() && clock.getAsLong() - aiRetryAt < 0) {
                         failure = aiLastFailure;
                     } else if (options.ai().background()) {
@@ -196,21 +228,24 @@ public final class SecurityService implements AutoCloseable {
                             findings.addAll(reviewedFindings);
                             aiLastFailure = "";
                         } catch (IOException | IllegalArgumentException e) {
-                            failure = unavailable(e);
+                            failure = e instanceof ReviewFailure oversized && oversized.oversized() ? skip(aiKey, oversized) : unavailable(e);
                         } catch (InterruptedException e) {
                             Thread.currentThread().interrupt();
                             failure = "Qwen review cancelled.";
                             aiLastFailure = failure;
-                            aiRetryAt = clock.getAsLong() + TimeUnit.SECONDS.toNanos(60);
+                            aiPause = java.time.Duration.ofSeconds(60);
+                            aiRetryAt = clock.getAsLong() + aiPause.toNanos();
                         }
                     }
                 }
-                SecurityDecision decision = approved ? SecurityDecision.WARN
-                        : SecurityPolicyEngine.decide(findings, options);
+                // An approval lets a revision that would be blocked run, still with a warning.
+                SecurityDecision decision = SecurityPolicyEngine.decide(findings, options);
+                if (approved && decision.deniesExecution()) decision = SecurityDecision.WARN;
                 review = new Review(manifest.withoutNodes(), findings, decision, failure);
                 if (failure.isEmpty()) cache.put(key, review);
             }
             reviews.put(source.path(), review);
+            if (!review.failure().isEmpty() && !review.failure().startsWith(SKIPPED)) deferred.add(source.path());
             if (review.decision().deniesExecution()) denied.add(source.path());
             if (!review.failure().isEmpty() && options.ai().required()) pending.add(source.path());
         }
@@ -222,13 +257,82 @@ public final class SecurityService implements AutoCloseable {
         return new Batch(reviews, denied, pending, awaiting, policyVersion);
     }
 
-    /** Records a provider failure for the shared cooldown and returns its safe description. */
+    /**
+     * Records a provider failure for the shared cooldown and returns its safe description. A
+     * provider that asked for a longer pause (an exhausted daily quota) is not asked again before
+     * it, up to six hours.
+     */
     private String unavailable(Exception e) {
         String failure = "Qwen review unavailable: " + (e instanceof ReviewFailure
                 ? e.getMessage() : "request or response could not be validated.");
         aiLastFailure = failure;
-        aiRetryAt = clock.getAsLong() + TimeUnit.SECONDS.toNanos(60);
+        java.time.Duration pause = java.time.Duration.ofSeconds(60);
+        if (e instanceof ReviewFailure provider && provider.retryAfter().compareTo(pause) > 0) {
+            pause = provider.retryAfter().compareTo(java.time.Duration.ofHours(6)) > 0 ? java.time.Duration.ofHours(6) : provider.retryAfter();
+        }
+        aiPause = pause;
+        aiRetryAt = clock.getAsLong() + pause.toNanos();
+        if (e instanceof ReviewFailure provider && provider.rateLimited() && options.ai().background()) scheduleResume();
         return failure;
+    }
+
+    /**
+     * After a provider's rate limit (an exhausted per-minute or daily quota), hands the reviews it
+     * deferred back to the engine once the pause is over. Only background reviews resume like this:
+     * other failures (a wrong key, no credits) do not pass by waiting and are retried by the next
+     * load, and blocking reviews would hold the load lock. Called with the service lock held.
+     */
+    private void scheduleResume() {
+        if (resumeScheduled || closed) return;
+        resumeScheduled = true;
+        try {
+            scheduler.schedule(this::resume, Math.max(0, aiRetryAt - clock.getAsLong()) + TimeUnit.SECONDS.toNanos(1));
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            resumeScheduled = false;
+        }
+    }
+
+    private void resume() {
+        Set<String> paths;
+        synchronized (this) {
+            resumeScheduled = false;
+            if (closed || deferred.isEmpty()) return;
+            // A later rate limit extended the pause.
+            if (!aiLastFailure.isEmpty() && clock.getAsLong() - aiRetryAt < 0) { scheduleResume(); return; }
+            // A revision still without its review after the re-check is deferred again.
+            paths = Set.copyOf(deferred);
+            deferred.clear();
+        }
+        try {
+            reviewed.accept(paths);
+        } catch (RuntimeException e) {
+            errors.accept("Resuming security reviews after a provider rate limit failed; reload the scripts to retry.");
+        }
+    }
+
+    /** The default scheduler: one daemon thread, alive only while a resume is waiting. */
+    private synchronized void scheduleOnResumer(Runnable task, long delayNanos) {
+        if (closed) throw new java.util.concurrent.RejectedExecutionException("Security service closed");
+        if (resumer == null) {
+            resumer = new java.util.concurrent.ScheduledThreadPoolExecutor(1, runnable -> {
+                Thread thread = new Thread(runnable, "TachyonSecurity-Resume");
+                thread.setDaemon(true);
+                return thread;
+            });
+            resumer.setKeepAliveTime(30, TimeUnit.SECONDS);
+            resumer.allowCoreThreadTimeOut(true);
+        }
+        resumer.schedule(task, delayNanos, TimeUnit.NANOSECONDS);
+    }
+
+    /** Remembers a revision whose review cannot be sent with the current limits; only it goes without AI review. */
+    private String skip(String aiKey, ReviewFailure failure) {
+        String reason = failure.getMessage();
+        if (reason.endsWith(".")) reason = reason.substring(0, reason.length() - 1);
+        String text = SKIPPED + reason + ". Deterministic checks still apply" + (options.ai().required()
+                ? "; with failure-policy keep-pending this revision stays held until it fits." : ".");
+        skipped.put(aiKey, text);
+        return text;
     }
 
     /** Queues one AI review (once per exact input); the provider is called outside the service lock. */
@@ -251,7 +355,11 @@ public final class SecurityService implements AutoCloseable {
                 // Reviews queued before an outage was noticed do not each retry the provider.
                 findings = coolingDown ? null : provider.review(manifest, source);
             } catch (IOException | IllegalArgumentException e) {
-                synchronized (this) { unavailable(e); }
+                synchronized (this) {
+                    if (e instanceof ReviewFailure oversized && oversized.oversized()) skip(aiKey, oversized);
+                    // A provider replaced by a configuration reload no longer decides the shared cooldown.
+                    else if (provider == qwen) unavailable(e);
+                }
                 findings = null;
             }
             if (findings != null) {
@@ -269,7 +377,8 @@ public final class SecurityService implements AutoCloseable {
             errors.accept("Background security review failed unexpectedly; the script will be reviewed again on the next load.");
             synchronized (this) {
                 aiLastFailure = "Qwen review failed unexpectedly.";
-                aiRetryAt = clock.getAsLong() + TimeUnit.SECONDS.toNanos(60);
+                aiPause = java.time.Duration.ofSeconds(60);
+                aiRetryAt = clock.getAsLong() + aiPause.toNanos();
             }
         } finally {
             inFlight.remove(aiKey);
@@ -323,6 +432,7 @@ public final class SecurityService implements AutoCloseable {
                 throw new IOException("Stale security review cannot be committed");
         }
         reportAiFailure(batch);
+        reportSkipped(batch);
         Map<String, List<String>> dependents = affectedDependencies(modules, batch.denied());
         for (var entry : batch.reviews().entrySet()) {
             Review review = entry.getValue();
@@ -334,7 +444,7 @@ public final class SecurityService implements AutoCloseable {
             SecurityIncident incident = incident(source, review.decision(), action,
                     review.findings(), review.decision().deniesExecution() ? "Compiler-backed dangerous behavior blocked before activation."
                             : review.decision() == SecurityDecision.WARN ? "Security findings require administrator review."
-                            : "AI advisory recorded below the configured warning confidence threshold.",
+                            : "Advisory notes recorded below the warning level.",
                     dependents.getOrDefault(source.path(), List.of()), "security-policy", "");
             record(incident, review.decision().deniesExecution() ? source : null);
         }
@@ -356,7 +466,7 @@ public final class SecurityService implements AutoCloseable {
     }
 
     private void reportAiFailure(Batch batch) {
-        List<Review> unavailable = batch.reviews().values().stream().filter(r -> !r.failure().isEmpty())
+        List<Review> unavailable = batch.reviews().values().stream().filter(r -> !r.failure().isEmpty() && !r.failure().startsWith(SKIPPED))
                 .sorted(java.util.Comparator.comparing(r -> r.manifest().file())).toList();
         long now = clock.getAsLong();
         if (unavailable.isEmpty() || aiFailureReported && now - aiFailureNoticeAt < TimeUnit.MINUTES.toNanos(5)) return;
@@ -366,9 +476,28 @@ public final class SecurityService implements AutoCloseable {
                 : "Deterministic checks remain active; this AI outage does not disable scripts.";
         failure(registeredFile(first.manifest().file()), "API_FAILURE",
                 first.failure() + " Affects " + unavailable.size() + " source revisions in this scan. "
-                        + policy + " Provider retries pause for 60 seconds; repeated alerts are limited to once per 5 minutes.");
+                        + policy + " Provider retries pause for " + describe(aiPause)
+                        + (resumeScheduled ? ", then the deferred reviews resume by themselves" : "")
+                        + "; repeated alerts are limited to once per 5 minutes.");
         aiFailureReported = true;
         aiFailureNoticeAt = now;
+    }
+
+    /** One incident per revision whose AI review was skipped, naming the limit it did not fit. */
+    private void reportSkipped(Batch batch) throws IOException {
+        for (Review review : batch.reviews().values().stream().sorted(java.util.Comparator.comparing(r -> r.manifest().file())).toList()) {
+            if (!review.failure().startsWith(SKIPPED)) continue;
+            SourceFile source = registeredFile(review.manifest().file());
+            if (audit.recorded(review.manifest().scriptId(), source.hash(), "AI_SKIPPED", List.of())) continue;
+            record(incident(source, SecurityDecision.WARN, "AI_SKIPPED", List.of(), review.failure(), List.of(), "security-service", ""), null);
+        }
+    }
+
+    private static String describe(java.time.Duration pause) {
+        long seconds = pause.toSeconds();
+        if (seconds < 120) return seconds + " seconds";
+        if (seconds < 7_200) return seconds / 60 + " minutes";
+        return seconds / 3_600 + " hours";
     }
 
     public static Map<String, List<String>> affectedDependencies(List<BoundModule> modules, Set<String> denied) {
@@ -429,7 +558,9 @@ public final class SecurityService implements AutoCloseable {
         try { replacementDiscord = new DiscordSecurityNotifier(updated.discord(), audit.folder(), this::discordFailure, id -> audit.incident(id) != null); }
         catch (IOException | RuntimeException e) { replacementQwen.close(); throw e; }
         qwen.close(); qwen = replacementQwen; discord = replacementDiscord; options = updated;
-        aiLastFailure = ""; aiFailureReported = false;
+        aiLastFailure = ""; aiFailureReported = false; aiPause = java.time.Duration.ofSeconds(60);
+        // New limits or a new provider may fit what the old ones could not.
+        skipped.clear();
         if (reviewers != null) {
             int threads = updated.ai().maxConcurrentReviews();
             if (threads > reviewers.getMaximumPoolSize()) { reviewers.setMaximumPoolSize(threads); reviewers.setCorePoolSize(threads); }
@@ -452,11 +583,13 @@ public final class SecurityService implements AutoCloseable {
     private synchronized void record(SecurityIncident incident, SourceFile source) throws IOException {
         if (closed) throw new IOException("Security service closed; incident commit cancelled");
         if (incident.decision().deniesExecution()) { immediateBlocks.add(incident.scriptId()); revocation(incident.file()).block(); }
+        // Advisories (notes below the warning level) stay in the audit for /tys security status; nobody is alerted.
+        boolean alert = !incident.action().equals("ADVISORY");
         // Stage only this newly generated, redacted alert. Delivery waits for its exact audit commit.
-        discord.enqueue(incident);
+        if (alert) discord.enqueue(incident);
         audit.append(incident, source);
         // Console/admin delivery is independent of webhook transport availability.
-        try { notifications.accept(incident); } catch (RuntimeException e) { errors.accept("Security administrator notification failed; incident is retained in audit."); }
+        if (alert) try { notifications.accept(incident); } catch (RuntimeException e) { errors.accept("Security administrator notification failed; incident is retained in audit."); }
         discord.ready();
     }
     private void failure(SourceFile source, String action, String summary) {
@@ -480,7 +613,10 @@ public final class SecurityService implements AutoCloseable {
     }
     @Override public void close() {
         closed = true;
-        synchronized (this) { if (reviewers != null) reviewers.shutdownNow(); }
+        synchronized (this) {
+            if (reviewers != null) reviewers.shutdownNow();
+            if (resumer != null) resumer.shutdownNow();
+        }
         qwen.close(); discord.close();
         try { audit.close(); } catch (IOException e) { errors.accept("Cannot close security audit cleanly"); }
     }

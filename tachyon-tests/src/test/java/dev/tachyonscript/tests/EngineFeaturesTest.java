@@ -224,6 +224,27 @@ class EngineFeaturesTest {
     }
 
     @Test
+    void rootCommandsAreNeverGatedByTheServersPermissionLayer() {
+        scripts.put("shop.tys", """
+                @permission("shop.use")
+                command shop() {
+                }
+
+                @permission("shop.buy")
+                command shop.buy(item: string) {
+                }
+
+                @permission("kit.use")
+                command kit() {
+                }
+                """);
+        load();
+        // Typed commands are gated by the server with this value; sub-commands check their own permission.
+        assertEquals("", platform.rootPermission("shop"));
+        assertEquals("", platform.rootPermission("kit"));
+    }
+
+    @Test
     void commandsParseArgumentsAndCheckPermissionsAndCooldowns() {
         scripts.put("commands.tys", """
                 @permission("server.heal")

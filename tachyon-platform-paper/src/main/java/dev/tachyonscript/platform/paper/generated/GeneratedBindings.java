@@ -184,6 +184,19 @@ public final class GeneratedBindings {
         b.bindType(GeneratedTypes.QUATERNION, org.joml.Quaternionf.class);
         b.bindType(GeneratedTypes.BRIGHTNESS, org.bukkit.entity.Display.Brightness.class);
         b.bindType(GeneratedTypes.BOUNDING_BOX, org.bukkit.util.BoundingBox.class);
+        b.bindType(GeneratedTypes.CONTENT_BLOCK_PLACE_EVENT, dev.tachyonscript.platform.paper.integration.event.ContentBlockPlaceEvent.class);
+        b.bindType(GeneratedTypes.CONTENT_BLOCK_BREAK_EVENT, dev.tachyonscript.platform.paper.integration.event.ContentBlockBreakEvent.class);
+        b.bindType(GeneratedTypes.CONTENT_BLOCK_INTERACT_EVENT, dev.tachyonscript.platform.paper.integration.event.ContentBlockInteractEvent.class);
+        b.bindType(GeneratedTypes.CONTENT_FURNITURE_PLACE_EVENT, dev.tachyonscript.platform.paper.integration.event.ContentFurniturePlaceEvent.class);
+        b.bindType(GeneratedTypes.CONTENT_FURNITURE_BREAK_EVENT, dev.tachyonscript.platform.paper.integration.event.ContentFurnitureBreakEvent.class);
+        b.bindType(GeneratedTypes.CONTENT_FURNITURE_INTERACT_EVENT, dev.tachyonscript.platform.paper.integration.event.ContentFurnitureInteractEvent.class);
+        b.bindType(GeneratedTypes.CONTENT_LOADED_EVENT, dev.tachyonscript.platform.paper.integration.event.ContentLoadedEvent.class);
+        b.bindType(GeneratedTypes.MYTHIC_SPAWN_EVENT, dev.tachyonscript.platform.paper.integration.event.MythicSpawnEvent.class);
+        b.bindType(GeneratedTypes.MYTHIC_DEATH_EVENT, dev.tachyonscript.platform.paper.integration.event.MythicDeathEvent.class);
+        b.bindType(GeneratedTypes.VIRTUAL_ENTITY, dev.tachyonscript.platform.paper.integration.packets.VirtualEntity.class);
+        b.bindType(GeneratedTypes.VIRTUAL_CLICK, dev.tachyonscript.platform.paper.integration.packets.VirtualClick.class);
+        b.bindType(GeneratedTypes.PACKET_VIEW, dev.tachyonscript.platform.paper.integration.packets.PacketView.class);
+        b.bindType(GeneratedTypes.PACKET_SUBSCRIPTION, dev.tachyonscript.platform.paper.integration.packets.PacketSubscription.class);
         b.bindKeys(GeneratedTypes.MATERIAL, PaperKeys.keyedEnum(org.bukkit.Material.class));
         b.bindKeys(GeneratedTypes.ENTITY_TYPE, PaperKeys.keyedEnum(org.bukkit.entity.EntityType.class));
         b.bindKeys(GeneratedTypes.SOUND, PaperKeys.registry(io.papermc.paper.registry.RegistryKey.SOUND_EVENT));
@@ -221,6 +234,9 @@ public final class GeneratedBindings {
         PlayerEventsBindings.bind(b, ctx);
         WorldEventsBindings.bind(b, ctx);
         ExtensionsBindings.bind(b, ctx);
+        ContentBindings.bind(b, ctx);
+        MythicBindings.bind(b, ctx);
+        PacketsBindings.bind(b, ctx);
     }
 
     /** The Bukkit event class of every generated event. */
@@ -235,6 +251,9 @@ public final class GeneratedBindings {
         PlayerEventsBindings.events(classes);
         WorldEventsBindings.events(classes);
         ExtensionsBindings.events(classes);
+        ContentBindings.events(classes);
+        MythicBindings.events(classes);
+        PacketsBindings.events(classes);
     }
 
     /** Replaces the built-in constant tables with the contents of the running server's registries. */

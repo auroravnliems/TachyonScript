@@ -70,7 +70,9 @@ to opaque internal identifiers before reporting.
 | --- | --- |
 | Concrete deterministic CRITICAL finding | Automatic quarantine |
 | AI CRITICAL, confidence at least the configured threshold, matching identity/hash, valid compiler node/span, compatible dangerous capability and concrete evidence | Automatic quarantine |
-| HIGH/MEDIUM finding or ungrounded confident AI statement | Warn and retain evidence for administrator review |
+| HIGH/MEDIUM finding (AI: at least the warning confidence) | Warn and retain evidence for administrator review |
+| LOW/INFO finding, or an AI verdict without any finding | Advisory note: kept in the audit and `/tys security status`, nobody is alerted |
+| Rule or category listed in `security.ignored-rules` | Ignored by the decision (still in the audit) |
 | Provider failure or invalid response | Warn by default; deterministic enforcement remains active |
 | Explicit AI failure policy `keep-pending`, or scanner budget failure | Revision remains pending; it cannot activate |
 | Explicit administrator approval | Audited override for the source SHA-256 and reviewed importer/dependency context; compilation and required-provider checks still apply |
@@ -88,6 +90,39 @@ credentials and exfiltration, proven constant infinite loops, scheduling growth 
 reconstructed dangerous commands. The real console native is `server.dispatch`.
 Additional addon capabilities are assigned to resolved declaration IDs, not names
 suggested by an AI response.
+
+### What is not reported (since 0.8.0)
+
+Up to 0.7.1 the analyzer treated every value it could not prove constant as text a player
+typed. On a real server (59 scripts) that warned about 13 scripts and blocked one, and none
+of the 159 findings was a vulnerability. The rules now follow what each value can do:
+
+* **Commands the acting player runs.** `player.performCommand(...)` and `player.chat("/...")`
+  on the command sender, the event's player, a menu viewer or `click.player` run with that
+  player's own permissions: they could type the command themselves. Making *another*
+  player run typed text is still HIGH (LOW behind a permission).
+* **Names, numbers and script constants.** Player names, UUIDs, numbers and values the
+  script itself chose (including `playerdata` it stored) cannot change command syntax:
+  `"lp user {player.name} parent add vip"` is a LOW note, not a warning.
+* **Server-side data.** PlaceholderAPI values and the data files administrators write
+  (`files.read`, menu JSON) are tracked as sources but are not player-typed text; slicing
+  them (`substring`) keeps that classification. Slicing a constant alphabet with received
+  indices still counts as untrusted text.
+* **Ordinary scheduling.** One task per event, click, collection element or finished
+  task, and loops over fixed ranges of at most 100 steps, are normal. A finding needs a
+  `while` loop, a range whose length is typed or received, or a repeating task started
+  from scheduled work.
+* **Permission checks.** `if player.hasPermission("a") || player.hasPermission("b")`,
+  `.op` checks and checks on `click.player` establish a permission boundary.
+* **Server control.** Scheduled restarts (`server.dispatch("restart")`, `server.shutdown()`)
+  are notes; `op` grants without a permission boundary stay CRITICAL, other permission
+  commands with fixed text are HIGH.
+
+What still blocks: text a player typed reaching a console command, SQL, a file write or
+the network without a permission boundary (for example `server.dispatch("say " + message)`),
+`op` and `"*"` grants without one, credentials sent out, path escapes and private
+network targets. `tys security <scripts folder>` runs these checks without a server and
+lists every finding with its rule, so a script can be checked before it is uploaded.
 
 The analysis is conservative and bounded, not a proof that arbitrary code is safe.
 It does not implement a general symbolic solver or infer the meaning of every addon.
@@ -128,6 +163,7 @@ security:
   max-pending-tasks: 1024
   allowed-network-hosts: []
   native-capabilities: {}
+  ignored-rules: [] # rule IDs or categories, e.g. [DYNAMIC_COMMAND]
   ai:
     enabled: false
     failure-policy: warn
@@ -153,6 +189,13 @@ security:
     timeout-ms: 10000
     max-retries: 2
 ```
+
+`ignored-rules` takes rule IDs (`COMMAND_TAINT`, `DYNAMIC_COMMAND`, `SCHEDULING_IN_LOOP`,
+`QWEN_SEMANTIC`, ...) or categories (`EVENT_SPAM`, `COMMAND_INJECTION`, ...). Their findings are
+still analyzed and kept in the audit, but they never warn or block. An unknown name stops the
+security configuration from loading, with a message that names the setting. `tys security
+--ignore=RULE` previews the effect. Changing the AI prompt or the analyzer changes every
+review's identity, so after an update each script is reviewed once more.
 
 The 0.5.1 security hotfix replaces `security.ai.required` with
 `security.ai.failure-policy`. The default `warn` also applies to existing configurations
@@ -195,6 +238,43 @@ diagnostic reasons; response bodies and credentials are never logged. Repeated
 changes. Empty manifests do not need an external review. Null tool-call envelope fields
 are accepted; actual tool/function calls and malformed or partial responses are rejected.
 
+Rate limits (HTTP 429, and 5xx) are retried up to `max-retries` times after the provider's
+`Retry-After`: a background review waits up to 60 seconds per attempt, a load waiting for
+its reviews up to 5 seconds. A provider asking for a longer pause (an exhausted daily
+quota) is not asked again before it, for up to six hours, and the alert says how long. After
+a rate limit's pause, the background reviews it deferred resume by themselves: the scripts
+activated without their review are handed back to the engine, which re-checks them as after
+any late review (a denial revokes them). Other failures (a wrong key, no credits, a server
+error that outlasts the retries, an invalid response) are not resumed by waiting; the next
+load or `security reload` asks again.
+
+### Providers with small limits
+
+Any service offering OpenAI-style chat completions can review: Qwen (DashScope),
+OpenRouter, Groq and others. Some free plans limit the tokens of a single minute (Groq:
+8,000 for `openai/gpt-oss-120b`, counting the requested `max_tokens`), so a request must
+stay small. A script larger than `max-request-bytes` is split into at most
+`max-review-parts` requests. Every request carries the script's declarations (imports,
+exports, handlers, commands, tasks), a share of its reviewable code, and only the
+deterministic findings about that code; a finding about code that is not sent travels on its
+own. One review that fits a single request is sent exactly as before.
+
+A script that cannot fit (its declarations alone exceed the limit, one piece of code with its
+findings does, or it needs more parts) is skipped on its own: it is decided by the
+deterministic checks, a single `AI_SKIPPED` incident names the limit, and it is not sent
+again until the limits change. An HTTP 413 answer is treated the same way. It is not an
+outage and does not pause the reviews of other scripts. With `failure-policy: keep-pending`
+a skipped revision stays pending.
+
+`validation/perf/ReviewRequestPlan.java` measures a configuration before it is used: it
+reviews an archive's scripts through a loopback stand-in and writes every request for each
+candidate limit, so that the tokens can be counted with the provider's tokenizer. For the
+32 scripts of one real server, Groq's free plan fits `max-request-bytes: 14336` with
+`max-output-tokens: 3072` (largest request about 4,200 prompt tokens, 128 requests, every
+script reviewable) and `max-concurrent-reviews: 1`. A first review of such a server spans
+several days of a 200,000-token daily quota; it proceeds by itself, and afterwards only
+changed scripts are sent.
+
 Routine event scheduling no longer generates a warning by itself. Deferred menu/HTTP
 callbacks do not inherit the loop in which they were registered. Actual scheduling
 inside loops or scheduled callbacks and runtime task quotas remain checked.
@@ -204,8 +284,10 @@ quarantine merely by assigning a higher severity. Warnings remain in the audit;
 
 Production provider/webhook endpoints require HTTPS. Literal loopback HTTP endpoints
 are accepted for local protocol tests. Invalid configuration or missing enabled
-credentials fails closed. Values are withheld from configuration errors and debug
-representations. Recognized source credentials and configured API/webhook secrets are
+credentials fails closed, with an error naming the setting and what it accepts (for
+example `security.ai.max-request-bytes must be between 1024 and 4194304`). Values are
+withheld from configuration errors and debug representations; an unset `${VARIABLE}` is
+named only when it looks like a variable name. Recognized source credentials and configured API/webhook secrets are
 masked before review, reporting or alerts. Control and bidirectional override
 characters are neutralized without shifting snippet columns.
 
@@ -221,8 +303,9 @@ into the server configuration and export `OPENROUTER_API_KEY` and
 `TACHYON_SECURITY_DISCORD_WEBHOOK` for that server process. This profile enables both
 integrations; set `security.discord.enabled: false` when no webhook is configured.
 This profile selects `qwen/qwen3-coder`, a 60-second review timeout and a 4096-token
-output budget. `provider: qwen` selects the existing Qwen security reviewer; the
-configured endpoint determines the transport. API keys remain in the environment.
+output budget. `provider: qwen` selects the built-in security reviewer (`openai-compatible`
+names the same reviewer; any other name logs a warning and uses it); the configured
+endpoint determines the service. API keys remain in the environment.
 Endpoint details are documented in the
 [OpenRouter quickstart](https://openrouter.ai/docs/quickstart).
 
@@ -340,7 +423,7 @@ and can still be delivered; upgrading the display does not recreate past alerts.
 .\gradlew.bat :tachyon-plugin:jar
 ```
 
-The packaged artifact is `tachyon-plugin/build/libs/TachyonScript-0.7.0-SNAPSHOT.jar`.
+The packaged artifact is `tachyon-plugin/build/libs/TachyonScript-1.0.0.jar`.
 Script HTTP uses the JDK; the only bundled library, ASM, is relocated.
 
 Tests check compiler/IR/source agreement, multiline/nested calls, Unicode, comments,

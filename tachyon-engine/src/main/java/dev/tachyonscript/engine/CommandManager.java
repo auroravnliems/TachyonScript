@@ -151,8 +151,11 @@ final class CommandManager {
 
         @Override
         public String permission() {
-            BoundCommand.Options options = options();
-            return options == null ? "" : options.permission();
+            // Never gate the root on the server side: a typed command would be refused by the server's own
+            // permission layer (before the script runs, with a generic message, and a different answer than the
+            // one a command run on the player's behalf gets). run() checks the permission of the exact command
+            // or sub-command, shows its @permissionMessage, and completions already hide what the sender lacks.
+            return "";
         }
 
         @Override

@@ -29,6 +29,9 @@ public final class GeneratedLibrary {
         PlayerEventsApi.register(builder);
         WorldEventsApi.register(builder);
         ExtensionsApi.register(builder);
+        ContentApi.register(builder);
+        MythicApi.register(builder);
+        PacketsApi.register(builder);
         GeneratedTypes.keyTables().forEach(builder::keys);
     }
 

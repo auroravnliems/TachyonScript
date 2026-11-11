@@ -1373,6 +1373,152 @@ The console (or a command block) runs a command.
 
 `event` is a [`ServerCommandEvent`](#servercommandevent); the event can be cancelled with `event.cancel()`.
 
+### `content.blockPlace`
+
+A player places a custom block of Nexo, Oraxen or ItemsAdder; cancelling stops the placement.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `id` | `string` | The qualified id, e.g. nexo:ruby_ore. |
+| `provider` | `string` | The plugin: nexo, oraxen or itemsadder. |
+| `block` | `Block` | The placed block. |
+| `item` | `ItemStack` | The item used to place it. |
+
+`event` is a [`ContentBlockPlaceEvent`](#contentblockplaceevent); the event can be cancelled with `event.cancel()`.
+
+```tys
+event content.blockPlace {
+    if content.matches(id, "ruby_ore") && player.world.name != "mine" {
+        event.cancelled = true
+        player.send("<red>Ruby ore only belongs in the mine.")
+    }
+}
+```
+
+### `content.blockBreak`
+
+A player breaks a custom block; cancelling keeps it.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `id` | `string` | The qualified id. |
+| `provider` | `string` | The plugin. |
+| `block` | `Block` | The block. |
+
+`event` is a [`ContentBlockBreakEvent`](#contentblockbreakevent); the event can be cancelled with `event.cancel()`.
+
+### `content.blockInteract`
+
+A player clicks a custom block; cancelling stops the plugin's own action.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `id` | `string` | The qualified id. |
+| `provider` | `string` | The plugin. |
+| `block` | `Block` | The block. |
+| `face` | `BlockFace` | The clicked face. |
+| `item` | `ItemStack?` | The item in the hand, or null. |
+| `hand` | `EquipmentSlot` | HAND or OFF_HAND. |
+
+`event` is a [`ContentBlockInteractEvent`](#contentblockinteractevent); the event can be cancelled with `event.cancel()`.
+
+### `content.furniturePlace`
+
+A player places furniture (its entity already exists); cancelling removes it again.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `id` | `string` | The qualified id. |
+| `provider` | `string` | The plugin. |
+| `entity` | `Entity` | The furniture's main entity. |
+| `item` | `ItemStack?` | The item used, or null. |
+
+`event` is a [`ContentFurniturePlaceEvent`](#contentfurnitureplaceevent); the event can be cancelled with `event.cancel()`.
+
+### `content.furnitureBreak`
+
+A player breaks furniture; cancelling keeps it.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `id` | `string` | The qualified id. |
+| `provider` | `string` | The plugin. |
+| `entity` | `Entity` | The furniture's main entity. |
+
+`event` is a [`ContentFurnitureBreakEvent`](#contentfurniturebreakevent); the event can be cancelled with `event.cancel()`.
+
+### `content.furnitureInteract`
+
+A player clicks furniture; cancelling stops sitting, opening storage and the plugin's other actions.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `id` | `string` | The qualified id. |
+| `provider` | `string` | The plugin. |
+| `entity` | `Entity` | The furniture's main entity. |
+| `item` | `ItemStack?` | The item in the hand, or null. |
+| `hand` | `EquipmentSlot` | HAND or OFF_HAND. |
+
+`event` is a [`ContentFurnitureInteractEvent`](#contentfurnitureinteractevent); the event can be cancelled with `event.cancel()`.
+
+```tys
+event content.furnitureInteract {
+    if content.matches(id, "mailbox") {
+        event.cancelled = true
+        player.send("<gold>You have no mail.")
+    }
+}
+```
+
+### `content.loaded`
+
+A content plugin finished loading or reloading its items (runs off the server thread when the plugin loads in the background).
+
+| Variable | Type | Description |
+|---|---|---|
+| `provider` | `string` | nexo, oraxen, itemsadder or mythic. |
+
+`event` is a [`ContentLoadedEvent`](#contentloadedevent).
+
+### `mythic.spawn`
+
+A MythicMobs mob spawns (command, spawner, script); its level can be changed.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The mob. |
+| `mobType` | `string` | Its MythicMobs type. |
+| `fromSpawner` | `bool` | Whether a MythicMobs spawner spawned it. |
+
+`event` is a [`MythicSpawnEvent`](#mythicspawnevent); the event can be cancelled with `event.cancel()`.
+
+### `mythic.death`
+
+A MythicMobs mob died; its MythicMobs drops can be changed.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The mob. |
+| `mobType` | `string` | Its MythicMobs type. |
+| `level` | `double` | Its level. |
+| `killer` | `LivingEntity?` | The killer, or null. |
+
+`event` is a [`MythicDeathEvent`](#mythicdeathevent).
+
+```tys
+event mythic.death {
+    if mobType == "SkeletonKing" && killer is Player {
+        broadcast("<gold>{(killer as Player).name} defeated the Skeleton King!")
+    }
+}
+```
+
 ## Global functions and properties
 
 ### Top level
@@ -1386,6 +1532,8 @@ The console (or a command block) runs a command.
 | `Brightness(blockLight: int, skyLight: int)` | `Brightness` | A light override; values must be from 0 to 15. |
 | `Color(red: int, green: int, blue: int)` | `Color` | A color from red, green and blue (0 to 255). |
 | `Database(name: string)` | `Database` | A database configured in config.yml (databases: ...). |
+| `Hologram(location: Location, text: Component)` | `VirtualEntity` | A virtual text display facing its viewers, seen by every player in range. Start new lines with the <newline> tag. |
+| `Hologram(location: Location, text: Component, viewer: Player)` | `VirtualEntity` | A hologram only one player sees. |
 | `Inventory(rows: int, title: Component)` | `Inventory` | A new chest inventory with 1 to 6 rows (it belongs to no block). |
 | `Inventory(type: InventoryType, title: Component)` | `Inventory` | A new inventory of a kind (hopper, dispenser, ...). |
 | `ItemStack(material: Material)` | `ItemStack` | One item of a material. |
@@ -1401,6 +1549,8 @@ The console (or a command block) runs a command.
 | `Quaternion(x: double, y: double, z: double, w: double)` | `Quaternion` | Creates and normalizes a finite, nonzero rotation quaternion. |
 | `Sidebar(title: Component)` | `Sidebar` | A scoreboard sidebar (up to 15 lines). It belongs to the script: reloading the script removes it. |
 | `Vector(x: double, y: double, z: double)` | `Vector` | A vector. |
+| `VirtualEntity(type: EntityType, location: Location)` | `VirtualEntity` | A virtual entity that every player in range sees. Errors without PacketEvents. |
+| `VirtualEntity(type: EntityType, location: Location, viewer: Player)` | `VirtualEntity` | A virtual entity only one player sees (until show adds others). |
 | `broadcast(message: Component)` | `void` | Sends a message to every online player and the console. |
 | `broadcast(message: Component, permission: string)` | `void` | Sends a message to every player with a permission (and the console). |
 | `location(world: World, x: double, y: double, z: double)` | `Location` | Creates a location. |
@@ -1424,6 +1574,23 @@ bar.show(player)
 
 ```tys-body
 let shop = Database("main")
+```
+
+**`Hologram(location: Location, text: Component)`**
+
+```tys-body
+let sign = Hologram(server.defaultWorld.spawnLocation.add(Vector(0, 2.5, 0)), "<gold><bold>Welcome</bold><newline><gray>to the server")
+```
+
+**`Hologram(location: Location, text: Component, viewer: Player)`**
+
+```tys
+event player.join {
+    let own = Hologram(player.location.add(Vector(0, 2, 0)), "<yellow>Hello {player.name}", player)
+    after 10 seconds {
+        own.remove()
+    }
+}
 ```
 
 **`ItemStack(material: Material)`**
@@ -1467,6 +1634,14 @@ menu.open(player)
 let board = Sidebar("<gold><bold>My Server")
 board.lines = ["<gray>Level: <yellow>{player.level}", "", "<gray>play.example.com"]
 board.show(player)
+```
+
+**`VirtualEntity(type: EntityType, location: Location)`**
+
+```tys-body
+let button = VirtualEntity(EntityType.INTERACTION, player.location)
+button.width = 1.5
+button.onClick(click => click.player.send("<green>Clicked!"))
 ```
 
 ### `Color`
@@ -1552,6 +1727,55 @@ let homes = Database.sqlite("homes.db")
 |---|---|---|
 | `chat.prefix(player: Player)` | `string` | The player's chat prefix from the permission plugin (through Vault), or "". |
 | `chat.suffix(player: Player)` | `string` | The player's chat suffix from the permission plugin (through Vault), or "". |
+
+### `content`
+
+| Name | Type | Description |
+|---|---|---|
+| `content.available` | `bool` | Whether at least one content plugin (Nexo, Oraxen, ItemsAdder, MythicMobs) is installed. |
+| `content.blockId(block: Block)` | `string?` | The qualified id of a custom block, or null. |
+| `content.breakBlock(block: Block, player: Player)` | `bool` | Breaks a custom block as if the player broke it with the item in their hand (drops follow the plugin's loot rules). |
+| `content.exists(id: string)` | `bool` | Whether an installed content plugin knows the item id. |
+| `content.furnitureAt(location: Location)` | `Entity?` | The main entity of the furniture at a location, or null. |
+| `content.furnitureId(entity: Entity)` | `string?` | The qualified furniture id of an entity (any part of the furniture), or null. |
+| `content.glyph(id: string)` | `Component?` | The text of a glyph or font image (Nexo glyph, Oraxen glyph, ItemsAdder font image), or null if unknown. Combine it with other text: "{content.glyph("heart")} 20". |
+| `content.glyphs()` | `List<string>` | Every qualified glyph id of the installed plugins. |
+| `content.idOf(item: ItemStack?)` | `string?` | The qualified id of a custom item ("nexo:ruby"), or null for any other item. |
+| `content.ids(provider: string)` | `List<string>` | Every qualified item id of one plugin ("nexo", ...), or of all plugins for "". |
+| `content.installed(provider: string)` | `bool` | Whether a content plugin is installed: "nexo", "oraxen", "itemsadder" (or "ia"), "mythic" (or "mm"). |
+| `content.item(id: string)` | `ItemStack?` | A new custom item, or null if no installed plugin knows the id. Ids are "nexo:ruby", "oraxen:ruby", "itemsadder:shop:ruby", "mythic:KingSword" or bare ("ruby": the first plugin in integrations.content-order that has it). |
+| `content.item(id: string, amount: int)` | `ItemStack?` | A stack of 1 to 99 custom items, or null if the id is unknown. |
+| `content.matches(id: string?, pattern: string)` | `bool` | Whether a qualified id matches: equal, or the pattern has no provider and names the same item ("ruby" matches "nexo:ruby"). |
+| `content.placeBlock(id: string, location: Location)` | `bool` | Places a custom block; false if the id is not a custom block of an installed plugin. An error if the id names a plugin that is not installed. |
+| `content.placeFurniture(id: string, location: Location)` | `Entity?` | Places furniture facing the location's yaw and returns its main entity, or null if the id is not furniture. An error if the id names a plugin that is not installed. |
+| `content.providers` | `List<string>` | The installed content plugins in lookup order, e.g. ["nexo", "mythic"]. |
+| `content.ready` | `bool` | Whether every installed content plugin has finished loading its items (they load after the server starts). |
+| `content.removeBlock(block: Block, drop: bool)` | `bool` | Removes a custom block, dropping its normal loot or nothing; false if it is not a custom block. |
+| `content.removeFurniture(entity: Entity, drop: bool)` | `bool` | Removes furniture, dropping its item or nothing; false if it is not furniture. |
+
+**`content.glyph(id: string)`**
+
+```tys-body
+let coin = content.glyph("itemsadder:shop:coin")
+if coin != null {
+    player.actionBar(coin)
+}
+```
+
+**`content.item(id: string)`**
+
+```tys-body
+let ruby = content.item("nexo:ruby")
+if ruby != null {
+    player.give(ruby)
+}
+```
+
+**`content.placeFurniture(id: string, location: Location)`**
+
+```tys-body
+let chair = content.placeFurniture("nexo:oak_chair", player.location)
+```
 
 ### `economy`
 
@@ -1720,6 +1944,55 @@ player.send("{online} players online")
 | `math.tan(value: double)` | `double` | Tangent of an angle in radians. |
 | `math.toDegrees(radians: double)` | `double` | Radians to degrees. |
 | `math.toRadians(degrees: double)` | `double` | Degrees to radians. |
+
+### `mythic`
+
+| Name | Type | Description |
+|---|---|---|
+| `mythic.available` | `bool` | Whether MythicMobs is installed. |
+| `mythic.castSkill(caster: Entity, skill: string)` | `bool` | Makes an entity cast a MythicMobs skill; false if the skill does not exist. |
+| `mythic.castSkill(caster: Entity, skill: string, target: Entity)` | `bool` | Casts a skill at a target. |
+| `mythic.isMob(entity: Entity)` | `bool` | Whether an entity is a MythicMobs mob. |
+| `mythic.level(entity: Entity)` | `double` | The level of a MythicMobs mob, or 0. |
+| `mythic.mobTypes()` | `List<string>` | Every MythicMobs mob type. |
+| `mythic.spawn(type: string, location: Location)` | `Entity?` | Spawns a MythicMobs mob at level 1; null if the type does not exist. An error without MythicMobs. |
+| `mythic.spawn(type: string, location: Location, level: double)` | `Entity?` | Spawns a mob at a level (1 or more, rounded). |
+
+**`mythic.spawn(type: string, location: Location)`**
+
+```tys-body
+let boss = mythic.spawn("SkeletonKing", player.location)
+```
+
+### `packets`
+
+| Name | Type | Description |
+|---|---|---|
+| `packets.available` | `bool` | Whether PacketEvents is installed (and integrations.packets is on). |
+| `packets.onReceive(types: List<string>, handler: function(PacketView): void)` | `PacketSubscription` | Runs the function for each packet of these types a client sends (PacketEvents names, e.g. ["CHAT_MESSAGE", "INTERACT_ENTITY"]). It runs on the network thread: inspect or cancel the packet, and move world changes to the player with 'after 0 ticks for view.player'. |
+| `packets.onSend(types: List<string>, handler: function(PacketView): void)` | `PacketSubscription` | Runs the function for each packet of these types the server sends (e.g. ["SYSTEM_CHAT_MESSAGE", "SOUND_EFFECT"]), on the network thread; it may cancel the packet or rewrite its text. |
+| `packets.virtualCount` | `int` | The number of virtual entities of all scripts. |
+
+**`packets.onReceive(types: List<string>, handler: function(PacketView): void)`**
+
+```tys-body
+packets.onReceive(["CHAT_COMMAND", "CHAT_COMMAND_UNSIGNED"], view => {
+    let line = view.command
+    if line != null && line.startsWith("pl") {
+        view.cancelled = true
+    }
+})
+```
+
+**`packets.onSend(types: List<string>, handler: function(PacketView): void)`**
+
+```tys-body
+packets.onSend(["SOUND_EFFECT"], view => {
+    if view.sound == "minecraft:entity.creeper.primed" {
+        view.cancelled = true
+    }
+})
+```
 
 ### `papi`
 
@@ -2202,6 +2475,7 @@ Any entity in a world.
 | `fireTicks` (read/write) | `int` | Ticks the entity keeps burning (20 ticks = 1 second). |
 | `freezeTicks` (read/write) | `int` | Ticks the entity has been freezing in powder snow. |
 | `frozen` | `bool` | Whether the entity is fully frozen. |
+| `furnitureId` | `string?` | The qualified furniture id of this entity, or null. |
 | `glowing` (read/write) | `bool` | Whether the entity has a glowing outline. |
 | `gravity` (read/write) | `bool` | Whether gravity pulls the entity down. |
 | `hasMetadata(key: string)` | `bool` | Whether temporary metadata exists at a key. |
@@ -2216,6 +2490,7 @@ Any entity in a world.
 | `leaveVehicle()` | `void` | Gets off the entity's vehicle. |
 | `location` | `Location` | A copy of the entity's current location. |
 | `metadata(key: string)` | `any?` | A shared temporary value, or null; cleared on writer reload/disable or entity removal. |
+| `mythicType` | `string?` | The MythicMobs type of this entity, or null. |
 | `name` | `string` | The entity's name. |
 | `nearbyEntities(radius: double)` | `List<Entity>` | Entities within a distance (a sphere), excluding this one. |
 | `nearbyPlayers(radius: double)` | `List<Player>` | Players within a distance, excluding this entity. |
@@ -2398,6 +2673,7 @@ Has all members of [`LivingEntity`](#livingentity) and [`CommandSender`](#comman
 | `chat(message: string)` | `void` | Makes the player send a chat message (or a command, if it starts with /). |
 | `clearTitle()` | `void` | Removes the title. |
 | `clientBrand` | `string?` | The client brand ('vanilla', 'fabric', ...), when the client sent it. |
+| `clientVersion` | `string?` | The player's Minecraft version as PacketEvents sees it (e.g. "1.21.4", also through ViaVersion), or null. |
 | `closeInventory()` | `void` | Closes the open inventory. |
 | `compassTarget` (read/write) | `Location` | Where the player's compass points. |
 | `cooldown(material: Material)` | `Duration` | The cooldown left for a material. |
@@ -2419,6 +2695,8 @@ Has all members of [`LivingEntity`](#livingentity) and [`CommandSender`](#comman
 | `giveExp(amount: int)` | `void` | Gives experience points (like picking up orbs). |
 | `giveLevels(amount: int)` | `void` | Gives (or takes, if negative) experience levels. |
 | `hasCooldown(material: Material)` | `bool` | Whether a material is on cooldown. |
+| `healthScale` (read/write) | `double` | Health the client draws as hearts: it shows health / maxHealth * healthScale (20 is ten hearts, 40 two rows; absorption hearts are not scaled). Setting it also sets healthScaled. |
+| `healthScaled` (read/write) | `bool` | Whether the client draws hearts with healthScale instead of maxHealth. |
 | `hidePlayer(other: Player)` | `void` | Hides another player from this player. |
 | `incrementStatistic(statistic: Statistic, amount: int)` | `void` | Increases a statistic by a positive amount. |
 | `incrementStatistic(statistic: Statistic, material: Material, amount: int)` | `void` | Increases a material statistic. |
@@ -2437,9 +2715,12 @@ Has all members of [`LivingEntity`](#livingentity) and [`CommandSender`](#comman
 | `playSound(sound: Sound, volume: double, pitch: double)` | `void` | Plays a sound only this player hears (pitch 0.5 to 2). |
 | `playSound(sound: Sound, location: Location, volume: double, pitch: double)` | `void` | Plays a sound at a location that only this player hears. |
 | `playerListName` (read/write) | `Component` | The name shown in the tab list. |
+| `protocolVersion` | `int` | The protocol number of the player's client, or -1 without PacketEvents. |
 | `removePermission(permission: string)` | `void` | Removes a permission given with addPermission. |
 | `resetPlayerTime()` | `void` | Shows the world's real time again. |
 | `resetPlayerWeather()` | `void` | Shows the world's real weather again. |
+| `resetViewGlowing(target: Entity)` | `void` | Shows the target's real outline to this player again. |
+| `resetViewName(target: Entity)` | `void` | Shows the target's real name to this player again. |
 | `respawnLocation` (read/write) | `Location?` | Where the player respawns (bed or anchor), or null for the world spawn. |
 | `saturation` (read/write) | `double` | Saturation: extra food that is used before the food level drops. |
 | `sendBlockChange(location: Location, material: Material)` | `void` | Makes a block look different for this player only (until it updates). |
@@ -2468,6 +2749,8 @@ Has all members of [`LivingEntity`](#livingentity) and [`CommandSender`](#comman
 | `toString()` | `string` | The player's name; used when a player is inserted into text. |
 | `totalExperience` (read/write) | `int` | All experience points of the player; setting it recomputes level and progress. |
 | `updateInventory()` | `void` | Sends the whole inventory to the client again. |
+| `viewGlowing(target: Entity, glowing: bool)` | `void` | This player alone sees the target with (or without) a glowing outline, whatever others see. Reset when the script reloads. |
+| `viewName(target: Entity, name: Component?)` | `void` | This player alone sees this name above the target (null: no name). Reset when the script reloads. |
 | `walkSpeed` (read/write) | `double` | Walking speed, from -1 to 1 (0.2 is normal). |
 
 **`actionBar(message: Component)`**
@@ -2504,6 +2787,16 @@ log(player.statistic(Statistic.JUMP))
 player.title("<gold>Welcome", "<gray>to the server")
 ```
 
+**`viewGlowing(target: Entity, glowing: bool)`**
+
+```tys-body
+for mate in player.world.players {
+    if permissions.group(mate) == permissions.group(player) {
+        player.viewGlowing(mate, true)
+    }
+}
+```
+
 ### Block
 
 A block at a position in a world.
@@ -2518,6 +2811,7 @@ A block at a position in a world.
 | `center` | `Location` | The center of the block. |
 | `chunk` | `Chunk` | The block's chunk. |
 | `clearTags()` | `void` | Removes every tag of the block (for example when it is broken). |
+| `contentId` | `string?` | The qualified id of this custom block, or null. |
 | `data` (read/write) | `BlockData` | The typed block state (a copy); assignment applies it to the block. blockData remains the string API. |
 | `doubleTag(key: string)` | `double?` | A number tag of the block, or null. |
 | `drops` | `List<ItemStack>` | The items the block drops when broken by hand. |
@@ -2938,6 +3232,7 @@ A stack of items (type, amount, name, lore, enchantments...).
 | `amount` (read/write) | `int` | How many items the stack holds. |
 | `clone()` | `ItemStack` | An independent copy of the stack. |
 | `color` (read/write) | `Color?` | The color of leather armor or a potion, or null if the item cannot be dyed. |
+| `contentId` | `string?` | The qualified id of this custom item, or null. |
 | `customModelData` (read/write) | `int` | A number resource packs use to change the model (0 for none). |
 | `damage` (read/write) | `int` | How much durability the item has lost. |
 | `displayName` | `Component` | The name shown for the item: its custom name, or the translated material name. |
@@ -2951,6 +3246,7 @@ A stack of items (type, amount, name, lore, enchantments...).
 | `hasTag(key: string)` | `bool` | Whether the item has a tag. |
 | `hideTooltip` (read/write) | `bool` | Whether the item shows no tooltip at all. |
 | `intTag(key: string)` | `int?` | A whole-number tag of the item, or null. |
+| `isContent(id: string)` | `bool` | Whether this is the custom item with that id (with or without provider). |
 | `isEmpty` | `bool` | Whether the stack is air or has no items. |
 | `isSimilar(other: ItemStack)` | `bool` | Whether two stacks are the same item, ignoring the amount. |
 | `itemModel` (read/write) | `string?` | The model key from a resource pack (e.g. 'myserver:ruby'), or null. |
@@ -2978,6 +3274,15 @@ A stack of items (type, amount, name, lore, enchantments...).
 let sword = ItemStack(Material.DIAMOND_SWORD)
 sword.enchant(Enchantment.SHARPNESS, 10)
 player.give(sword)
+```
+
+**`isContent(id: string)`**
+
+```tys-body
+let tool = player.mainHand
+if tool != null && tool.isContent("ruby_pickaxe") {
+    player.send("<red>A legendary pickaxe!")
+}
 ```
 
 **`tag(key: string)`**
@@ -4156,6 +4461,193 @@ An axis-aligned box. Operations return new boxes.
 | `union(other: BoundingBox)` | `BoundingBox` | A new box containing both boxes. |
 | `volume` | `double` | Volume in cubic blocks. |
 | `width` | `double` | Width along x. |
+
+### ContentBlockPlaceEvent
+
+The event object of content.blockPlace handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### ContentBlockBreakEvent
+
+The event object of content.blockBreak handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### ContentBlockInteractEvent
+
+The event object of content.blockInteract handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### ContentFurniturePlaceEvent
+
+The event object of content.furniturePlace handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### ContentFurnitureBreakEvent
+
+The event object of content.furnitureBreak handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### ContentFurnitureInteractEvent
+
+The event object of content.furnitureInteract handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### ContentLoadedEvent
+
+The event object of content.loaded handlers.
+
+### MythicSpawnEvent
+
+The event object of mythic.spawn handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `level` (read/write) | `double` | The level it spawns at. |
+
+### MythicDeathEvent
+
+The event object of mythic.death handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `drops` (read/write) | `List<ItemStack>` | The drops (a copy; assign a list to replace them). |
+
+### VirtualEntity
+
+An entity that exists only in packets sent to its viewers (PacketEvents): it never ticks, is never saved and disappears when its script is reloaded.
+
+| Member | Type | Description |
+|---|---|---|
+| `alignment` (read/write) | `TextAlignment` | Text alignment of a text display. |
+| `background` (read/write) | `Color?` | Background of a text display, or null for the default translucent black. |
+| `billboard` (read/write) | `Billboard` | Which axes a display turns to face its viewer (text displays default to CENTER). |
+| `block` (read/write) | `BlockData?` | The block of a BLOCK_DISPLAY. |
+| `brightness` (read/write) | `Brightness?` | Light override of a display, or null for natural lighting. |
+| `canSee(player: Player)` | `bool` | Whether the player may see it (everyone, or added with show); range is not checked. |
+| `customName` (read/write) | `Component?` | The name shown above it, or null. |
+| `dismount()` | `void` | Stops riding; it stays where its vehicle was. |
+| `equipment(slot: EquipmentSlot)` | `ItemStack?` | The item a living virtual entity wears or holds in a slot. |
+| `everyone` (read/write) | `bool` | Whether every player in range sees it; false limits it to the players added with show. |
+| `glowColor` (read/write) | `Color?` | Outline color of a glowing display, or null for white. |
+| `glowing` (read/write) | `bool` | Whether it has a glowing outline. |
+| `height` (read/write) | `double` | Hitbox height of an INTERACTION, or culling height of a display. |
+| `hide(player: Player)` | `void` | Stops showing it to a player who was added with show. |
+| `id` | `int` | The entity id clients know it by (unique among real and virtual entities). |
+| `interpolation` (read/write) | `int` | Ticks (0 to 1200) over which the client animates later scale, translation and rotation changes of a display. |
+| `invisible` (read/write) | `bool` | Whether it is invisible (its equipment and name may still show). |
+| `isShownTo(player: Player)` | `bool` | Whether the player's client has it right now. |
+| `item` (read/write) | `ItemStack?` | The item of an ITEM_DISPLAY: custom items work too (content.item("nexo:chair")). |
+| `itemTransform` (read/write) | `ItemDisplayTransform` | How an item display renders its item (default FIXED). |
+| `lineWidth` (read/write) | `int` | Maximum line width of a text display in pixels before wrapping (default 200). |
+| `location` (read/write) | `Location` | Where it is (the vehicle's location while it rides one); assigning moves it for every viewer. |
+| `mount(vehicle: Entity)` | `void` | Rides a real entity: a text display on a player becomes a name tag that follows them. |
+| `nameVisible` (read/write) | `bool` | Whether the custom name is always visible (not only when looked at). |
+| `onClick(handler: function(VirtualClick): void)` | `void` | Runs the function, on the clicking player's thread, when a player hits or right-clicks it. Interactions make the best click targets. |
+| `range` (read/write) | `double` | Distance in blocks within which viewers see it (default 48, at most 256 and the viewer's view distance). |
+| `remove()` | `void` | Destroys it for every viewer; later changes are errors. Reloading the script removes it too. |
+| `removed` | `bool` | Whether it was removed. |
+| `rightRotation` (read/write) | `Quaternion` | Rotation of a display's model applied after scaling. |
+| `rotation` (read/write) | `Quaternion` | Rotation of a display's model (applied before scaling). |
+| `scale` (read/write) | `Vector` | Scale of a display on each axis. |
+| `seeThrough` (read/write) | `bool` | Whether a text display is visible through blocks. |
+| `setEquipment(slot: EquipmentSlot, item: ItemStack?)` | `void` | Dresses a living virtual entity (zombie, armor stand, ...). |
+| `setTextFor(viewer: Player, text: Component?)` | `void` | The text one viewer sees instead of the shared text; null shows them the shared text again. |
+| `shadowRadius` (read/write) | `double` | Shadow radius of a display (0: none). |
+| `shadowStrength` (read/write) | `double` | Shadow darkness of a display. |
+| `show(player: Player)` | `void` | Lets a player see it (when in range). |
+| `silent` (read/write) | `bool` | Whether it makes no sound (default true). |
+| `teleport(location: Location)` | `void` | Moves it (smoothly for displays with teleportTicks set). |
+| `teleportTicks` (read/write) | `int` | Ticks (0 to 59) over which the client animates later moves of a display. |
+| `text` (read/write) | `Component?` | The text of a TEXT_DISPLAY; the <newline> tag starts a new line. |
+| `textOpacity` (read/write) | `int` | Text opacity of a text display, 0 to 255. |
+| `textShadow` (read/write) | `bool` | Whether a text display draws text with a shadow. |
+| `translation` (read/write) | `Vector` | Offset of a display's model from its position. |
+| `type` | `EntityType` | Its entity type. |
+| `uuid` | `UUID` | Its unique id. |
+| `vehicle` | `Entity?` | The entity it rides, or null. |
+| `viewRange` (read/write) | `double` | Render distance factor of a display (1 = 64 blocks). |
+| `viewers` | `List<Player>` | The online players added with show (everyone in range sees it when everyone is true). |
+| `width` (read/write) | `double` | Hitbox width of an INTERACTION, or culling width of a display. |
+
+**`interpolation`**
+
+```tys-body
+let cube = VirtualEntity(EntityType.BLOCK_DISPLAY, player.location)
+cube.block = Material.DIAMOND_BLOCK.createBlockData()
+cube.interpolation = 20
+cube.scale = Vector(2, 2, 2)
+```
+
+**`mount(vehicle: Entity)`**
+
+```tys
+event player.join {
+    let tag = Hologram(player.location, "<aqua>[VIP] {player.name}")
+    tag.translation = Vector(0, 0.4, 0)
+    tag.hide(player)
+    tag.mount(player)
+}
+```
+
+**`setTextFor(viewer: Player, text: Component?)`**
+
+```tys-body
+let board = Hologram(player.location.add(Vector(0, 2, 0)), "<gray>Your coins")
+for p in server.players {
+    board.setTextFor(p, "<gold>{p.name}: {economy.format(economy.balance(p))}")
+}
+```
+
+### VirtualClick
+
+A player's click on a virtual entity.
+
+| Member | Type | Description |
+|---|---|---|
+| `attack` | `bool` | True for a hit (left click), false for a right click. |
+| `entity` | `VirtualEntity` | The virtual entity. |
+| `hand` | `EquipmentSlot` | HAND or OFF_HAND. |
+| `player` | `Player` | The player who clicked. |
+| `sneaking` | `bool` | Whether the player was sneaking. |
+
+### PacketView
+
+A packet passing through, seen by a packet handler on the network thread.
+
+| Member | Type | Description |
+|---|---|---|
+| `cancelled` (read/write) | `bool` | Whether the packet is dropped. |
+| `channel` | `string?` | The channel of PLUGIN_MESSAGE, or null. |
+| `chatMessage` | `string?` | The chat text of CHAT_MESSAGE, or null. |
+| `command` | `string?` | The command without '/' of CHAT_COMMAND and CHAT_COMMAND_UNSIGNED, or null. |
+| `entityId` | `int` | The entity id of entity packets (INTERACT_ENTITY, ENTITY_METADATA, SPAWN_ENTITY, ...), or -1. |
+| `locale` | `string?` | The language of CLIENT_SETTINGS (e.g. vi_vn), or null. |
+| `name` | `string` | The packet type, e.g. INTERACT_ENTITY. |
+| `outgoing` | `bool` | Whether the server sends it (false: the client sent it). |
+| `player` | `Player?` | The player of the connection, or null before they have joined. |
+| `slot` | `int` | The hotbar slot of HELD_ITEM_CHANGE, or -1. |
+| `sound` | `string?` | The sound key of SOUND_EFFECT and ENTITY_SOUND_EFFECT, or null. |
+| `text` (read/write) | `Component?` | The text of SYSTEM_CHAT_MESSAGE, ACTION_BAR, SET_TITLE_TEXT and SET_TITLE_SUBTITLE; assigning rewrites what this client sees. |
+| `viewDistance` | `int` | The render distance of CLIENT_SETTINGS, or -1. |
+
+### PacketSubscription
+
+A packet handler registered by a script.
+
+| Member | Type | Description |
+|---|---|---|
+| `active` | `bool` | Whether the handler still runs. |
+| `outgoing` | `bool` | Whether it listens to packets the server sends. |
+| `types` | `List<string>` | The packet types it listens to. |
+| `unregister()` | `void` | Stops the handler (reloading the script does too). |
 
 ### Sql
 

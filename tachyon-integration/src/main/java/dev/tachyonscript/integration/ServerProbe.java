@@ -173,6 +173,8 @@ public final class ServerProbe extends JavaPlugin {
     }
 
     private CompletableFuture<Sites> reloadAndRetirement(Sites sites) {
+        var security = engine.security().options();
+        if (security.enabled() && security.ai().enabled()) return reloadWithAiReview(sites);
         return global(() -> {
             retiredCallback = (ScriptFunction) call("makeCallback()");
             call("obsolete(LivingEntity)", sites.local().entity());
@@ -187,10 +189,47 @@ public final class ServerProbe extends JavaPlugin {
             check("reload-rollback", broken.keptPrevious().contains("integration.tys")
                     && Integer.valueOf(5).equals(call("savedValue()")));
             return sites;
-        }).thenCompose(value -> entity(value.local().entity(), 25, () -> {
+        }).thenCompose(value -> entity(value.local().entity(), 45, () -> {
             check("retired-scheduled-block", value.local().entity().getHealth() == 9);
             return value;
         }));
+    }
+
+    /**
+     * The same reload checks while AI review is enabled (run.py --ai-stub). A load on the tick
+     * thread is then refused, because a review may wait on the provider; the reloads run off it,
+     * as /tys reload does. The obsolete block fires 40 ticks later: well after the replacement.
+     */
+    private CompletableFuture<Sites> reloadWithAiReview(Sites sites) {
+        List<SourceFile> replacement = List.of(new SourceFile("integration.tys", source + "\n// replacement\n"));
+        return global(() -> {
+            retiredCallback = (ScriptFunction) call("makeCallback()");
+            call("obsolete(LivingEntity)", sites.local().entity());
+            var old = engine.generation().scripts().get("integration.tys");
+            var refused = engine.load(() -> replacement);
+            check("tick-thread-load-refused-while-ai-reviews", !refused.activated()
+                    && String.valueOf(refused.failure()).startsWith("AI security review must run on a background thread")
+                    && engine.generation().scripts().get("integration.tys") == old);
+            return old;
+        }).thenCompose(old -> async(() -> {
+            var result = engine.load(() -> replacement);
+            check("transactional-reload", result.activated() && result.failed().isEmpty()
+                    && engine.generation().scripts().get("integration.tys") != old);
+            return null;
+        })).thenCompose(ignored -> global(() -> {
+            check("persistent-state-after-reload", Integer.valueOf(5).equals(call("savedValue()")));
+            check("retired-callback", engine.callback(retiredCallback) == null
+                    && Integer.valueOf(5).equals(call("savedValue()")));
+            return null;
+        })).thenCompose(ignored -> async(() -> engine.load(() -> List.of(new SourceFile("integration.tys", "function broken( {")))))
+                .thenCompose(broken -> global(() -> {
+                    check("reload-rollback", broken.keptPrevious().contains("integration.tys")
+                            && Integer.valueOf(5).equals(call("savedValue()")));
+                    return sites;
+                })).thenCompose(value -> entity(value.local().entity(), 45, () -> {
+                    check("retired-scheduled-block", value.local().entity().getHealth() == 9);
+                    return value;
+                }));
     }
 
     private void expectOwnershipError(String name, String function, Object argument) {

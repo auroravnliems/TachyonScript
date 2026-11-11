@@ -256,6 +256,15 @@ public final class TestPlatform implements Platform {
         return Set.copyOf(commands.keySet());
     }
 
+    /** The permission the server itself requires to type a registered root command (empty: none). */
+    public String rootPermission(String command) {
+        CommandRegistry.Command registered = commands.get(command);
+        if (registered == null) {
+            throw new IllegalArgumentException("Unknown command /" + command + "; registered: " + commands.keySet());
+        }
+        return registered.permission();
+    }
+
     /** What a help page shows for a registered root command. */
     public List<CommandRegistry.HelpEntry> helpEntries(String command) {
         CommandRegistry.Command registered = commands.get(command);

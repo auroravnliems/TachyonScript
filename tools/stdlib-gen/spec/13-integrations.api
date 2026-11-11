@@ -1,0 +1,379 @@
+# Optional plugins (ADR 0008): custom content of Nexo, Oraxen, ItemsAdder and MythicMobs behind one
+# id scheme, MythicMobs mobs, and client-side features through PacketEvents. Everything here is
+# declared on every server (scripts compile without the plugins); reads are neutral and actions are
+# errors naming the missing plugin.
+
+# ================================================================== content
+area Content
+
+prop content.available: bool : Whether at least one content plugin (Nexo, Oraxen, ItemsAdder, MythicMobs) is installed.
+  get: Content.available()
+prop content.providers: List<string> : The installed content plugins in lookup order, e.g. ["nexo", "mythic"].
+  get: Content.providerNames()
+prop content.ready: bool : Whether every installed content plugin has finished loading its items (they load after the server starts).
+  get: Content.ready()
+fn content.installed(provider: string): bool : Whether a content plugin is installed: "nexo", "oraxen", "itemsadder" (or "ia"), "mythic" (or "mm").
+  do: Content.isInstalled(provider)
+
+fn content.item(id: string): ItemStack? : A new custom item, or null if no installed plugin knows the id. Ids are "nexo:ruby", "oraxen:ruby", "itemsadder:shop:ruby", "mythic:KingSword" or bare ("ruby": the first plugin in integrations.content-order that has it).
+  do: Content.item(id, 1)
+  ex: let ruby = content.item("nexo:ruby")\nif ruby != null {\n    player.give(ruby)\n}
+fn content.item(id: string, amount: int): ItemStack? : A stack of 1 to 99 custom items, or null if the id is unknown.
+  do: Content.item(id, amount)
+fn content.exists(id: string): bool : Whether an installed content plugin knows the item id.
+  do: Content.exists(id)
+fn content.ids(provider: string): List<string> : Every qualified item id of one plugin ("nexo", ...), or of all plugins for "".
+  do: Content.ids(provider)
+fn content.idOf(item: ItemStack?): string? : The qualified id of a custom item ("nexo:ruby"), or null for any other item.
+  do: Content.idOf(item)
+fn content.matches(id: string?, pattern: string): bool : Whether a qualified id matches: equal, or the pattern has no provider and names the same item ("ruby" matches "nexo:ruby").
+  do: Content.matches(id, pattern)
+prop ItemStack.contentId: string? : The qualified id of this custom item, or null.
+  get: Content.idOf($)
+fn ItemStack.isContent(id: string): bool : Whether this is the custom item with that id (with or without provider).
+  do: Content.is($, id)
+  ex: let tool = player.mainHand\nif tool != null && tool.isContent("ruby_pickaxe") {\n    player.send("<red>A legendary pickaxe!")\n}
+
+fn content.placeBlock(id: string, location: Location): bool region(location) modifies : Places a custom block; false if the id is not a custom block of an installed plugin. An error if the id names a plugin that is not installed.
+  do: Content.placeBlock(id, location)
+fn content.blockId(block: Block): string? region(block) reads : The qualified id of a custom block, or null.
+  do: Content.blockId(block)
+prop Block.contentId: string? region : The qualified id of this custom block, or null.
+  get: Content.blockId($)
+fn content.removeBlock(block: Block, drop: bool): bool region(block) modifies : Removes a custom block, dropping its normal loot or nothing; false if it is not a custom block.
+  do: Content.removeBlock(block, null, drop)
+fn content.breakBlock(block: Block, player: Player): bool region(block) modifies : Breaks a custom block as if the player broke it with the item in their hand (drops follow the plugin's loot rules).
+  do: Content.removeBlock(block, player, true)
+
+fn content.placeFurniture(id: string, location: Location): Entity? region(location) modifies : Places furniture facing the location's yaw and returns its main entity, or null if the id is not furniture. An error if the id names a plugin that is not installed.
+  do: Content.placeFurniture(id, location, location.getYaw())
+  ex: let chair = content.placeFurniture("nexo:oak_chair", player.location)
+fn content.furnitureId(entity: Entity): string? entity(entity) reads : The qualified furniture id of an entity (any part of the furniture), or null.
+  do: Content.furnitureId(entity)
+prop Entity.furnitureId: string? entity : The qualified furniture id of this entity, or null.
+  get: Content.furnitureId($)
+fn content.furnitureAt(location: Location): Entity? region(location) reads : The main entity of the furniture at a location, or null.
+  do: Content.furnitureAt(location)
+fn content.removeFurniture(entity: Entity, drop: bool): bool entity(entity) modifies : Removes furniture, dropping its item or nothing; false if it is not furniture.
+  do: Content.removeFurniture(entity, null, drop)
+
+fn content.glyph(id: string): Component? : The text of a glyph or font image (Nexo glyph, Oraxen glyph, ItemsAdder font image), or null if unknown. Combine it with other text: "{content.glyph("heart")} 20".
+  do: Content.glyph(id)
+  ex: let coin = content.glyph("itemsadder:shop:coin")\nif coin != null {\n    player.actionBar(coin)\n}
+fn content.glyphs(): List<string> : Every qualified glyph id of the installed plugins.
+  do: Content.glyphs()
+
+event content.blockPlace = dev.tachyonscript.platform.paper.integration.event.ContentBlockPlaceEvent cancellable entity : A player places a custom block of Nexo, Oraxen or ItemsAdder; cancelling stops the placement.
+  var player: Player = $.player() : The player.
+  var id: string = $.id() : The qualified id, e.g. nexo:ruby_ore.
+  var provider: string = $.provider() : The plugin: nexo, oraxen or itemsadder.
+  var block: Block = $.block() : The placed block.
+  var item: ItemStack = $.item() : The item used to place it.
+  ex: event content.blockPlace {\n    if content.matches(id, "ruby_ore") && player.world.name != "mine" {\n        event.cancelled = true\n        player.send("<red>Ruby ore only belongs in the mine.")\n    }\n}
+event content.blockBreak = dev.tachyonscript.platform.paper.integration.event.ContentBlockBreakEvent cancellable entity : A player breaks a custom block; cancelling keeps it.
+  var player: Player = $.player() : The player.
+  var id: string = $.id() : The qualified id.
+  var provider: string = $.provider() : The plugin.
+  var block: Block = $.block() : The block.
+event content.blockInteract = dev.tachyonscript.platform.paper.integration.event.ContentBlockInteractEvent cancellable entity : A player clicks a custom block; cancelling stops the plugin's own action.
+  var player: Player = $.player() : The player.
+  var id: string = $.id() : The qualified id.
+  var provider: string = $.provider() : The plugin.
+  var block: Block = $.block() : The block.
+  var face: BlockFace = $.face() : The clicked face.
+  var item: ItemStack? = $.item() : The item in the hand, or null.
+  var hand: EquipmentSlot = $.hand() : HAND or OFF_HAND.
+event content.furniturePlace = dev.tachyonscript.platform.paper.integration.event.ContentFurniturePlaceEvent cancellable entity : A player places furniture (its entity already exists); cancelling removes it again.
+  var player: Player = $.player() : The player.
+  var id: string = $.id() : The qualified id.
+  var provider: string = $.provider() : The plugin.
+  var entity: Entity = $.entity() : The furniture's main entity.
+  var item: ItemStack? = $.item() : The item used, or null.
+event content.furnitureBreak = dev.tachyonscript.platform.paper.integration.event.ContentFurnitureBreakEvent cancellable entity : A player breaks furniture; cancelling keeps it.
+  var player: Player = $.player() : The player.
+  var id: string = $.id() : The qualified id.
+  var provider: string = $.provider() : The plugin.
+  var entity: Entity = $.entity() : The furniture's main entity.
+event content.furnitureInteract = dev.tachyonscript.platform.paper.integration.event.ContentFurnitureInteractEvent cancellable entity : A player clicks furniture; cancelling stops sitting, opening storage and the plugin's other actions.
+  var player: Player = $.player() : The player.
+  var id: string = $.id() : The qualified id.
+  var provider: string = $.provider() : The plugin.
+  var entity: Entity = $.entity() : The furniture's main entity.
+  var item: ItemStack? = $.item() : The item in the hand, or null.
+  var hand: EquipmentSlot = $.hand() : HAND or OFF_HAND.
+  ex: event content.furnitureInteract {\n    if content.matches(id, "mailbox") {\n        event.cancelled = true\n        player.send("<gold>You have no mail.")\n    }\n}
+event content.loaded = dev.tachyonscript.platform.paper.integration.event.ContentLoadedEvent async : A content plugin finished loading or reloading its items (runs off the server thread when the plugin loads in the background).
+  var provider: string = $.provider() : nexo, oraxen, itemsadder or mythic.
+
+# ================================================================== MythicMobs
+area Mythic
+
+prop mythic.available: bool : Whether MythicMobs is installed.
+  get: Mythic.available()
+fn mythic.spawn(type: string, location: Location): Entity? region(location) modifies : Spawns a MythicMobs mob at level 1; null if the type does not exist. An error without MythicMobs.
+  do: Mythic.spawn(type, location, 1)
+  ex: let boss = mythic.spawn("SkeletonKing", player.location)
+fn mythic.spawn(type: string, location: Location, level: double): Entity? region(location) modifies : Spawns a mob at a level (1 or more, rounded).
+  do: Mythic.spawn(type, location, level)
+fn mythic.isMob(entity: Entity): bool entity(entity) reads : Whether an entity is a MythicMobs mob.
+  do: Mythic.isMob(entity)
+prop Entity.mythicType: string? entity : The MythicMobs type of this entity, or null.
+  get: Mythic.mobType($)
+fn mythic.level(entity: Entity): double entity(entity) reads : The level of a MythicMobs mob, or 0.
+  do: Mythic.level(entity)
+fn mythic.mobTypes(): List<string> : Every MythicMobs mob type.
+  do: Mythic.mobTypes()
+fn mythic.castSkill(caster: Entity, skill: string): bool entity(caster) modifies : Makes an entity cast a MythicMobs skill; false if the skill does not exist.
+  do: Mythic.castSkill(caster, skill, null)
+fn mythic.castSkill(caster: Entity, skill: string, target: Entity): bool entity(caster) modifies : Casts a skill at a target.
+  do: Mythic.castSkill(caster, skill, target)
+
+event mythic.spawn = dev.tachyonscript.platform.paper.integration.event.MythicSpawnEvent cancellable entity : A MythicMobs mob spawns (command, spawner, script); its level can be changed.
+  var entity: Entity = $.entity() : The mob.
+  var mobType: string = $.mobType() : Its MythicMobs type.
+  var fromSpawner: bool = $.fromSpawner() : Whether a MythicMobs spawner spawned it.
+  prop level: double rw : The level it spawns at.
+    get: $.level()
+    set: $.level(Math.max(1, v))
+event mythic.death = dev.tachyonscript.platform.paper.integration.event.MythicDeathEvent entity : A MythicMobs mob died; its MythicMobs drops can be changed.
+  var entity: Entity = $.entity() : The mob.
+  var mobType: string = $.mobType() : Its MythicMobs type.
+  var level: double = $.level() : Its level.
+  var killer: LivingEntity? = $.killer() : The killer, or null.
+  prop drops: List<ItemStack> rw : The drops (a copy; assign a list to replace them).
+    get: $.drops()
+    set: $.drops(v)
+  ex: event mythic.death {\n    if mobType == "SkeletonKing" && killer is Player {\n        broadcast("<gold>{(killer as Player).name} defeated the Skeleton King!")\n    }\n}
+
+# ================================================================== packets
+area Packets
+
+type VirtualEntity = dev.tachyonscript.platform.paper.integration.packets.VirtualEntity : An entity that exists only in packets sent to its viewers (PacketEvents): it never ticks, is never saved and disappears when its script is reloaded.
+type VirtualClick = dev.tachyonscript.platform.paper.integration.packets.VirtualClick : A player's click on a virtual entity.
+type PacketView = dev.tachyonscript.platform.paper.integration.packets.PacketView : A packet passing through, seen by a packet handler on the network thread.
+type PacketSubscription = dev.tachyonscript.platform.paper.integration.packets.PacketSubscription : A packet handler registered by a script.
+
+prop packets.available: bool : Whether PacketEvents is installed (and integrations.packets is on).
+  get: Packets.available()
+prop packets.virtualCount: int : The number of virtual entities of all scripts.
+  get: Packets.virtualCount()
+
+fn VirtualEntity(type: EntityType, location: Location): VirtualEntity modifies : A virtual entity that every player in range sees. Errors without PacketEvents.
+  do: Packets.spawn(ctx, type, location, null)
+  ex: let button = VirtualEntity(EntityType.INTERACTION, player.location)\nbutton.width = 1.5\nbutton.onClick(click => click.player.send("<green>Clicked!"))
+fn VirtualEntity(type: EntityType, location: Location, viewer: Player): VirtualEntity modifies : A virtual entity only one player sees (until show adds others).
+  do: Packets.spawn(ctx, type, location, viewer)
+fn Hologram(location: Location, text: Component): VirtualEntity modifies : A virtual text display facing its viewers, seen by every player in range. Start new lines with the <newline> tag.
+  do: Packets.hologram(ctx, location, text, null)
+  ex: let sign = Hologram(server.defaultWorld.spawnLocation.add(Vector(0, 2.5, 0)), "<gold><bold>Welcome</bold><newline><gray>to the server")
+fn Hologram(location: Location, text: Component, viewer: Player): VirtualEntity modifies : A hologram only one player sees.
+  do: Packets.hologram(ctx, location, text, viewer)
+  ex: event player.join {\n    let own = Hologram(player.location.add(Vector(0, 2, 0)), "<yellow>Hello {player.name}", player)\n    after 10 seconds {\n        own.remove()\n    }\n}
+
+prop VirtualEntity.id: int pure : The entity id clients know it by (unique among real and virtual entities).
+  get: $.id()
+prop VirtualEntity.uuid: UUID pure : Its unique id.
+  get: $.uuid()
+prop VirtualEntity.type: EntityType pure : Its entity type.
+  get: $.type()
+prop VirtualEntity.location: Location rw : Where it is (the vehicle's location while it rides one); assigning moves it for every viewer.
+  get: $.location()
+  set: $.location(v)
+fn VirtualEntity.teleport(location: Location) : Moves it (smoothly for displays with teleportTicks set).
+  do: $.location(location)
+prop VirtualEntity.removed: bool : Whether it was removed.
+  get: $.removed()
+fn VirtualEntity.remove() : Destroys it for every viewer; later changes are errors. Reloading the script removes it too.
+  do: $.remove()
+prop VirtualEntity.everyone: bool rw : Whether every player in range sees it; false limits it to the players added with show.
+  get: $.everyone()
+  set: $.everyone(v)
+prop VirtualEntity.range: double rw : Distance in blocks within which viewers see it (default 48, at most 256 and the viewer's view distance).
+  get: $.range()
+  set: $.range(v)
+prop VirtualEntity.viewers: List<Player> : The online players added with show (everyone in range sees it when everyone is true).
+  get: $.viewers()
+fn VirtualEntity.show(player: Player) : Lets a player see it (when in range).
+  do: $.show(player)
+fn VirtualEntity.hide(player: Player) : Stops showing it to a player who was added with show.
+  do: $.hide(player)
+fn VirtualEntity.canSee(player: Player): bool : Whether the player may see it (everyone, or added with show); range is not checked.
+  do: $.canSee(player)
+fn VirtualEntity.isShownTo(player: Player): bool : Whether the player's client has it right now.
+  do: $.isShownTo(player)
+fn VirtualEntity.onClick(handler: function(VirtualClick)) : Runs the function, on the clicking player's thread, when a player hits or right-clicks it. Interactions make the best click targets.
+  do: $.onClick(handler)
+prop VirtualEntity.vehicle: Entity? : The entity it rides, or null.
+  get: $.vehicle()
+fn VirtualEntity.mount(vehicle: Entity) : Rides a real entity: a text display on a player becomes a name tag that follows them.
+  do: $.mount(vehicle)
+  ex: event player.join {\n    let tag = Hologram(player.location, "<aqua>[VIP] {player.name}")\n    tag.translation = Vector(0, 0.4, 0)\n    tag.hide(player)\n    tag.mount(player)\n}
+fn VirtualEntity.dismount() : Stops riding; it stays where its vehicle was.
+  do: $.mount(null)
+
+prop VirtualEntity.glowing: bool rw : Whether it has a glowing outline.
+  get: $.glowing()
+  set: $.glowing(v)
+prop VirtualEntity.invisible: bool rw : Whether it is invisible (its equipment and name may still show).
+  get: $.invisible()
+  set: $.invisible(v)
+prop VirtualEntity.silent: bool rw : Whether it makes no sound (default true).
+  get: $.silent()
+  set: $.silent(v)
+prop VirtualEntity.customName: Component? rw : The name shown above it, or null.
+  get: $.customName()
+  set: $.customName(v)
+prop VirtualEntity.nameVisible: bool rw : Whether the custom name is always visible (not only when looked at).
+  get: $.nameVisible()
+  set: $.nameVisible(v)
+
+prop VirtualEntity.text: Component? rw : The text of a TEXT_DISPLAY; the <newline> tag starts a new line.
+  get: $.text()
+  set: $.text(v)
+fn VirtualEntity.setTextFor(viewer: Player, text: Component?) : The text one viewer sees instead of the shared text; null shows them the shared text again.
+  do: $.textFor(viewer, text)
+  ex: let board = Hologram(player.location.add(Vector(0, 2, 0)), "<gray>Your coins")\nfor p in server.players {\n    board.setTextFor(p, "<gold>{p.name}: {economy.format(economy.balance(p))}")\n}
+prop VirtualEntity.lineWidth: int rw : Maximum line width of a text display in pixels before wrapping (default 200).
+  get: $.lineWidth()
+  set: $.lineWidth(v)
+prop VirtualEntity.background: Color? rw : Background of a text display, or null for the default translucent black.
+  get: $.background()
+  set: $.background(v)
+prop VirtualEntity.textOpacity: int rw : Text opacity of a text display, 0 to 255.
+  get: $.textOpacity()
+  set: $.textOpacity(v)
+prop VirtualEntity.textShadow: bool rw : Whether a text display draws text with a shadow.
+  get: $.textShadow()
+  set: $.textShadow(v)
+prop VirtualEntity.seeThrough: bool rw : Whether a text display is visible through blocks.
+  get: $.seeThrough()
+  set: $.seeThrough(v)
+prop VirtualEntity.alignment: TextAlignment rw : Text alignment of a text display.
+  get: $.alignment()
+  set: $.alignment(v)
+prop VirtualEntity.item: ItemStack? rw : The item of an ITEM_DISPLAY: custom items work too (content.item("nexo:chair")).
+  get: $.item()
+  set: $.item(v)
+prop VirtualEntity.itemTransform: ItemDisplayTransform rw : How an item display renders its item (default FIXED).
+  get: $.itemTransform()
+  set: $.itemTransform(v)
+prop VirtualEntity.block: BlockData? rw : The block of a BLOCK_DISPLAY.
+  get: $.block()
+  set: $.block(v)
+prop VirtualEntity.scale: Vector rw : Scale of a display on each axis.
+  get: $.scale()
+  set: $.scale(v)
+prop VirtualEntity.translation: Vector rw : Offset of a display's model from its position.
+  get: $.translation()
+  set: $.translation(v)
+prop VirtualEntity.rotation: Quaternion rw : Rotation of a display's model (applied before scaling).
+  get: $.rotation()
+  set: $.rotation(v)
+prop VirtualEntity.rightRotation: Quaternion rw : Rotation of a display's model applied after scaling.
+  get: $.rightRotation()
+  set: $.rightRotation(v)
+prop VirtualEntity.billboard: Billboard rw : Which axes a display turns to face its viewer (text displays default to CENTER).
+  get: $.billboard()
+  set: $.billboard(v)
+prop VirtualEntity.brightness: Brightness? rw : Light override of a display, or null for natural lighting.
+  get: $.brightness()
+  set: $.brightness(v)
+prop VirtualEntity.viewRange: double rw : Render distance factor of a display (1 = 64 blocks).
+  get: $.viewRange()
+  set: $.viewRange(v)
+prop VirtualEntity.shadowRadius: double rw : Shadow radius of a display (0: none).
+  get: $.shadowRadius()
+  set: $.shadowRadius(v)
+prop VirtualEntity.shadowStrength: double rw : Shadow darkness of a display.
+  get: $.shadowStrength()
+  set: $.shadowStrength(v)
+prop VirtualEntity.glowColor: Color? rw : Outline color of a glowing display, or null for white.
+  get: $.glowColor()
+  set: $.glowColor(v)
+prop VirtualEntity.interpolation: int rw : Ticks (0 to 1200) over which the client animates later scale, translation and rotation changes of a display.
+  get: $.interpolation()
+  set: $.interpolation(v)
+  ex: let cube = VirtualEntity(EntityType.BLOCK_DISPLAY, player.location)\ncube.block = Material.DIAMOND_BLOCK.createBlockData()\ncube.interpolation = 20\ncube.scale = Vector(2, 2, 2)
+prop VirtualEntity.teleportTicks: int rw : Ticks (0 to 59) over which the client animates later moves of a display.
+  get: $.teleportTicks()
+  set: $.teleportTicks(v)
+prop VirtualEntity.width: double rw : Hitbox width of an INTERACTION, or culling width of a display.
+  get: $.width()
+  set: $.width(v)
+prop VirtualEntity.height: double rw : Hitbox height of an INTERACTION, or culling height of a display.
+  get: $.height()
+  set: $.height(v)
+fn VirtualEntity.equipment(slot: EquipmentSlot): ItemStack? : The item a living virtual entity wears or holds in a slot.
+  do: $.equipment(slot)
+fn VirtualEntity.setEquipment(slot: EquipmentSlot, item: ItemStack?) : Dresses a living virtual entity (zombie, armor stand, ...).
+  do: $.equipment(slot, item)
+
+prop VirtualClick.player: Player : The player who clicked.
+  get: $.player()
+prop VirtualClick.entity: VirtualEntity : The virtual entity.
+  get: $.entity()
+prop VirtualClick.attack: bool : True for a hit (left click), false for a right click.
+  get: $.attack()
+prop VirtualClick.sneaking: bool : Whether the player was sneaking.
+  get: $.sneaking()
+prop VirtualClick.hand: EquipmentSlot : HAND or OFF_HAND.
+  get: $.hand()
+
+fn Player.viewGlowing(target: Entity, glowing: bool) : This player alone sees the target with (or without) a glowing outline, whatever others see. Reset when the script reloads.
+  do: Packets.glowingFor(ctx, $, target, glowing)
+  ex: for mate in player.world.players {\n    if permissions.group(mate) == permissions.group(player) {\n        player.viewGlowing(mate, true)\n    }\n}
+fn Player.resetViewGlowing(target: Entity) : Shows the target's real outline to this player again.
+  do: Packets.resetGlowingFor(ctx, $, target)
+fn Player.viewName(target: Entity, name: Component?) : This player alone sees this name above the target (null: no name). Reset when the script reloads.
+  do: Packets.nameFor(ctx, $, target, name)
+fn Player.resetViewName(target: Entity) : Shows the target's real name to this player again.
+  do: Packets.resetNameFor(ctx, $, target)
+prop Player.clientVersion: string? : The player's Minecraft version as PacketEvents sees it (e.g. "1.21.4", also through ViaVersion), or null.
+  get: Packets.clientVersion($)
+prop Player.protocolVersion: int : The protocol number of the player's client, or -1 without PacketEvents.
+  get: Packets.protocolVersion($)
+
+fn packets.onReceive(types: List<string>, handler: function(PacketView)): PacketSubscription : Runs the function for each packet of these types a client sends (PacketEvents names, e.g. ["CHAT_MESSAGE", "INTERACT_ENTITY"]). It runs on the network thread: inspect or cancel the packet, and move world changes to the player with 'after 0 ticks for view.player'.
+  do: Packets.onReceive(ctx, types, handler)
+  ex: packets.onReceive(["CHAT_COMMAND", "CHAT_COMMAND_UNSIGNED"], view => {\n    let line = view.command\n    if line != null && line.startsWith("pl") {\n        view.cancelled = true\n    }\n})
+fn packets.onSend(types: List<string>, handler: function(PacketView)): PacketSubscription : Runs the function for each packet of these types the server sends (e.g. ["SYSTEM_CHAT_MESSAGE", "SOUND_EFFECT"]), on the network thread; it may cancel the packet or rewrite its text.
+  do: Packets.onSend(ctx, types, handler)
+  ex: packets.onSend(["SOUND_EFFECT"], view => {\n    if view.sound == "minecraft:entity.creeper.primed" {\n        view.cancelled = true\n    }\n})
+
+prop PacketView.name: string : The packet type, e.g. INTERACT_ENTITY.
+  get: $.name()
+prop PacketView.outgoing: bool : Whether the server sends it (false: the client sent it).
+  get: $.outgoing()
+prop PacketView.player: Player? : The player of the connection, or null before they have joined.
+  get: $.player()
+prop PacketView.cancelled: bool rw : Whether the packet is dropped.
+  get: $.cancelled()
+  set: $.cancelled(v)
+prop PacketView.chatMessage: string? : The chat text of CHAT_MESSAGE, or null.
+  get: $.chatMessage()
+prop PacketView.command: string? : The command without '/' of CHAT_COMMAND and CHAT_COMMAND_UNSIGNED, or null.
+  get: $.command()
+prop PacketView.entityId: int : The entity id of entity packets (INTERACT_ENTITY, ENTITY_METADATA, SPAWN_ENTITY, ...), or -1.
+  get: $.entityId()
+prop PacketView.sound: string? : The sound key of SOUND_EFFECT and ENTITY_SOUND_EFFECT, or null.
+  get: $.sound()
+prop PacketView.channel: string? : The channel of PLUGIN_MESSAGE, or null.
+  get: $.channel()
+prop PacketView.slot: int : The hotbar slot of HELD_ITEM_CHANGE, or -1.
+  get: $.slot()
+prop PacketView.locale: string? : The language of CLIENT_SETTINGS (e.g. vi_vn), or null.
+  get: $.locale()
+prop PacketView.viewDistance: int : The render distance of CLIENT_SETTINGS, or -1.
+  get: $.viewDistance()
+prop PacketView.text: Component? rw : The text of SYSTEM_CHAT_MESSAGE, ACTION_BAR, SET_TITLE_TEXT and SET_TITLE_SUBTITLE; assigning rewrites what this client sees.
+  get: $.text()
+  set: $.text(v)
+
+prop PacketSubscription.active: bool : Whether the handler still runs.
+  get: $.active()
+prop PacketSubscription.outgoing: bool : Whether it listens to packets the server sends.
+  get: $.outgoing()
+prop PacketSubscription.types: List<string> : The packet types it listens to.
+  get: $.types()
+fn PacketSubscription.unregister() : Stops the handler (reloading the script does too).
+  do: $.unregister()

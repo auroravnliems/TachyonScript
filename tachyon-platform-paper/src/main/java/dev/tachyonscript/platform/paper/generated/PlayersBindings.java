@@ -10,11 +10,14 @@ import dev.tachyonscript.platform.paper.PaperContext;
 import dev.tachyonscript.stdlib.generated.PlayersApi;
 import dev.tachyonscript.platform.paper.lib.Bars;
 import dev.tachyonscript.platform.paper.lib.Blocks;
+import dev.tachyonscript.platform.paper.lib.Content;
 import dev.tachyonscript.platform.paper.lib.Effects;
 import dev.tachyonscript.platform.paper.lib.Entities;
 import dev.tachyonscript.platform.paper.lib.Extensions;
 import dev.tachyonscript.platform.paper.lib.Items;
 import dev.tachyonscript.platform.paper.lib.MenuClick;
+import dev.tachyonscript.platform.paper.lib.Mythic;
+import dev.tachyonscript.platform.paper.lib.Packets;
 import dev.tachyonscript.platform.paper.lib.Papi;
 import dev.tachyonscript.platform.paper.lib.Players;
 import dev.tachyonscript.platform.paper.lib.Screens;
@@ -160,11 +163,31 @@ public final class PlayersBindings {
             ctx.forEntity(self, () -> self.setWalkSpeed((float) Math.max(-1, Math.min(1, v))));
         });
         // 04-players.api:44
+        b.bindGetter(PlayersApi.PLAYER_HEALTH_SCALE, (NativeFunction.OfDouble) a -> {
+            org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
+            return self.getHealthScale();
+        });
+        b.bindSetter(PlayersApi.PLAYER_HEALTH_SCALE, a -> {
+            org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
+            double v = a.getDouble(1);
+            ctx.forEntity(self, () -> self.setHealthScale(Math.max(1, Math.min(2048, v))));
+        });
+        // 04-players.api:47
+        b.bindGetter(PlayersApi.PLAYER_HEALTH_SCALED, (NativeFunction.OfBool) a -> {
+            org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
+            return self.isHealthScaled();
+        });
+        b.bindSetter(PlayersApi.PLAYER_HEALTH_SCALED, a -> {
+            org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
+            boolean v = a.getBool(1);
+            ctx.forEntity(self, () -> self.setHealthScaled(v));
+        });
+        // 04-players.api:50
         b.bindGetter(PlayersApi.PLAYER_SNEAKING, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.isSneaking();
         });
-        // 04-players.api:46
+        // 04-players.api:52
         b.bindGetter(PlayersApi.PLAYER_SPRINTING, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.isSprinting();
@@ -174,7 +197,7 @@ public final class PlayersBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setSprinting(v));
         });
-        // 04-players.api:49
+        // 04-players.api:55
         b.bindGetter(PlayersApi.PLAYER_SLEEPING_IGNORED, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.isSleepingIgnored();
@@ -184,7 +207,7 @@ public final class PlayersBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setSleepingIgnored(v));
         });
-        // 04-players.api:52
+        // 04-players.api:58
         b.bindGetter(PlayersApi.PLAYER_SPECTATOR_TARGET, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.getSpectatorTarget();
@@ -194,34 +217,34 @@ public final class PlayersBindings {
             org.bukkit.entity.Entity v = (org.bukkit.entity.Entity) a.getRef(1);
             ctx.forEntity(self, () -> self.setSpectatorTarget(v));
         });
-        // 04-players.api:58
+        // 04-players.api:64
         b.bindGetter(PlayersApi.PLAYER_PING, (NativeFunction.OfInt) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.getPing();
         });
-        // 04-players.api:60
+        // 04-players.api:66
         b.bindGetter(PlayersApi.PLAYER_ADDRESS, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return Players.address(self);
         });
-        // 04-players.api:62
+        // 04-players.api:68
         b.bindGetter(PlayersApi.PLAYER_LOCALE, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.locale().toString().toLowerCase(java.util.Locale.ROOT);
         });
-        // 04-players.api:64
+        // 04-players.api:70
         b.bindGetter(PlayersApi.PLAYER_CLIENT_BRAND, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.getClientBrandName();
         });
-        // 04-players.api:69
+        // 04-players.api:75
         b.bind(PlayersApi.PLAYER_TITLE, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             net.kyori.adventure.text.Component title = (net.kyori.adventure.text.Component) a.getRef(1);
             net.kyori.adventure.text.Component subtitle = (net.kyori.adventure.text.Component) a.getRef(2);
             self.showTitle(net.kyori.adventure.title.Title.title(title, subtitle));
         });
-        // 04-players.api:72
+        // 04-players.api:78
         b.bind(PlayersApi.PLAYER_TITLE_2, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             net.kyori.adventure.text.Component title = (net.kyori.adventure.text.Component) a.getRef(1);
@@ -231,18 +254,18 @@ public final class PlayersBindings {
             long fadeOut = a.getLong(5);
             Players.title(self, title, subtitle, fadeIn, stay, fadeOut);
         });
-        // 04-players.api:74
+        // 04-players.api:80
         b.bind(PlayersApi.PLAYER_CLEAR_TITLE, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             self.clearTitle();
         });
-        // 04-players.api:76
+        // 04-players.api:82
         b.bind(PlayersApi.PLAYER_ACTION_BAR, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             net.kyori.adventure.text.Component message = (net.kyori.adventure.text.Component) a.getRef(1);
             self.sendActionBar(message);
         });
-        // 04-players.api:79
+        // 04-players.api:85
         b.bindGetter(PlayersApi.PLAYER_PLAYER_LIST_NAME, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.playerListName();
@@ -252,7 +275,7 @@ public final class PlayersBindings {
             net.kyori.adventure.text.Component v = (net.kyori.adventure.text.Component) a.getRef(1);
             ctx.forEntity(self, () -> self.playerListName(v));
         });
-        // 04-players.api:82
+        // 04-players.api:88
         b.bindGetter(PlayersApi.PLAYER_TAB_HEADER, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.playerListHeader();
@@ -262,7 +285,7 @@ public final class PlayersBindings {
             net.kyori.adventure.text.Component v = (net.kyori.adventure.text.Component) a.getRef(1);
             self.sendPlayerListHeader(v == null ? Component.empty() : v);
         });
-        // 04-players.api:85
+        // 04-players.api:91
         b.bindGetter(PlayersApi.PLAYER_TAB_FOOTER, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.playerListFooter();
@@ -272,13 +295,13 @@ public final class PlayersBindings {
             net.kyori.adventure.text.Component v = (net.kyori.adventure.text.Component) a.getRef(1);
             self.sendPlayerListFooter(v == null ? Component.empty() : v);
         });
-        // 04-players.api:88
+        // 04-players.api:94
         b.bind(PlayersApi.PLAYER_PLAY_SOUND, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.Sound sound = (org.bukkit.Sound) a.getRef(1);
             self.playSound(self.getLocation(), sound, 1f, 1f);
         });
-        // 04-players.api:91
+        // 04-players.api:97
         b.bind(PlayersApi.PLAYER_PLAY_SOUND_2, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.Sound sound = (org.bukkit.Sound) a.getRef(1);
@@ -286,7 +309,7 @@ public final class PlayersBindings {
             double pitch = a.getDouble(3);
             self.playSound(self.getLocation(), sound, (float) volume, (float) pitch);
         });
-        // 04-players.api:93
+        // 04-players.api:99
         b.bind(PlayersApi.PLAYER_PLAY_SOUND_3, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.Sound sound = (org.bukkit.Sound) a.getRef(1);
@@ -295,18 +318,18 @@ public final class PlayersBindings {
             double pitch = a.getDouble(4);
             self.playSound(location, sound, (float) volume, (float) pitch);
         });
-        // 04-players.api:95
+        // 04-players.api:101
         b.bind(PlayersApi.PLAYER_STOP_SOUND, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.Sound sound = (org.bukkit.Sound) a.getRef(1);
             self.stopSound(sound);
         });
-        // 04-players.api:97
+        // 04-players.api:103
         b.bind(PlayersApi.PLAYER_STOP_ALL_SOUNDS, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             self.stopAllSounds();
         });
-        // 04-players.api:99
+        // 04-players.api:105
         b.bind(PlayersApi.PLAYER_SPAWN_PARTICLE, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.Particle particle = (org.bukkit.Particle) a.getRef(1);
@@ -314,7 +337,7 @@ public final class PlayersBindings {
             int count = a.getInt(3);
             Effects.particle(self, particle, location, count, 0, 0, 0, 0);
         });
-        // 04-players.api:101
+        // 04-players.api:107
         b.bind(PlayersApi.PLAYER_SPAWN_PARTICLE_2, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.Particle particle = (org.bukkit.Particle) a.getRef(1);
@@ -326,52 +349,52 @@ public final class PlayersBindings {
             double speed = a.getDouble(7);
             Effects.particle(self, particle, location, count, offsetX, offsetY, offsetZ, speed);
         });
-        // 04-players.api:103
+        // 04-players.api:109
         b.bind(PlayersApi.PLAYER_SEND_BLOCK_CHANGE, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.Location location = (org.bukkit.Location) a.getRef(1);
             org.bukkit.Material material = (org.bukkit.Material) a.getRef(2);
             self.sendBlockChange(location, material.createBlockData());
         });
-        // 04-players.api:105
+        // 04-players.api:111
         b.bind(PlayersApi.PLAYER_SET_PLAYER_TIME, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             long time = a.getLong(1);
             boolean relative = a.getBool(2);
             self.setPlayerTime(time, relative);
         });
-        // 04-players.api:107
+        // 04-players.api:113
         b.bind(PlayersApi.PLAYER_RESET_PLAYER_TIME, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             self.resetPlayerTime();
         });
-        // 04-players.api:109
+        // 04-players.api:115
         b.bind(PlayersApi.PLAYER_SET_PLAYER_WEATHER, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             boolean raining = a.getBool(1);
             self.setPlayerWeather(raining ? org.bukkit.WeatherType.DOWNFALL : org.bukkit.WeatherType.CLEAR);
         });
-        // 04-players.api:111
+        // 04-players.api:117
         b.bind(PlayersApi.PLAYER_RESET_PLAYER_WEATHER, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             self.resetPlayerWeather();
         });
-        // 04-players.api:116
+        // 04-players.api:122
         b.bindGetter(PlayersApi.PLAYER_INVENTORY, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.getInventory();
         });
-        // 04-players.api:118
+        // 04-players.api:124
         b.bindGetter(PlayersApi.PLAYER_ENDER_CHEST, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.getEnderChest();
         });
-        // 04-players.api:120
+        // 04-players.api:126
         b.bindGetter(PlayersApi.PLAYER_OPENED_INVENTORY, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.getOpenInventory().getTopInventory();
         });
-        // 04-players.api:122
+        // 04-players.api:128
         b.bindGetter(PlayersApi.PLAYER_CURSOR, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return Items.orNull(self.getItemOnCursor());
@@ -381,107 +404,107 @@ public final class PlayersBindings {
             org.bukkit.inventory.ItemStack v = (org.bukkit.inventory.ItemStack) a.getRef(1);
             ctx.forEntity(self, () -> self.setItemOnCursor(v));
         });
-        // 04-players.api:125
+        // 04-players.api:131
         b.bind(PlayersApi.PLAYER_GIVE, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(1);
             ctx.forEntity(self, () -> Items.give(self, item));
         });
-        // 04-players.api:128
+        // 04-players.api:134
         b.bind(PlayersApi.PLAYER_GIVE_2, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.Material material = (org.bukkit.Material) a.getRef(1);
             int amount = a.getInt(2);
             ctx.forEntity(self, () -> Items.give(self, Items.of(material, amount)));
         });
-        // 04-players.api:130
+        // 04-players.api:136
         b.bind(PlayersApi.PLAYER_OPEN_INVENTORY, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.inventory.Inventory inventory = (org.bukkit.inventory.Inventory) a.getRef(1);
             ctx.forEntity(self, () -> Screens.change(ctx.plugin(), self, () -> self.openInventory(inventory)));
         });
-        // 04-players.api:132
+        // 04-players.api:138
         b.bind(PlayersApi.PLAYER_OPEN_ENDER_CHEST, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             ctx.forEntity(self, () -> Screens.change(ctx.plugin(), self, () -> self.openInventory(self.getEnderChest())));
         });
-        // 04-players.api:134
+        // 04-players.api:140
         b.bind(PlayersApi.PLAYER_OPEN_WORKBENCH, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             ctx.forEntity(self, () -> Screens.change(ctx.plugin(), self, () -> self.openWorkbench(null, true)));
         });
-        // 04-players.api:136
+        // 04-players.api:142
         b.bind(PlayersApi.PLAYER_CLOSE_INVENTORY, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             ctx.forEntity(self, () -> Screens.change(ctx.plugin(), self, () -> self.closeInventory()));
         });
-        // 04-players.api:138
+        // 04-players.api:144
         b.bind(PlayersApi.PLAYER_UPDATE_INVENTORY, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             ctx.forEntity(self, () -> self.updateInventory());
         });
-        // 04-players.api:140
+        // 04-players.api:146
         b.bind(PlayersApi.PLAYER_SET_COOLDOWN, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.Material material = (org.bukkit.Material) a.getRef(1);
             long duration = a.getLong(2);
             ctx.forEntity(self, () -> self.setCooldown(material, Ticks.of(duration)));
         });
-        // 04-players.api:142
+        // 04-players.api:148
         b.bind(PlayersApi.PLAYER_COOLDOWN, (NativeFunction.OfLong) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.Material material = (org.bukkit.Material) a.getRef(1);
             return self.getCooldown(material) * 50L;
         });
-        // 04-players.api:144
+        // 04-players.api:150
         b.bind(PlayersApi.PLAYER_HAS_COOLDOWN, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.Material material = (org.bukkit.Material) a.getRef(1);
             return self.hasCooldown(material);
         });
-        // 04-players.api:149
+        // 04-players.api:155
         b.bind(PlayersApi.PLAYER_CHAT, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             String message = a.getString(1);
             ctx.forEntity(self, () -> self.chat(message));
         });
-        // 04-players.api:151
+        // 04-players.api:157
         b.bind(PlayersApi.PLAYER_PERFORM_COMMAND, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             String command = a.getString(1);
             return ctx.callEntity(self, () -> self.performCommand(Players.stripSlash(command)));
         });
-        // 04-players.api:153
+        // 04-players.api:159
         b.bind(PlayersApi.PLAYER_CAN_SEE, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.entity.Player other = (org.bukkit.entity.Player) a.getRef(1);
             return self.canSee(other);
         });
-        // 04-players.api:155
+        // 04-players.api:161
         b.bind(PlayersApi.PLAYER_HIDE_PLAYER, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.entity.Player other = (org.bukkit.entity.Player) a.getRef(1);
             ctx.forEntity(self, () -> self.hidePlayer(ctx.plugin(), other));
         });
-        // 04-players.api:157
+        // 04-players.api:163
         b.bind(PlayersApi.PLAYER_SHOW_PLAYER, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             org.bukkit.entity.Player other = (org.bukkit.entity.Player) a.getRef(1);
             ctx.forEntity(self, () -> self.showPlayer(ctx.plugin(), other));
         });
-        // 04-players.api:159
+        // 04-players.api:165
         b.bind(PlayersApi.PLAYER_ADD_PERMISSION, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             String permission = a.getString(1);
             ctx.forEntity(self, () -> Players.addPermission(ctx, self, permission));
         });
-        // 04-players.api:161
+        // 04-players.api:167
         b.bind(PlayersApi.PLAYER_REMOVE_PERMISSION, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             String permission = a.getString(1);
             ctx.forEntity(self, () -> Players.removePermission(self, permission));
         });
-        // 04-players.api:163
+        // 04-players.api:169
         b.bindGetter(PlayersApi.PLAYER_RESPAWN_LOCATION, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.getRespawnLocation();
@@ -491,7 +514,7 @@ public final class PlayersBindings {
             org.bukkit.Location v = (org.bukkit.Location) a.getRef(1);
             ctx.forEntity(self, () -> self.setRespawnLocation(v, true));
         });
-        // 04-players.api:166
+        // 04-players.api:172
         b.bindGetter(PlayersApi.PLAYER_COMPASS_TARGET, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Player self = (org.bukkit.entity.Player) a.getRef(0);
             return self.getCompassTarget();
@@ -501,27 +524,27 @@ public final class PlayersBindings {
             org.bukkit.Location v = (org.bukkit.Location) a.getRef(1);
             ctx.forEntity(self, () -> self.setCompassTarget(v));
         });
-        // 04-players.api:172
+        // 04-players.api:178
         b.bindGetter(PlayersApi.OFFLINE_PLAYER_FIRST_PLAYED, (NativeFunction.OfLong) a -> {
             org.bukkit.OfflinePlayer self = (org.bukkit.OfflinePlayer) a.getRef(0);
             return self.getFirstPlayed();
         });
-        // 04-players.api:174
+        // 04-players.api:180
         b.bindGetter(PlayersApi.OFFLINE_PLAYER_LAST_SEEN, (NativeFunction.OfLong) a -> {
             org.bukkit.OfflinePlayer self = (org.bukkit.OfflinePlayer) a.getRef(0);
             return self.getLastSeen();
         });
-        // 04-players.api:176
+        // 04-players.api:182
         b.bindGetter(PlayersApi.OFFLINE_PLAYER_LAST_LOGIN, (NativeFunction.OfLong) a -> {
             org.bukkit.OfflinePlayer self = (org.bukkit.OfflinePlayer) a.getRef(0);
             return self.getLastLogin();
         });
-        // 04-players.api:178
+        // 04-players.api:184
         b.bindGetter(PlayersApi.OFFLINE_PLAYER_BANNED, (NativeFunction.OfBool) a -> {
             org.bukkit.OfflinePlayer self = (org.bukkit.OfflinePlayer) a.getRef(0);
             return self.isBanned();
         });
-        // 04-players.api:180
+        // 04-players.api:186
         b.bindGetter(PlayersApi.OFFLINE_PLAYER_WHITELISTED, (NativeFunction.OfBool) a -> {
             org.bukkit.OfflinePlayer self = (org.bukkit.OfflinePlayer) a.getRef(0);
             return self.isWhitelisted();
@@ -531,36 +554,36 @@ public final class PlayersBindings {
             boolean v = a.getBool(1);
             ctx.global(() -> self.setWhitelisted(v));
         });
-        // 04-players.api:183
+        // 04-players.api:189
         b.bindGetter(PlayersApi.OFFLINE_PLAYER_LAST_LOCATION, (NativeFunction.OfRef) a -> {
             org.bukkit.OfflinePlayer self = (org.bukkit.OfflinePlayer) a.getRef(0);
             return self.getLocation();
         });
-        // 04-players.api:185
+        // 04-players.api:191
         b.bind(PlayersApi.OFFLINE_PLAYER_IS_OP, (NativeFunction.OfBool) a -> {
             org.bukkit.OfflinePlayer self = (org.bukkit.OfflinePlayer) a.getRef(0);
             return self.isOp();
         });
-        // 04-players.api:187
+        // 04-players.api:193
         b.bind(PlayersApi.OFFLINE_PLAYER_SET_OP, (NativeFunction.OfVoid) a -> {
             org.bukkit.OfflinePlayer self = (org.bukkit.OfflinePlayer) a.getRef(0);
             boolean value = a.getBool(1);
             ctx.global(() -> self.setOp(value));
         });
-        // 04-players.api:189
+        // 04-players.api:195
         b.bind(PlayersApi.OFFLINE_PLAYER_BAN, (NativeFunction.OfVoid) a -> {
             org.bukkit.OfflinePlayer self = (org.bukkit.OfflinePlayer) a.getRef(0);
             String reason = a.getString(1);
             ctx.global(() -> Players.ban(ctx, self, reason, 0));
         });
-        // 04-players.api:191
+        // 04-players.api:197
         b.bind(PlayersApi.OFFLINE_PLAYER_BAN_2, (NativeFunction.OfVoid) a -> {
             org.bukkit.OfflinePlayer self = (org.bukkit.OfflinePlayer) a.getRef(0);
             String reason = a.getString(1);
             long duration = a.getLong(2);
             ctx.global(() -> Players.ban(ctx, self, reason, duration));
         });
-        // 04-players.api:194
+        // 04-players.api:200
         b.bind(PlayersApi.OFFLINE_PLAYER_PARDON, (NativeFunction.OfVoid) a -> {
             org.bukkit.OfflinePlayer self = (org.bukkit.OfflinePlayer) a.getRef(0);
             ctx.global(() -> Players.pardon(self));

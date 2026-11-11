@@ -28,6 +28,15 @@ public final class QwenSecurityProvider implements AutoCloseable {
             EVENT_SPAM, OBFUSCATION, UNKNOWN_CAPABILITY.
             Safe prepared SQL values and typed numeric command arguments are not syntax injection.
             A privileged API alone does not prove a vulnerability. Respect established permission boundaries.
+            These are NOT vulnerabilities: a command run by the acting player (performCommand or chat on the command
+            sender, the event's player or the menu viewer), because it runs with that player's own permissions;
+            player names, UUIDs and numbers inside command text, because they cannot change command syntax; text from
+            PlaceholderAPI or from the server's own data and configuration files; one scheduled task per event, click
+            or collection element; permission commands that reward the acting player with fixed permission nodes.
+            Use CRITICAL only for a concrete path where text an untrusted player typed reaches a console command, SQL,
+            a file or the network without a permission boundary, or for a backdoor (operator or permission grants to
+            hard-coded players, sending credentials or server data to outside hosts). If nothing is dangerous, return
+            decision ALLOW with an empty findings list.
             Each node shows its position as line:column ("file:line:column" when in another file) and a taintPath
             from untrusted SOURCE steps to the node; "... N steps ..." marks a shortened middle of a long path.
             Calls without a security capability and without untrusted or secret data are omitted (omittedNodes).
@@ -140,12 +149,7 @@ public final class QwenSecurityProvider implements AutoCloseable {
         // A rule's explanation is the same text for every finding of it: state it once per rule.
         Map<String, String> rules = new java.util.TreeMap<>();
         view.put("deterministicFindings", manifest.findings().stream().map(f -> {
-            Map<String, Object> finding = new java.util.LinkedHashMap<>();
-            finding.put("id", f.id()); finding.put("nodeId", f.nodeId()); finding.put("ruleId", f.ruleId());
-            finding.put("category", f.category().name()); finding.put("severity", f.severity().name());
-            finding.put("at", position(f.location(), file));
-            if (!f.source().isBlank()) finding.put("source", clip(f.source(), 160));
-            finding.put("sink", f.sink());
+            Map<String, Object> finding = compact(f, file);
             String explanation = rules.putIfAbsent(f.ruleId(), f.explanation());
             if (explanation != null && !explanation.equals(f.explanation())) finding.put("explanation", f.explanation());
             return finding;
@@ -153,6 +157,17 @@ public final class QwenSecurityProvider implements AutoCloseable {
         view.put("ruleExplanations", rules);
         view.put("reviewPart", part); view.put("reviewParts", count);
         return view;
+    }
+
+    /** A deterministic finding as the reviewer sees it, without its rule's explanation. */
+    private static Map<String, Object> compact(SecurityFinding f, String file) {
+        Map<String, Object> finding = new java.util.LinkedHashMap<>();
+        finding.put("id", f.id()); finding.put("nodeId", f.nodeId()); finding.put("ruleId", f.ruleId());
+        finding.put("category", f.category().name()); finding.put("severity", f.severity().name());
+        finding.put("at", position(f.location(), file));
+        if (!f.source().isBlank()) finding.put("source", clip(f.source(), 160));
+        finding.put("sink", f.sink());
+        return finding;
     }
 
     private static Map<String, Object> compact(SecurityNode node, String file, Shown shown) {
@@ -258,35 +273,123 @@ public final class QwenSecurityProvider implements AutoCloseable {
         return text.length() <= length ? text : text.substring(0, length) + " [truncated]";
     }
 
+    /** Code sent in one request, with the deterministic findings about it; {@code node} is null for findings about code not sent. */
+    private record Item(SecurityNode node, List<SecurityFinding> findings) { }
+
+    /**
+     * Splits a review into requests of at most {@code max-request-bytes}. Every request carries the
+     * script's declarations; each node travels with the deterministic findings about its code, and
+     * findings about code that is not sent travel on their own. Requests used to repeat every
+     * finding of the script, so a script with many findings (99 in one real script) could not be
+     * reviewed in small requests at all. A review that fits one request is sent as before.
+     */
     private List<SecurityManifest> partition(SecurityManifest manifest, Shown shown) throws IOException {
         int limit = options.ai().maxRequestBytes(), maxParts = options.ai().maxReviewParts();
-        int overhead = body(withNodes(manifest, List.of()), shown, maxParts, maxParts).getBytes(StandardCharsets.UTF_8).length;
-        if (overhead > limit) throw new IOException("Security manifest metadata exceeds configured AI request limit");
-        List<SecurityManifest> parts = new ArrayList<>(); List<SecurityNode> nodes = new ArrayList<>(); int size = overhead;
-        for (SecurityNode node : shown.nodes()) {
-            // Account for JSON escaping twice: node JSON is inside the chat message's JSON string.
-            int bytes = SecurityJson.write(SecurityJson.write(compact(node, manifest.file(), shown))).getBytes(StandardCharsets.UTF_8).length - 2;
-            if (overhead + bytes > limit) throw new IOException("One security source node exceeds configured AI request limit");
-            if (!nodes.isEmpty() && size + bytes + 1 > limit) {
-                parts.add(withNodes(manifest, nodes)); nodes = new ArrayList<>(); size = overhead;
-                if (parts.size() >= maxParts) throw new IOException("Security manifest exceeds configured AI review part limit");
-            }
-            size += bytes + (nodes.isEmpty() ? 0 : 1); nodes.add(node);
+        String file = manifest.file();
+        int overhead = body(withNodes(manifest, List.of(), List.of()), shown, maxParts, maxParts).getBytes(StandardCharsets.UTF_8).length;
+        if (overhead > limit) throw ReviewFailure.oversized("its shared review context (declarations and imports) needs "
+                + overhead + " bytes, more than security.ai.max-request-bytes (" + limit + ")");
+        Map<String, String> representative = new java.util.HashMap<>();
+        shown.members().forEach((chosen, group) -> group.forEach(member -> representative.put(member.id(), chosen)));
+        Map<String, List<SecurityFinding>> about = new java.util.HashMap<>();
+        List<Item> items = new ArrayList<>();
+        for (SecurityFinding finding : manifest.findings()) {
+            String chosen = representative.get(finding.nodeId());
+            if (chosen == null) items.add(new Item(null, List.of(finding)));
+            else about.computeIfAbsent(chosen, ignored -> new ArrayList<>()).add(finding);
         }
-        if (!nodes.isEmpty() || parts.isEmpty()) parts.add(withNodes(manifest, nodes));
+        List<Item> unattached = items;
+        items = new ArrayList<>();
+        for (SecurityNode node : shown.nodes()) items.add(new Item(node, about.getOrDefault(node.id(), List.of())));
+        items.addAll(unattached);
+        // Pack by estimate, then measure each request exactly: one rule can carry several explanations,
+        // and only the first of each is sent once; an item that does not fit moves on to the next request.
+        List<List<Item>> groups = new ArrayList<>();
+        List<Item> current = new ArrayList<>();
+        Map<String, String> rules = new java.util.HashMap<>();
+        int size = overhead;
+        for (Item item : items) {
+            int bytes = cost(item, rules, file, shown);
+            if (!current.isEmpty() && size + bytes > limit) {
+                groups.add(current); current = new ArrayList<>(); rules = new java.util.HashMap<>(); size = overhead;
+                bytes = cost(item, rules, file, shown);
+            }
+            current.add(item); size += bytes;
+            for (SecurityFinding finding : item.findings()) rules.putIfAbsent(finding.ruleId(), finding.explanation());
+        }
+        if (!current.isEmpty() || groups.isEmpty()) groups.add(current);
+        List<SecurityManifest> parts = new ArrayList<>();
+        java.util.ArrayDeque<List<Item>> queue = new java.util.ArrayDeque<>(groups);
+        while (!queue.isEmpty()) {
+            List<Item> group = queue.removeFirst();
+            SecurityManifest part = withNodes(manifest, group);
+            int exact = body(part, shown, maxParts, maxParts).getBytes(StandardCharsets.UTF_8).length;
+            while (exact > limit && group.size() > 1) {
+                Item last = group.removeLast();
+                if (queue.isEmpty()) queue.addFirst(new ArrayList<>(List.of(last))); else queue.peekFirst().addFirst(last);
+                part = withNodes(manifest, group);
+                exact = body(part, shown, maxParts, maxParts).getBytes(StandardCharsets.UTF_8).length;
+            }
+            if (exact > limit) throw ReviewFailure.oversized("one piece of its code with its findings needs "
+                    + exact + " bytes, more than security.ai.max-request-bytes (" + limit + ")");
+            parts.add(part);
+            if (parts.size() > maxParts) throw ReviewFailure.oversized("it needs more than security.ai.max-review-parts ("
+                    + maxParts + ") requests of security.ai.max-request-bytes (" + limit + ")");
+        }
         return List.copyOf(parts);
     }
-    private static SecurityManifest withNodes(SecurityManifest manifest, List<SecurityNode> nodes) {
+
+    /**
+     * Estimated bytes an item adds to a request, counted as sent (JSON inside the chat message's
+     * JSON string) with a separator per element. A rule's first explanation goes to the shared
+     * rule table once per request; a different explanation of the same rule goes with its finding.
+     */
+    private static int cost(Item item, Map<String, String> rules, String file, Shown shown) {
+        int bytes = 0;
+        if (item.node() != null) bytes += escaped(compact(item.node(), file, shown)) + 1;
+        Map<String, String> seen = new java.util.HashMap<>(rules);
+        for (SecurityFinding finding : item.findings()) {
+            bytes += escaped(compact(finding, file)) + 1;
+            String first = seen.putIfAbsent(finding.ruleId(), finding.explanation());
+            if (first == null) bytes += escaped(Map.of(finding.ruleId(), finding.explanation())) - 2 + 1;
+            else if (!first.equals(finding.explanation())) bytes += escaped(Map.of("explanation", finding.explanation())) - 2 + 1;
+        }
+        return bytes;
+    }
+
+    private static int escaped(Object json) {
+        return SecurityJson.write(SecurityJson.write(json)).getBytes(StandardCharsets.UTF_8).length - 2;
+    }
+
+    private static SecurityManifest withNodes(SecurityManifest manifest, List<Item> group) {
+        List<SecurityNode> nodes = new ArrayList<>();
+        List<SecurityFinding> findings = new ArrayList<>();
+        for (Item item : group) {
+            if (item.node() != null) nodes.add(item.node());
+            findings.addAll(item.findings());
+        }
+        return withNodes(manifest, nodes, findings);
+    }
+
+    /** The manifest with these nodes and findings, the findings in their original order. */
+    private static SecurityManifest withNodes(SecurityManifest manifest, List<SecurityNode> nodes, List<SecurityFinding> findings) {
+        java.util.Set<SecurityFinding> chosen = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        chosen.addAll(findings);
         return new SecurityManifest(manifest.scriptId(), manifest.sha256(), manifest.file(), manifest.module(), manifest.imports(),
-                manifest.exports(), manifest.handlers(), manifest.commands(), manifest.tasks(), manifest.dependencies(), nodes, manifest.findings());
+                manifest.exports(), manifest.handlers(), manifest.commands(), manifest.tasks(), manifest.dependencies(), nodes,
+                manifest.findings().stream().filter(chosen::contains).toList());
     }
     private List<SecurityFinding> reviewPart(SecurityManifest manifest, SourceFile source, int part, int count, Shown shown)
             throws IOException, InterruptedException {
         var ai = options.ai();
         String body = body(manifest, shown, part, count);
-        if (body.getBytes(StandardCharsets.UTF_8).length > ai.maxRequestBytes()) throw new IOException("Security review request exceeds its byte limit");
+        int size = body.getBytes(StandardCharsets.UTF_8).length;
+        if (size > ai.maxRequestBytes()) throw ReviewFailure.oversized("a request needs " + size
+                + " bytes, more than security.ai.max-request-bytes (" + ai.maxRequestBytes() + ")");
+        // A background review may wait out a provider's per-minute limit; a load waiting for its reviews may not.
         String response = BoundedHttp.post(client, ai.endpoint(), Map.of("Authorization", "Bearer " + ai.apiKey()),
-                body, ai.readTimeout(), ai.maxResponseBytes(), ai.maxRetries());
+                body, ai.readTimeout(), ai.maxResponseBytes(), ai.maxRetries(),
+                ai.background() ? java.time.Duration.ofSeconds(60) : java.time.Duration.ofSeconds(5));
         try {
             var envelope = SecurityJson.object(SecurityJson.parse(response));
             var choices = SecurityJson.array(envelope.get("choices"));
@@ -349,7 +452,7 @@ public final class QwenSecurityProvider implements AutoCloseable {
         }
         if (raw.isEmpty() && !"ALLOW".equals(SecurityJson.string(value, "decision"))) {
             result.add(new SecurityFinding(idPrefix + "UNCERTAIN", "QWEN_UNGROUNDED", SecurityCategory.UNKNOWN_CAPABILITY,
-                    SecuritySeverity.MEDIUM, confidence(value), manifest.scriptId(), manifest.sha256(), "", SourceSpan.unknown(manifest.file()),
+                    SecuritySeverity.LOW, confidence(value), manifest.scriptId(), manifest.sha256(), "", SourceSpan.unknown(manifest.file()),
                     "", "", "Precise source location unavailable.", "", "", "UNKNOWN", safe.redact(summary),
                     "No compiler-backed evidence supplied.", "Administrator review required.", SecurityFinding.Origin.AI, false, List.of()));
         }

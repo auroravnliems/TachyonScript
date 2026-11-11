@@ -35,7 +35,7 @@ function roundTrip(entity: LivingEntity) {
 }
 
 function obsolete(entity: LivingEntity) {
-    after 20 ticks for entity { entity.health = 2.0 }
+    after 40 ticks for entity { entity.health = 2.0 }
 }
 
 function makeCallback(): function(): int {

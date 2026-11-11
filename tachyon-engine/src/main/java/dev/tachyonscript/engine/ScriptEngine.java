@@ -188,12 +188,12 @@ public final class ScriptEngine {
         return errors;
     }
 
-    /** Saved variables of all scripts. */
     /** The databases scripts open with {@code Database(...)}. */
     public Databases databases() {
         return databases;
     }
 
+    /** Saved variables of all scripts. */
     public DataStore data() {
         return data;
     }

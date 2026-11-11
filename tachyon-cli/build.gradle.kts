@@ -9,6 +9,8 @@ dependencies {
     implementation(project(":tachyon-compiler"))
     implementation(project(":tachyon-runtime"))
     implementation(project(":tachyon-stdlib"))
+    // `tys security`: the same compiler-backed checks the plugin runs before it activates a script.
+    implementation(project(":tachyon-security"))
     // Prints the classes of the bytecode backend for `tys dump bytecode` (CLI only, not in the plugin).
     implementation(libs.asm.util)
 }

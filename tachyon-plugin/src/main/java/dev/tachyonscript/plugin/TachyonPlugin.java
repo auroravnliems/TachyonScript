@@ -11,6 +11,7 @@ import dev.tachyonscript.language.diagnostic.DiagnosticRenderer;
 import dev.tachyonscript.language.diagnostic.Severity;
 import dev.tachyonscript.platform.paper.PaperPlatform;
 import dev.tachyonscript.platform.paper.PlatformCapabilities;
+import dev.tachyonscript.platform.paper.integration.Integrations;
 import dev.tachyonscript.stdlib.StandardLibrary;
 import dev.tachyonscript.security.SecurityAuditStore;
 import dev.tachyonscript.security.SecurityIncident;
@@ -87,6 +88,12 @@ public final class TachyonPlugin extends JavaPlugin {
         try {
             String securityMigration = SecuritySettings.migrationNotice(getConfig());
             if (!securityMigration.isEmpty()) getLogger().info(securityMigration);
+            String providerNotice = SecuritySettings.providerNotice(getConfig());
+            if (!providerNotice.isEmpty()) getLogger().warning(providerNotice);
+            Integrations.configure(new Integrations.Settings(
+                    getConfig().getStringList("integrations.content-order").isEmpty() ? Integrations.knownProviders()
+                            : getConfig().getStringList("integrations.content-order"),
+                    getConfig().getBoolean("integrations.packets", true)));
             PlatformCapabilities capabilities = PlatformCapabilities.detect();
             TachyonSettings active = settings;
             // The constant tables (Material.X, Sound.X, ...) come from the server's registries, so

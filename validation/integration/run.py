@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import hashlib
+import http.server
 import json
 import os
 from pathlib import Path
@@ -48,6 +49,80 @@ def download_server(project: str, manifest: dict, cache: Path) -> Path:
     return target
 
 
+class RateLimitedReviewer:
+    """A loopback chat-completions endpoint standing in for a provider with a small quota.
+
+    The first request is refused with a pause longer than a background review waits (an
+    exhausted daily quota), the second with a short one (a per-minute limit); later requests are
+    approved. Nothing leaves the machine.
+    """
+    PLAN = ((429, "61"), (429, "2"))
+
+    def __init__(self) -> None:
+        self.started = time.monotonic()
+        self.requests: list[dict] = []
+        self.lock = threading.Lock()
+        stub = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_POST(self) -> None:
+                body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+                try:
+                    view = json.loads(json.loads(body)["messages"][1]["content"])
+                except (ValueError, KeyError, IndexError, TypeError):
+                    view = {}
+                with stub.lock:
+                    number = len(stub.requests)
+                    status, retry = stub.PLAN[number] if number < len(stub.PLAN) else (200, None)
+                    stub.requests.append({"seconds": round(time.monotonic() - stub.started, 3), "status": status,
+                                          "retry_after": retry, "file": view.get("file"), "bytes": len(body)})
+                if status != 200:
+                    self.send_response(status)
+                    self.send_header("Retry-After", retry)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                content = json.dumps({"scriptId": view.get("scriptId"), "sha256": view.get("sha256"), "decision": "ALLOW",
+                                      "severity": "INFO", "confidence": 0.9, "summary": "Reviewed by the local stand-in.",
+                                      "findings": []})
+                payload = json.dumps({"choices": [{"finish_reason": "stop", "message": {"content": content}}]}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+
+            def log_message(self, *args) -> None:
+                pass
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+
+    @property
+    def endpoint(self) -> str:
+        return f"http://127.0.0.1:{self.server.server_address[1]}/v1/chat/completions"
+
+    def snapshot(self) -> list[dict]:
+        with self.lock:
+            return list(self.requests)
+
+    def resumed(self) -> bool:
+        """A review approved after the long pause: the deferred reviews resumed without a reload."""
+        requests = self.snapshot()
+        first = next((r["seconds"] for r in requests if r["status"] == 429), None)
+        return first is not None and any(r["status"] == 200 and r["seconds"] >= first + 61 for r in requests)
+
+    def waited_out(self) -> bool:
+        """The short pause was waited out: the request after it came at least that late and was approved."""
+        requests = self.snapshot()
+        return any(r["retry_after"] == "2" and following["status"] == 200 and following["seconds"] - r["seconds"] >= 2
+                   for r, following in zip(requests, requests[1:]))
+
+    def close(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", choices=("paper", "folia"), required=True)
@@ -59,6 +134,9 @@ def main() -> int:
                         help="runtime.backend of the test server")
     parser.add_argument("--seed-security", type=Path,
                         help="copy this security folder (for example one damaged by an older version) into the server first")
+    parser.add_argument("--ai-stub", action="store_true",
+                        help="enable the AI reviewer against a local rate-limited stand-in, configured like Groq's free plan "
+                             "(provider: gpt-oss), and keep the server up until the reviews resume after its pause")
     args = parser.parse_args()
     accepted = args.accept_eula
     if args.eula_file:
@@ -78,6 +156,8 @@ def main() -> int:
     server = download_server(args.project, manifest, HERE / "cache")
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     run = HERE / "runs" / (f"{stamp}-{args.project}" if args.backend == "interpreter" else f"{stamp}-{args.project}-{args.backend}")
+    if args.ai_stub:
+        run = run.with_name(run.name + "-aistub")
     scripts = run / "plugins/TachyonScript/scripts"
     scripts.mkdir(parents=True)
     shutil.copy2(plugin, run / "plugins" / plugin.name)
@@ -101,11 +181,19 @@ def main() -> int:
     (run / "config").mkdir()
     (run / "config/paper-global.yml").write_text(
         "_version: 31\nspark:\n  enabled: false\nthreaded-regions:\n  threads: 2\n", encoding="utf-8")
+    stub = RateLimitedReviewer() if args.ai_stub else None
+    # The stand-in gets the settings recommended for Groq's free plan, and the provider name
+    # that stopped a real server before the fix.
+    security = ("security:\n  provider: gpt-oss\n  ai:\n    enabled: true\n    failure-policy: warn\n"
+                "    review-mode: background\n    max-concurrent-reviews: 1\n"
+                f"    endpoint: \"{stub.endpoint}\"\n    model: \"openai/gpt-oss-120b\"\n    api-key: \"local-stand-in\"\n"
+                "    read-timeout-ms: 30000\n    max-request-bytes: 14336\n    max-output-tokens: 3072\n"
+                "  discord:\n    enabled: false\n") if stub else \
+        "security:\n  ai:\n    enabled: false\n  discord:\n    enabled: false\n"
     (run / "plugins/TachyonScript/config.yml").write_text(
         "storage:\n  type: sqlite\n  sqlite-file: integration.db\nsafety:\n  max-execution-time-ms: 50\n"
         "performance:\n  slow-execution-warnings: false\n"
-        f"runtime:\n  backend: {args.backend}\n"
-        "security:\n  ai:\n    enabled: false\n  discord:\n    enabled: false\n", encoding="utf-8")
+        f"runtime:\n  backend: {args.backend}\n" + security, encoding="utf-8")
     command = [str(java), "-Xms512M", "-Xmx1536M",
                "-Dtachyon.integration.folia=" + str(args.project == "folia").lower(),
                "-jar", str(server), "--nogui"]
@@ -141,6 +229,14 @@ def main() -> int:
             if time.monotonic() - started > args.timeout:
                 timed_out = True
                 break
+        # With the stand-in, the server stays up until the reviews deferred by its pause resumed.
+        while stub and finished.is_set() and not stub.resumed() and process.poll() is None:
+            if time.monotonic() - started > args.timeout:
+                timed_out = True
+                break
+            time.sleep(1)
+        if stub and stub.resumed():
+            time.sleep(5)  # the engine applies the finished review
     finally:
         if process.poll() is None:
             try:
@@ -172,6 +268,15 @@ def main() -> int:
     if args.seed_security:
         result["checks"]["damaged-security-folder-recovered"] = bool(recovery_lines) and "TachyonScript failed to start" not in server_log
         result["recovery"] = recovery_lines
+    if stub:
+        stub.close()
+        result["ai_stub_requests"] = stub.snapshot()
+        result["checks"]["provider-name-warns-instead-of-stopping"] = (
+            "security.provider names TachyonScript's built-in reviewer" in server_log
+            and "TachyonScript failed to start" not in server_log)
+        result["checks"]["rate-limit-alert-announces-resume"] = "then the deferred reviews resume by themselves" in server_log
+        result["checks"]["short-rate-limit-waited-out"] = stub.waited_out()
+        result["checks"]["reviews-resume-after-the-pause"] = stub.resumed()
     database = run / "plugins/TachyonScript/integration.db"
     try:
         with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as connection:

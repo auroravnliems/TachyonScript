@@ -53,8 +53,10 @@ class SecurityProviderAuditTest {
         var manifest = SecurityAnalyzerTest.analyze(source);
         var node = manifest.nodes().stream().filter(n -> n.capability() == Capability.CONSOLE_COMMAND).findFirst().orElseThrow();
         try (var provider = new QwenSecurityProvider(SecurityOptions.defaults())) {
+            // A verdict without any finding is kept as an advisory note: there is nothing to show an administrator.
             var vague = provider.validate(SecurityJson.write(response(manifest, List.of())), manifest, source);
-            assertEquals(SecurityDecision.WARN, SecurityPolicyEngine.decide(vague, SecurityOptions.defaults()));
+            assertEquals(SecurityDecision.ALLOW, SecurityPolicyEngine.decide(vague, SecurityOptions.defaults()));
+            assertEquals(SecuritySeverity.LOW, vague.getFirst().severity());
             assertEquals(-1, vague.getFirst().location().startLine());
             var harmless = provider.validate(SecurityJson.write(response(manifest, List.of(finding(node)))), manifest, source);
             assertFalse(harmless.getFirst().concreteEvidence());

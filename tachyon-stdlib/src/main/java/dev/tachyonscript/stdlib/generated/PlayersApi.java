@@ -58,190 +58,196 @@ public final class PlayersApi {
     public static final PropertyDeclaration PLAYER_WALK_SPEED = PropertyDeclaration.member(MinecraftTypes.PLAYER, "walkSpeed", Types.DOUBLE).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Walking speed, from -1 to 1 (0.2 is normal).", "", List.of(), "0.2.0")).build();
     // 04-players.api:44
+    public static final PropertyDeclaration PLAYER_HEALTH_SCALE = PropertyDeclaration.member(MinecraftTypes.PLAYER, "healthScale", Types.DOUBLE).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
+            .documentation(new Documentation("Health the client draws as hearts: it shows health / maxHealth * healthScale (20 is ten hearts, 40 two rows; absorption hearts are not scaled). Setting it also sets healthScaled.", "", List.of(), "0.2.0")).build();
+    // 04-players.api:47
+    public static final PropertyDeclaration PLAYER_HEALTH_SCALED = PropertyDeclaration.member(MinecraftTypes.PLAYER, "healthScaled", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
+            .documentation(new Documentation("Whether the client draws hearts with healthScale instead of maxHealth.", "", List.of(), "0.2.0")).build();
+    // 04-players.api:50
     public static final PropertyDeclaration PLAYER_SNEAKING = PropertyDeclaration.member(MinecraftTypes.PLAYER, "sneaking", Types.BOOL)
             .documentation(new Documentation("Whether the player is sneaking.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:46
+    // 04-players.api:52
     public static final PropertyDeclaration PLAYER_SPRINTING = PropertyDeclaration.member(MinecraftTypes.PLAYER, "sprinting", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the player is sprinting.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:49
+    // 04-players.api:55
     public static final PropertyDeclaration PLAYER_SLEEPING_IGNORED = PropertyDeclaration.member(MinecraftTypes.PLAYER, "sleepingIgnored", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the player is ignored when counting sleeping players.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:52
+    // 04-players.api:58
     public static final PropertyDeclaration PLAYER_SPECTATOR_TARGET = PropertyDeclaration.member(MinecraftTypes.PLAYER, "spectatorTarget", Types.nullable(MinecraftTypes.ENTITY)).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The entity a spectator is looking through, or null.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:58
+    // 04-players.api:64
     public static final PropertyDeclaration PLAYER_PING = PropertyDeclaration.member(MinecraftTypes.PLAYER, "ping", Types.INT)
             .documentation(new Documentation("The player's latency in milliseconds.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:60
+    // 04-players.api:66
     public static final PropertyDeclaration PLAYER_ADDRESS = PropertyDeclaration.member(MinecraftTypes.PLAYER, "address", Types.nullable(Types.STRING))
             .documentation(new Documentation("The player's IP address.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:62
+    // 04-players.api:68
     public static final PropertyDeclaration PLAYER_LOCALE = PropertyDeclaration.member(MinecraftTypes.PLAYER, "locale", Types.STRING)
             .documentation(new Documentation("The language of the player's client, e.g. 'en_us' or 'vi_vn'.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:64
+    // 04-players.api:70
     public static final PropertyDeclaration PLAYER_CLIENT_BRAND = PropertyDeclaration.member(MinecraftTypes.PLAYER, "clientBrand", Types.nullable(Types.STRING))
             .documentation(new Documentation("The client brand ('vanilla', 'fabric', ...), when the client sent it.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:69
+    // 04-players.api:75
     public static final FunctionDeclaration PLAYER_TITLE = FunctionDeclaration.method(MinecraftTypes.PLAYER, "title").parameter("title", Types.COMPONENT).parameter("subtitle", Types.COMPONENT)
             .documentation(new Documentation("Shows a title and a subtitle.", "", List.of("player.title(\"<gold>Welcome\", \"<gray>to the server\")"), "0.2.0")).build();
-    // 04-players.api:72
+    // 04-players.api:78
     public static final FunctionDeclaration PLAYER_TITLE_2 = FunctionDeclaration.method(MinecraftTypes.PLAYER, "title").parameter("title", Types.COMPONENT).parameter("subtitle", Types.COMPONENT).parameter("fadeIn", Types.DURATION).parameter("stay", Types.DURATION).parameter("fadeOut", Types.DURATION)
             .documentation(new Documentation("Shows a title with custom timing.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:74
+    // 04-players.api:80
     public static final FunctionDeclaration PLAYER_CLEAR_TITLE = FunctionDeclaration.method(MinecraftTypes.PLAYER, "clearTitle")
             .documentation(new Documentation("Removes the title.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:76
+    // 04-players.api:82
     public static final FunctionDeclaration PLAYER_ACTION_BAR = FunctionDeclaration.method(MinecraftTypes.PLAYER, "actionBar").parameter("message", Types.COMPONENT)
             .documentation(new Documentation("Shows a message above the hotbar.", "", List.of("every 1 second {\n    for player in server.players {\n        player.actionBar(\"<yellow>Level: {player.level}\")\n    }\n}"), "0.2.0")).build();
-    // 04-players.api:79
+    // 04-players.api:85
     public static final PropertyDeclaration PLAYER_PLAYER_LIST_NAME = PropertyDeclaration.member(MinecraftTypes.PLAYER, "playerListName", Types.COMPONENT).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The name shown in the tab list.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:82
+    // 04-players.api:88
     public static final PropertyDeclaration PLAYER_TAB_HEADER = PropertyDeclaration.member(MinecraftTypes.PLAYER, "tabHeader", Types.nullable(Types.COMPONENT)).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The text above the tab list.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:85
+    // 04-players.api:91
     public static final PropertyDeclaration PLAYER_TAB_FOOTER = PropertyDeclaration.member(MinecraftTypes.PLAYER, "tabFooter", Types.nullable(Types.COMPONENT)).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The text below the tab list.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:88
+    // 04-players.api:94
     public static final FunctionDeclaration PLAYER_PLAY_SOUND = FunctionDeclaration.method(MinecraftTypes.PLAYER, "playSound").parameter("sound", GeneratedTypes.SOUND)
             .documentation(new Documentation("Plays a sound only this player hears.", "", List.of("player.playSound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP)"), "0.2.0")).build();
-    // 04-players.api:91
+    // 04-players.api:97
     public static final FunctionDeclaration PLAYER_PLAY_SOUND_2 = FunctionDeclaration.method(MinecraftTypes.PLAYER, "playSound").parameter("sound", GeneratedTypes.SOUND).parameter("volume", Types.DOUBLE).parameter("pitch", Types.DOUBLE)
             .documentation(new Documentation("Plays a sound only this player hears (pitch 0.5 to 2).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:93
+    // 04-players.api:99
     public static final FunctionDeclaration PLAYER_PLAY_SOUND_3 = FunctionDeclaration.method(MinecraftTypes.PLAYER, "playSound").parameter("sound", GeneratedTypes.SOUND).parameter("location", MinecraftTypes.LOCATION).parameter("volume", Types.DOUBLE).parameter("pitch", Types.DOUBLE)
             .documentation(new Documentation("Plays a sound at a location that only this player hears.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:95
+    // 04-players.api:101
     public static final FunctionDeclaration PLAYER_STOP_SOUND = FunctionDeclaration.method(MinecraftTypes.PLAYER, "stopSound").parameter("sound", GeneratedTypes.SOUND)
             .documentation(new Documentation("Stops a sound for this player.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:97
+    // 04-players.api:103
     public static final FunctionDeclaration PLAYER_STOP_ALL_SOUNDS = FunctionDeclaration.method(MinecraftTypes.PLAYER, "stopAllSounds")
             .documentation(new Documentation("Stops every sound for this player.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:99
+    // 04-players.api:105
     public static final FunctionDeclaration PLAYER_SPAWN_PARTICLE = FunctionDeclaration.method(MinecraftTypes.PLAYER, "spawnParticle").parameter("particle", GeneratedTypes.PARTICLE).parameter("location", MinecraftTypes.LOCATION).parameter("count", Types.INT)
             .documentation(new Documentation("Shows particles only this player sees.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:101
+    // 04-players.api:107
     public static final FunctionDeclaration PLAYER_SPAWN_PARTICLE_2 = FunctionDeclaration.method(MinecraftTypes.PLAYER, "spawnParticle").parameter("particle", GeneratedTypes.PARTICLE).parameter("location", MinecraftTypes.LOCATION).parameter("count", Types.INT).parameter("offsetX", Types.DOUBLE).parameter("offsetY", Types.DOUBLE).parameter("offsetZ", Types.DOUBLE).parameter("speed", Types.DOUBLE)
             .documentation(new Documentation("Shows spread-out particles only this player sees.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:103
+    // 04-players.api:109
     public static final FunctionDeclaration PLAYER_SEND_BLOCK_CHANGE = FunctionDeclaration.method(MinecraftTypes.PLAYER, "sendBlockChange").parameter("location", MinecraftTypes.LOCATION).parameter("material", GeneratedTypes.MATERIAL)
             .documentation(new Documentation("Makes a block look different for this player only (until it updates).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:105
+    // 04-players.api:111
     public static final FunctionDeclaration PLAYER_SET_PLAYER_TIME = FunctionDeclaration.method(MinecraftTypes.PLAYER, "setPlayerTime").parameter("time", Types.LONG).parameter("relative", Types.BOOL)
             .documentation(new Documentation("Changes the time of day this player sees (relative: keeps moving with the world).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:107
+    // 04-players.api:113
     public static final FunctionDeclaration PLAYER_RESET_PLAYER_TIME = FunctionDeclaration.method(MinecraftTypes.PLAYER, "resetPlayerTime")
             .documentation(new Documentation("Shows the world's real time again.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:109
+    // 04-players.api:115
     public static final FunctionDeclaration PLAYER_SET_PLAYER_WEATHER = FunctionDeclaration.method(MinecraftTypes.PLAYER, "setPlayerWeather").parameter("raining", Types.BOOL)
             .documentation(new Documentation("Changes the weather this player sees.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:111
+    // 04-players.api:117
     public static final FunctionDeclaration PLAYER_RESET_PLAYER_WEATHER = FunctionDeclaration.method(MinecraftTypes.PLAYER, "resetPlayerWeather")
             .documentation(new Documentation("Shows the world's real weather again.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:116
+    // 04-players.api:122
     public static final PropertyDeclaration PLAYER_INVENTORY = PropertyDeclaration.member(MinecraftTypes.PLAYER, "inventory", GeneratedTypes.PLAYER_INVENTORY)
             .documentation(new Documentation("The player's inventory.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:118
+    // 04-players.api:124
     public static final PropertyDeclaration PLAYER_ENDER_CHEST = PropertyDeclaration.member(MinecraftTypes.PLAYER, "enderChest", GeneratedTypes.INVENTORY)
             .documentation(new Documentation("The player's ender chest.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:120
+    // 04-players.api:126
     public static final PropertyDeclaration PLAYER_OPENED_INVENTORY = PropertyDeclaration.member(MinecraftTypes.PLAYER, "openedInventory", GeneratedTypes.INVENTORY)
             .documentation(new Documentation("The inventory the player looks at (their own when nothing is open).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:122
+    // 04-players.api:128
     public static final PropertyDeclaration PLAYER_CURSOR = PropertyDeclaration.member(MinecraftTypes.PLAYER, "cursor", Types.nullable(GeneratedTypes.ITEM_STACK)).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The item held by the mouse cursor in an open inventory.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:125
+    // 04-players.api:131
     public static final FunctionDeclaration PLAYER_GIVE = FunctionDeclaration.method(MinecraftTypes.PLAYER, "give").parameter("item", GeneratedTypes.ITEM_STACK).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Gives items; what does not fit drops at the player's feet.", "", List.of("player.give(ItemStack(Material.BREAD, 16))"), "0.2.0")).build();
-    // 04-players.api:128
+    // 04-players.api:134
     public static final FunctionDeclaration PLAYER_GIVE_2 = FunctionDeclaration.method(MinecraftTypes.PLAYER, "give").parameter("material", GeneratedTypes.MATERIAL).parameter("amount", Types.INT).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Gives items of a material; what does not fit drops at the player's feet.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:130
+    // 04-players.api:136
     public static final FunctionDeclaration PLAYER_OPEN_INVENTORY = FunctionDeclaration.method(MinecraftTypes.PLAYER, "openInventory").parameter("inventory", GeneratedTypes.INVENTORY).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Opens an inventory (a chest, another player's inventory, ...).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:132
+    // 04-players.api:138
     public static final FunctionDeclaration PLAYER_OPEN_ENDER_CHEST = FunctionDeclaration.method(MinecraftTypes.PLAYER, "openEnderChest").effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Opens the player's ender chest.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:134
+    // 04-players.api:140
     public static final FunctionDeclaration PLAYER_OPEN_WORKBENCH = FunctionDeclaration.method(MinecraftTypes.PLAYER, "openWorkbench").effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Opens a crafting table anywhere.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:136
+    // 04-players.api:142
     public static final FunctionDeclaration PLAYER_CLOSE_INVENTORY = FunctionDeclaration.method(MinecraftTypes.PLAYER, "closeInventory").effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Closes the open inventory.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:138
+    // 04-players.api:144
     public static final FunctionDeclaration PLAYER_UPDATE_INVENTORY = FunctionDeclaration.method(MinecraftTypes.PLAYER, "updateInventory").effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Sends the whole inventory to the client again.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:140
+    // 04-players.api:146
     public static final FunctionDeclaration PLAYER_SET_COOLDOWN = FunctionDeclaration.method(MinecraftTypes.PLAYER, "setCooldown").parameter("material", GeneratedTypes.MATERIAL).parameter("duration", Types.DURATION).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Puts every item of a material on cooldown (like ender pearls).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:142
+    // 04-players.api:148
     public static final FunctionDeclaration PLAYER_COOLDOWN = FunctionDeclaration.method(MinecraftTypes.PLAYER, "cooldown").parameter("material", GeneratedTypes.MATERIAL).returns(Types.DURATION)
             .documentation(new Documentation("The cooldown left for a material.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:144
+    // 04-players.api:150
     public static final FunctionDeclaration PLAYER_HAS_COOLDOWN = FunctionDeclaration.method(MinecraftTypes.PLAYER, "hasCooldown").parameter("material", GeneratedTypes.MATERIAL).returns(Types.BOOL)
             .documentation(new Documentation("Whether a material is on cooldown.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:149
+    // 04-players.api:155
     public static final FunctionDeclaration PLAYER_CHAT = FunctionDeclaration.method(MinecraftTypes.PLAYER, "chat").parameter("message", Types.STRING).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Makes the player send a chat message (or a command, if it starts with /).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:151
+    // 04-players.api:157
     public static final FunctionDeclaration PLAYER_PERFORM_COMMAND = FunctionDeclaration.method(MinecraftTypes.PLAYER, "performCommand").parameter("command", Types.STRING).returns(Types.BOOL).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Makes the player run a command (without the leading /); false if it failed.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:153
+    // 04-players.api:159
     public static final FunctionDeclaration PLAYER_CAN_SEE = FunctionDeclaration.method(MinecraftTypes.PLAYER, "canSee").parameter("other", MinecraftTypes.PLAYER).returns(Types.BOOL)
             .documentation(new Documentation("Whether the player can see another player.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:155
+    // 04-players.api:161
     public static final FunctionDeclaration PLAYER_HIDE_PLAYER = FunctionDeclaration.method(MinecraftTypes.PLAYER, "hidePlayer").parameter("other", MinecraftTypes.PLAYER).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Hides another player from this player.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:157
+    // 04-players.api:163
     public static final FunctionDeclaration PLAYER_SHOW_PLAYER = FunctionDeclaration.method(MinecraftTypes.PLAYER, "showPlayer").parameter("other", MinecraftTypes.PLAYER).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Shows a hidden player again.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:159
+    // 04-players.api:165
     public static final FunctionDeclaration PLAYER_ADD_PERMISSION = FunctionDeclaration.method(MinecraftTypes.PLAYER, "addPermission").parameter("permission", Types.STRING).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Gives a permission until the player leaves (or the scripts reload).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:161
+    // 04-players.api:167
     public static final FunctionDeclaration PLAYER_REMOVE_PERMISSION = FunctionDeclaration.method(MinecraftTypes.PLAYER, "removePermission").parameter("permission", Types.STRING).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Removes a permission given with addPermission.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:163
+    // 04-players.api:169
     public static final PropertyDeclaration PLAYER_RESPAWN_LOCATION = PropertyDeclaration.member(MinecraftTypes.PLAYER, "respawnLocation", Types.nullable(MinecraftTypes.LOCATION)).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Where the player respawns (bed or anchor), or null for the world spawn.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:166
+    // 04-players.api:172
     public static final PropertyDeclaration PLAYER_COMPASS_TARGET = PropertyDeclaration.member(MinecraftTypes.PLAYER, "compassTarget", MinecraftTypes.LOCATION).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Where the player's compass points.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:172
+    // 04-players.api:178
     public static final PropertyDeclaration OFFLINE_PLAYER_FIRST_PLAYED = PropertyDeclaration.member(MinecraftTypes.OFFLINE_PLAYER, "firstPlayed", Types.INSTANT)
             .documentation(new Documentation("When the player first joined (0 if never).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:174
+    // 04-players.api:180
     public static final PropertyDeclaration OFFLINE_PLAYER_LAST_SEEN = PropertyDeclaration.member(MinecraftTypes.OFFLINE_PLAYER, "lastSeen", Types.INSTANT)
             .documentation(new Documentation("When the player was last online (0 if never).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:176
+    // 04-players.api:182
     public static final PropertyDeclaration OFFLINE_PLAYER_LAST_LOGIN = PropertyDeclaration.member(MinecraftTypes.OFFLINE_PLAYER, "lastLogin", Types.INSTANT)
             .documentation(new Documentation("When the player last joined (0 if never).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:178
+    // 04-players.api:184
     public static final PropertyDeclaration OFFLINE_PLAYER_BANNED = PropertyDeclaration.member(MinecraftTypes.OFFLINE_PLAYER, "banned", Types.BOOL)
             .documentation(new Documentation("Whether the player is banned.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:180
+    // 04-players.api:186
     public static final PropertyDeclaration OFFLINE_PLAYER_WHITELISTED = PropertyDeclaration.member(MinecraftTypes.OFFLINE_PLAYER, "whitelisted", Types.BOOL).mutable().getterThreading(ThreadingRequirement.GLOBAL).setterThreading(ThreadingRequirement.GLOBAL).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the player is on the whitelist.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:183
+    // 04-players.api:189
     public static final PropertyDeclaration OFFLINE_PLAYER_LAST_LOCATION = PropertyDeclaration.member(MinecraftTypes.OFFLINE_PLAYER, "lastLocation", Types.nullable(MinecraftTypes.LOCATION))
             .documentation(new Documentation("Where the player was when they last left (read from their saved data).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:185
+    // 04-players.api:191
     public static final FunctionDeclaration OFFLINE_PLAYER_IS_OP = FunctionDeclaration.method(MinecraftTypes.OFFLINE_PLAYER, "isOp").returns(Types.BOOL)
             .documentation(new Documentation("Whether the player is a server operator.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:187
+    // 04-players.api:193
     public static final FunctionDeclaration OFFLINE_PLAYER_SET_OP = FunctionDeclaration.method(MinecraftTypes.OFFLINE_PLAYER, "setOp").parameter("value", Types.BOOL).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.GLOBAL)
             .documentation(new Documentation("Makes the player a server operator, or not.", "", List.of(), "0.2.0")).build();
-    // 04-players.api:189
+    // 04-players.api:195
     public static final FunctionDeclaration OFFLINE_PLAYER_BAN = FunctionDeclaration.method(MinecraftTypes.OFFLINE_PLAYER, "ban").parameter("reason", Types.STRING).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.GLOBAL)
             .documentation(new Documentation("Bans the player (and kicks them if online).", "", List.of(), "0.2.0")).build();
-    // 04-players.api:191
+    // 04-players.api:197
     public static final FunctionDeclaration OFFLINE_PLAYER_BAN_2 = FunctionDeclaration.method(MinecraftTypes.OFFLINE_PLAYER, "ban").parameter("reason", Types.STRING).parameter("duration", Types.DURATION).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.GLOBAL)
             .documentation(new Documentation("Bans the player for a while (and kicks them if online).", "", List.of("let target = server.offlinePlayer(\"Griefer\")\ntarget.ban(\"Griefing\", 3 days)"), "0.2.0")).build();
-    // 04-players.api:194
+    // 04-players.api:200
     public static final FunctionDeclaration OFFLINE_PLAYER_PARDON = FunctionDeclaration.method(MinecraftTypes.OFFLINE_PLAYER, "pardon").effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.GLOBAL)
             .documentation(new Documentation("Removes the player's ban.", "", List.of(), "0.2.0")).build();
 
-    public static final List<PropertyDeclaration> PROPERTIES = List.of(COMMAND_SENDER_IS_CONSOLE, PLAYER_EXP, PLAYER_TOTAL_EXPERIENCE, PLAYER_EXP_TO_LEVEL, PLAYER_SATURATION, PLAYER_EXHAUSTION, PLAYER_FLYING, PLAYER_ALLOW_FLIGHT, PLAYER_FLY_SPEED, PLAYER_WALK_SPEED, PLAYER_SNEAKING, PLAYER_SPRINTING, PLAYER_SLEEPING_IGNORED, PLAYER_SPECTATOR_TARGET, PLAYER_PING, PLAYER_ADDRESS, PLAYER_LOCALE, PLAYER_CLIENT_BRAND, PLAYER_PLAYER_LIST_NAME, PLAYER_TAB_HEADER, PLAYER_TAB_FOOTER, PLAYER_INVENTORY, PLAYER_ENDER_CHEST, PLAYER_OPENED_INVENTORY, PLAYER_CURSOR, PLAYER_RESPAWN_LOCATION, PLAYER_COMPASS_TARGET, OFFLINE_PLAYER_FIRST_PLAYED, OFFLINE_PLAYER_LAST_SEEN, OFFLINE_PLAYER_LAST_LOGIN, OFFLINE_PLAYER_BANNED, OFFLINE_PLAYER_WHITELISTED, OFFLINE_PLAYER_LAST_LOCATION);
+    public static final List<PropertyDeclaration> PROPERTIES = List.of(COMMAND_SENDER_IS_CONSOLE, PLAYER_EXP, PLAYER_TOTAL_EXPERIENCE, PLAYER_EXP_TO_LEVEL, PLAYER_SATURATION, PLAYER_EXHAUSTION, PLAYER_FLYING, PLAYER_ALLOW_FLIGHT, PLAYER_FLY_SPEED, PLAYER_WALK_SPEED, PLAYER_HEALTH_SCALE, PLAYER_HEALTH_SCALED, PLAYER_SNEAKING, PLAYER_SPRINTING, PLAYER_SLEEPING_IGNORED, PLAYER_SPECTATOR_TARGET, PLAYER_PING, PLAYER_ADDRESS, PLAYER_LOCALE, PLAYER_CLIENT_BRAND, PLAYER_PLAYER_LIST_NAME, PLAYER_TAB_HEADER, PLAYER_TAB_FOOTER, PLAYER_INVENTORY, PLAYER_ENDER_CHEST, PLAYER_OPENED_INVENTORY, PLAYER_CURSOR, PLAYER_RESPAWN_LOCATION, PLAYER_COMPASS_TARGET, OFFLINE_PLAYER_FIRST_PLAYED, OFFLINE_PLAYER_LAST_SEEN, OFFLINE_PLAYER_LAST_LOGIN, OFFLINE_PLAYER_BANNED, OFFLINE_PLAYER_WHITELISTED, OFFLINE_PLAYER_LAST_LOCATION);
     public static final List<FunctionDeclaration> FUNCTIONS = List.of(COMMAND_SENDER_DISPATCH, PLAYER_GIVE_EXP, PLAYER_GIVE_LEVELS, PLAYER_TITLE, PLAYER_TITLE_2, PLAYER_CLEAR_TITLE, PLAYER_ACTION_BAR, PLAYER_PLAY_SOUND, PLAYER_PLAY_SOUND_2, PLAYER_PLAY_SOUND_3, PLAYER_STOP_SOUND, PLAYER_STOP_ALL_SOUNDS, PLAYER_SPAWN_PARTICLE, PLAYER_SPAWN_PARTICLE_2, PLAYER_SEND_BLOCK_CHANGE, PLAYER_SET_PLAYER_TIME, PLAYER_RESET_PLAYER_TIME, PLAYER_SET_PLAYER_WEATHER, PLAYER_RESET_PLAYER_WEATHER, PLAYER_GIVE, PLAYER_GIVE_2, PLAYER_OPEN_INVENTORY, PLAYER_OPEN_ENDER_CHEST, PLAYER_OPEN_WORKBENCH, PLAYER_CLOSE_INVENTORY, PLAYER_UPDATE_INVENTORY, PLAYER_SET_COOLDOWN, PLAYER_COOLDOWN, PLAYER_HAS_COOLDOWN, PLAYER_CHAT, PLAYER_PERFORM_COMMAND, PLAYER_CAN_SEE, PLAYER_HIDE_PLAYER, PLAYER_SHOW_PLAYER, PLAYER_ADD_PERMISSION, PLAYER_REMOVE_PERMISSION, OFFLINE_PLAYER_IS_OP, OFFLINE_PLAYER_SET_OP, OFFLINE_PLAYER_BAN, OFFLINE_PLAYER_BAN_2, OFFLINE_PLAYER_PARDON);
     public static final List<EventDeclaration> EVENTS = List.of();
 

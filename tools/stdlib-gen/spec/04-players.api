@@ -41,6 +41,12 @@ prop Player.flySpeed: double rw entity : Flying speed, from -1 to 1 (0.1 is norm
 prop Player.walkSpeed: double rw entity : Walking speed, from -1 to 1 (0.2 is normal).
   get: $.getWalkSpeed()
   set: $.setWalkSpeed((float) Math.max(-1, Math.min(1, v)))
+prop Player.healthScale: double rw entity : Health the client draws as hearts: it shows health / maxHealth * healthScale (20 is ten hearts, 40 two rows; absorption hearts are not scaled). Setting it also sets healthScaled.
+  get: $.getHealthScale()
+  set: $.setHealthScale(Math.max(1, Math.min(2048, v)))
+prop Player.healthScaled: bool rw entity : Whether the client draws hearts with healthScale instead of maxHealth.
+  get: $.isHealthScaled()
+  set: $.setHealthScaled(v)
 prop Player.sneaking: bool : Whether the player is sneaking.
   get: $.isSneaking()
 prop Player.sprinting: bool rw entity : Whether the player is sprinting.

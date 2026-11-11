@@ -40,6 +40,8 @@ public final class SecurityAnalyzer {
     private final Map<BoundModule, List<dev.tachyonscript.language.syntax.Declaration.Import>> imports = new IdentityHashMap<>();
     private int visits;
     private boolean globalsChanged;
+    /** Iterations of a fixed range that may each schedule work without a finding. */
+    private static final int LOOP_SCHEDULING_LIMIT = 100;
     private static final java.util.regex.Pattern EVENT_TEXT = java.util.regex.Pattern.compile(".*Event\\.(message|command|args|input|text|address|url).*");
 
     public SecurityAnalyzer(SecurityOptions options) {
@@ -72,13 +74,32 @@ public final class SecurityAnalyzer {
             for (BoundFunction function : module.functions()) functions.put(module.name() + "::" + function.key(), function);
         }
         // Seed globals, then reach a fixed point across independent handlers. Paths are bounded and de-duplicated.
+        // The traversal budget is per module and per pass: one huge script used to exhaust a budget shared by the whole batch
+        // and the exception rejected EVERY script in it (the plugin then activated none of them). A module that overruns a
+        // budget is now reported as ANALYSIS_INCOMPLETE and quarantined ON ITS OWN (fail closed: code after the stop point was
+        // never scanned, so padding a script must not turn into a pass); the other modules are analysed normally, and modules
+        // importing a quarantined one are denied by the service's dependency gate. An administrator can approve the exact revision.
+        Map<String, String> incomplete = new LinkedHashMap<>();
         int passes = 0;
         do {
             globalsChanged = false;
-            visits = 0;
-            for (BoundModule module : input) scanModule(module);
-            if (++passes > 16 && globalsChanged) throw new IllegalStateException("Global taint fixed point exceeded security budget");
+            for (BoundModule module : input) {
+                if (incomplete.containsKey(module.name())) continue;
+                visits = 0;
+                try {
+                    scanModule(module);
+                } catch (BudgetExceeded e) {
+                    incomplete.put(module.name(), e.getMessage());
+                    // A library whose own bucket overflowed while another module called into it is incomplete as well.
+                    if (e.owner != null && !e.owner.equals(module.name())) incomplete.putIfAbsent(e.owner, e.getMessage());
+                }
+            }
+            if (++passes > 16 && globalsChanged) {
+                for (BoundModule module : input) incomplete.putIfAbsent(module.name(), "global taint fixed point did not converge");
+                break;
+            }
         } while (globalsChanged);
+        for (Map.Entry<String, String> entry : incomplete.entrySet()) reportIncomplete(modules.get(entry.getKey()), entry.getValue());
         Map<String, SecurityManifest> result = new LinkedHashMap<>();
         for (BoundModule module : input) {
             Map<String, String> dependencies = new LinkedHashMap<>();
@@ -123,7 +144,8 @@ public final class SecurityAnalyzer {
             Context context = new Context(module, "", "event " + handler.event().name(), "", 0, 0, false);
             State state = new State();
             state.values.put(handler.eventObject(), Flow.unknown());
-            for (LocalSymbol variable : handler.eventVariables()) state.values.put(variable, Flow.unknown());
+            for (LocalSymbol variable : handler.eventVariables())
+                state.values.put(variable, variable.name().equals("player") ? Flow.actingPlayer() : Flow.unknown());
             statement(handler.body(), state, context);
         }
         for (BoundCommand command : module.commands()) {
@@ -131,7 +153,7 @@ public final class SecurityAnalyzer {
             Context context = new Context(module, command.function().displayName(), "command /" + String.join(" ", command.path()),
                     command.options().permission(), 0, 0, false);
             for (LocalSymbol parameter : command.function().parameters()) {
-                arguments.add(Set.of("sender", "player").contains(parameter.name()) ? Flow.clean()
+                arguments.add(Set.of("sender", "player").contains(parameter.name()) ? Flow.actingPlayer()
                         : source(context, parameter.declaration(), "command argument " + parameter.name(), textType(parameter.type().displayName())));
             }
             scanFunction(module, command.function(), arguments, context.handler, context.permission, 0);
@@ -168,9 +190,40 @@ public final class SecurityAnalyzer {
         return state.returned;
     }
 
+    /**
+     * A module whose scan stopped at a budget: one CRITICAL finding with concrete evidence (the scanner itself could not finish)
+     * at the top of the file, so the policy quarantines this module alone until an administrator approves the exact revision.
+     */
+    private void reportIncomplete(BoundModule module, String reason) {
+        Context context = new Context(module, "", "security scan", "", 0, 0, false);
+        try {
+            finding(context, Span.at(0), "ANALYSIS_INCOMPLETE", SecurityCategory.UNKNOWN_CAPABILITY, SecuritySeverity.CRITICAL,
+                    "The security scan stopped early (" + reason + "); the rest of this script was never checked, so it is held "
+                            + "until an administrator approves this exact revision. Splitting it into smaller modules avoids this.",
+                    Flow.clean(), "scanner", Capability.UNKNOWN, true);
+        } catch (BudgetExceeded ignored) {
+            // The finding is stored before the finding budget is checked; a full bucket still keeps it.
+        }
+    }
+
     private void budget() {
-        if (++visits > options.maxNodes() * 32) throw new IllegalStateException("Security traversal budget exceeded");
+        if (++visits > options.maxNodes() * 32) throw new BudgetExceeded("traversal budget exceeded");
         if (Thread.currentThread().isInterrupted()) throw new IllegalStateException("Security scan interrupted");
+    }
+
+    /** A per-module analysis budget ran out: that module is reported incomplete, the rest of the batch is still analysed. */
+    private static final class BudgetExceeded extends IllegalStateException {
+        /** Module whose node/finding bucket overflowed (it may be a library another module was calling), or null. */
+        final String owner;
+
+        BudgetExceeded(String message) {
+            this(message, null);
+        }
+
+        BudgetExceeded(String message, String owner) {
+            super(message);
+            this.owner = owner;
+        }
     }
 
     private void statement(BoundStatement statement, State state, Context context) {
@@ -181,7 +234,7 @@ public final class SecurityAnalyzer {
                 for (BoundStatement child : block.statements()) {
                     statement(child, state, context);
                     if (child instanceof BoundStatement.If branch && branch.condition() instanceof BoundExpression.Not not
-                            && permissionCondition(not.operand()) && exits(branch.thenBranch()) && branch.elseBranch() == null)
+                            && permissionCondition(not.operand(), state) && exits(branch.thenBranch()) && branch.elseBranch() == null)
                         state.guarded = true;
                     if (child instanceof BoundStatement.Return || child instanceof BoundStatement.Throw) break;
                 }
@@ -190,8 +243,15 @@ public final class SecurityAnalyzer {
             case BoundStatement.LocalAssignment assignment -> assign(assignment.local(), assignment.value(), assignment.span(), state, context);
             case BoundStatement.GlobalStore store -> storeGlobal(store.global(), expression(store.value(), state, context), store.span(), context);
             case BoundStatement.GlobalAdd add -> storeGlobal(add.global(), expression(add.delta(), state, context), add.span(), context);
-            case BoundStatement.PlayerDataStore store -> { expression(store.owner(), state, context); expression(store.value(), state, context); }
-            case BoundStatement.PlayerDataAdd add -> { expression(add.owner(), state, context); expression(add.delta(), state, context); }
+            // Player data is written only by its own script: what it holds is what the script stored.
+            case BoundStatement.PlayerDataStore store -> {
+                expression(store.owner(), state, context);
+                store(playerDataKey(store.global()), store.global().name(), expression(store.value(), state, context), store.span(), context);
+            }
+            case BoundStatement.PlayerDataAdd add -> {
+                expression(add.owner(), state, context);
+                store(playerDataKey(add.global()), add.global().name(), expression(add.delta(), state, context), add.span(), context);
+            }
             case BoundStatement.PropertyAssignment assignment -> {
                 List<Flow> values = new ArrayList<>();
                 if (assignment.receiver() != null) values.add(expression(assignment.receiver(), state, context));
@@ -207,7 +267,7 @@ public final class SecurityAnalyzer {
             case BoundStatement.If branch -> {
                 expression(branch.condition(), state, context);
                 State whenTrue = state.copy(), whenFalse = state.copy();
-                whenTrue.guarded |= permissionCondition(branch.condition());
+                whenTrue.guarded |= permissionCondition(branch.condition(), state);
                 statement(branch.thenBranch(), whenTrue, context);
                 statement(branch.elseBranch(), whenFalse, context);
                 state.merge(whenTrue, whenFalse);
@@ -218,19 +278,23 @@ public final class SecurityAnalyzer {
                 if (Boolean.TRUE.equals(condition.constant) && invariant(loop.condition()) && !loopExit(loop.body()))
                     finding(context, loop.span(), "LOOP_NO_EXIT", SecurityCategory.UNBOUNDED_LOOP, SecuritySeverity.CRITICAL,
                             "A constant-true loop has no reachable break, return or throw.", condition, "interpreter loop", Capability.PURE, true);
+                // Nothing bounds how often a while loop repeats.
                 loop(loop.body(), state, context.inLoop());
             }
             case BoundStatement.ForRange loop -> {
-                Flow bounds = expression(loop.start(), state, context).join(expression(loop.end(), state, context));
+                Flow start = expression(loop.start(), state, context), end = expression(loop.end(), state, context);
+                Flow bounds = start.join(end);
                 state.values.put(loop.variable(), bounds.safeText());
                 node(context, loop.span(), "Loop", "range", Capability.PURE, List.of(), List.of(bounds), bounds, false);
-                loop(loop.body(), state, context.inLoop());
+                loop(loop.body(), state, unboundedRange(start, end) ? context.inLoop() : context);
             }
             case BoundStatement.ForEach loop -> {
                 Flow iterable = expression(loop.iterable(), state, context);
                 state.values.put(loop.variable(), iterable);
                 node(context, loop.span(), "Loop", "foreach", Capability.PURE, List.of(), List.of(iterable), iterable, false);
-                loop(loop.body(), state, context.inLoop());
+                // A collection holds as many elements as already exist (players, items, configured entries):
+                // per-element work is proportional to real data, not to a number someone typed.
+                loop(loop.body(), state, context);
             }
             case BoundStatement.Return returned -> state.returned = state.returned.join(expression(returned.value(), state, context));
             case BoundStatement.Try tried -> {
@@ -246,6 +310,13 @@ public final class SecurityAnalyzer {
         }
     }
 
+    /** A range repeats a typed/received number of times, or a large fixed number of times. */
+    private static boolean unboundedRange(Flow start, Flow end) {
+        if (start.tainted() || end.tainted()) return true;
+        return start.constant instanceof Number from && end.constant instanceof Number to
+                && Math.abs(to.doubleValue() - from.doubleValue()) > LOOP_SCHEDULING_LIMIT;
+    }
+
     private void loop(BoundStatement body, State state, Context context) {
         // A loop-carried flow may be produced after a sink in the preceding iteration.
         for (int i = 0; i < 32; i++) {
@@ -255,7 +326,7 @@ public final class SecurityAnalyzer {
             state.merge(state.copy(), iteration);
             if (state.signature().equals(before)) return;
         }
-        throw new IllegalStateException("Loop-carried security data flow exceeded its fixed-point budget");
+        throw new BudgetExceeded("loop-carried data flow did not reach a fixed point");
     }
 
     private void assign(LocalSymbol local, BoundExpression value, Span span, State state, Context context) {
@@ -270,16 +341,22 @@ public final class SecurityAnalyzer {
     }
 
     private void storeGlobal(GlobalSymbol global, Flow value, Span span, Context context) {
-        Flow previous = globals.getOrDefault(global.key(), Flow.clean());
-        Flow next = previous.join(step(secretName(global.name()) ? value.secret() : value, context, span, global.name(), "GLOBAL_STORE"));
-        if (secretName(global.name()) && value.constant instanceof String text && text.length() >= 4)
-            finding(context, span, "SECRET_GLOBAL", SecurityCategory.CREDENTIAL_EXPOSURE, SecuritySeverity.HIGH,
-                    "A source credential is stored in a script global.", value.secret(), global.name(), Capability.IO, true);
-        // UNKNOWN is the top of the constant lattice, not a fresh uninitialised value.
-        if (globals.containsKey(global.key()) && previous.constant == null) next = next.withConstant(null);
-        if (!previous.signature().equals(next.signature())) globalsChanged = true;
-        globals.put(global.key(), next);
+        store(global.key(), global.name(), value, span, context);
     }
+
+    private void store(String key, String name, Flow value, Span span, Context context) {
+        Flow previous = globals.getOrDefault(key, Flow.clean());
+        Flow next = previous.join(step(secretName(name) ? value.secret() : value, context, span, name, "GLOBAL_STORE"));
+        if (secretName(name) && value.constant instanceof String text && text.length() >= 4)
+            finding(context, span, "SECRET_GLOBAL", SecurityCategory.CREDENTIAL_EXPOSURE, SecuritySeverity.HIGH,
+                    "A source credential is stored in a script global.", value.secret(), name, Capability.IO, true);
+        // UNKNOWN is the top of the constant lattice, not a fresh uninitialised value.
+        if (globals.containsKey(key) && previous.constant == null) next = next.withConstant(null);
+        if (!previous.signature().equals(next.signature())) globalsChanged = true;
+        globals.put(key, next);
+    }
+
+    private static String playerDataKey(GlobalSymbol global) { return "playerdata:" + global.key(); }
 
     private void updateContainer(BoundExpression target, Flow value, State state, Context context) {
         if (target instanceof BoundExpression.LocalLoad load) state.values.put(load.local(), value);
@@ -301,8 +378,10 @@ public final class SecurityAnalyzer {
             }
             case BoundExpression.LocalLoad load -> {
                 Flow flow = state.values.getOrDefault(load.local(), Flow.unknown());
-                if (load.local().kind() == LocalSymbol.Kind.EVENT_VARIABLE)
+                if (load.local().kind() == LocalSymbol.Kind.EVENT_VARIABLE) {
                     flow = source(context, load.span(), load.local().name(), textType(load.type().displayName()));
+                    if (load.local().name().equals("player")) flow = flow.asActor();
+                }
                 if (load.local().kind() == LocalSymbol.Kind.EVENT_OBJECT)
                     flow = source(context, load.span(), load.local().name(), true);
                 yield step(flow, context, load.span(), load.local().name(), "READ");
@@ -311,7 +390,9 @@ public final class SecurityAnalyzer {
                     load.span(), load.global().name(), "GLOBAL_READ");
             case BoundExpression.PlayerDataLoad load -> {
                 expression(load.owner(), state, context);
-                yield source(context, load.span(), "playerdata " + load.global().name(), textType(load.type().displayName()));
+                // Declared defaults are script constants; stores in this snapshot add their flows.
+                Flow stored = globals.getOrDefault(playerDataKey(load.global()), Flow.unknown());
+                yield step(stored, context, load.span(), "playerdata " + load.global().name(), "GLOBAL_READ");
             }
             case BoundExpression.NativeCall call -> {
                 Capability capability = CapabilityCatalog.resolve(call.target(), options);
@@ -338,9 +419,10 @@ public final class SecurityAnalyzer {
                 node(context, call.span(), "FunctionCall", key, Capability.PURE, List.of(), arguments, joined, false);
                 if (function == null || module == null) yield joined;
                 String signature = key + ":" + arguments.stream().map(Flow::signature).toList() + ":" + context.permission;
-                if (context.depth >= 64) throw new IllegalStateException("Interprocedural security scan depth exceeded");
+                if (context.depth >= 64) throw new BudgetExceeded("interprocedural depth exceeded");
                 if (!calls.add(signature)) {
-                    finding(context, call.span(), "RECURSIVE_FLOW", SecurityCategory.UNBOUNDED_LOOP, SecuritySeverity.MEDIUM,
+                    // A note on how the analysis proceeded, not a problem in the script.
+                    finding(context, call.span(), "RECURSIVE_FLOW", SecurityCategory.UNBOUNDED_LOOP, SecuritySeverity.INFO,
                             "Recursive data flow is conservatively joined; interpreter recursion limits remain in force.", joined, key, Capability.PURE, false);
                     yield joined;
                 }
@@ -353,8 +435,11 @@ public final class SecurityAnalyzer {
             case BoundExpression.Lambda lambda -> {
                 State nested = state.copy();
                 for (int i = 0; i < lambda.captures().size(); i++) nested.values.put(lambda.captures().get(i), expression(lambda.captureValues().get(i), state, context));
-                for (LocalSymbol parameter : lambda.parameters()) nested.values.put(parameter,
-                        source(context, parameter.declaration(), "callback " + parameter.name(), textType(parameter.type().displayName())));
+                for (LocalSymbol parameter : lambda.parameters()) {
+                    Flow value = source(context, parameter.declaration(), "callback " + parameter.name(), textType(parameter.type().displayName()));
+                    // Menu open/close callbacks receive the viewer: the player acting on the menu.
+                    nested.values.put(parameter, parameter.type().displayName().replace("?", "").equals("Player") ? value.asActor() : value);
+                }
                 Context inner = new Context(context.module, lambda.displayName(), context.handler, context.permission,
                         context.depth, context.loops, context.scheduled);
                 statement(lambda.body(), nested, inner);
@@ -385,7 +470,15 @@ public final class SecurityAnalyzer {
                 Flow flow = join(parts);
                 if (parts.stream().allMatch(part -> part.constant instanceof String))
                     flow = flow.withConstant(parts.stream().map(part -> (String) part.constant).reduce("", String::concat));
-                else flow = flow.withConstant(null);
+                else {
+                    // The text before the first dynamic part is fixed: it names the command verb.
+                    StringBuilder prefix = new StringBuilder();
+                    for (Flow part : parts) {
+                        if (!(part.constant instanceof String text)) { prefix.append(part.prefix); break; }
+                        prefix.append(text);
+                    }
+                    flow = flow.withConstant(null).withPrefix(prefix.toString());
+                }
                 yield step(flow, context, concat.span(), "string concatenation", "CONCAT");
             }
             case BoundExpression.ComponentTemplate template -> step(join(template.arguments().stream().map(a -> expression(a, state, context)).toList()), context, template.span(), "message template", "TEMPLATE");
@@ -438,38 +531,38 @@ public final class SecurityAnalyzer {
         boolean guarded = !context.permission.isBlank() || state.guarded;
         boolean danger = false;
         switch (capability) {
-            case CONSOLE_COMMAND, PLAYER_COMMAND -> {
-                if (argument.unsafe) {
-                    danger = true;
-                    finding(context, span, "COMMAND_TAINT", SecurityCategory.COMMAND_INJECTION,
-                            capability == Capability.CONSOLE_COMMAND && !guarded ? SecuritySeverity.CRITICAL : SecuritySeverity.HIGH,
-                            "Untrusted text reaches " + name + " and can alter command syntax.", sinkFlow, name, capability, true);
-                } else if (argument.constant instanceof String command && dangerousCommand(command)) {
-                    danger = true;
-                    finding(context, span, "DANGEROUS_COMMAND", SecurityCategory.PRIVILEGE_ESCALATION,
-                            guarded ? SecuritySeverity.HIGH : SecuritySeverity.CRITICAL,
-                            "A command changes administrator privileges or server control without an established permission boundary.", sinkFlow, name, capability, true);
-                } else if (argument.constant == null) {
-                    finding(context, span, "DYNAMIC_COMMAND", SecurityCategory.PERMISSION_BYPASS, SecuritySeverity.MEDIUM,
-                            "Command text is dynamic; its command vocabulary cannot be proven from this source snapshot.", sinkFlow, name, capability, false);
-                }
-            }
-            case PRIVILEGE, SERVER_CONTROL -> {
-                danger = true;
+            case CONSOLE_COMMAND, PLAYER_COMMAND -> danger = commandSink(capability, name, arguments, argument, sinkFlow, guarded, span, context);
+            case PRIVILEGE -> {
+                // Granting a permission is how quests and shops reward players; operator status and "*" are not.
+                boolean operator = name.endsWith(".op:set") || arguments.stream().anyMatch(a -> "*".equals(a.constant));
+                danger = !guarded;
                 finding(context, span, "PRIVILEGED_OPERATION", SecurityCategory.PRIVILEGE_ESCALATION,
-                        guarded ? SecuritySeverity.HIGH : SecuritySeverity.CRITICAL,
-                        "A privileged native operation requires explicit administrator review or a validated permission boundary.", step(all, context, span, name, "SINK"), name, capability, true);
+                        guarded ? (operator ? SecuritySeverity.HIGH : SecuritySeverity.LOW) : operator ? SecuritySeverity.CRITICAL : SecuritySeverity.HIGH,
+                        guarded ? "A privilege change behind an established permission boundary."
+                                : "A privileged native operation requires explicit administrator review or a validated permission boundary.",
+                        step(all, context, span, name, "SINK"), name, capability, danger);
             }
+            case SERVER_CONTROL -> finding(context, span, "SERVER_CONTROL", SecurityCategory.PRIVILEGE_ESCALATION,
+                    guarded ? SecuritySeverity.LOW : SecuritySeverity.MEDIUM,
+                    "The script can stop the server (for example a scheduled restart).", step(all, context, span, name, "SINK"), name, capability, false);
             case NETWORK -> {
                 if (argument.constant instanceof String url && unsafeUrl(url, options.allowedNetworkHosts())) {
                     danger = true;
                     finding(context, span, "NETWORK_PRIVATE_TARGET", SecurityCategory.SSRF, SecuritySeverity.CRITICAL,
                             "The request targets a local/private/metadata address or an invalid network scheme.", sinkFlow, name, capability, true);
-                } else if (argument.constant == null) {
-                    danger = argument.unsafe;
-                    finding(context, span, "NETWORK_DYNAMIC_TARGET", argument.unsafe ? SecurityCategory.SSRF : SecurityCategory.DYNAMIC_URL,
-                            argument.unsafe ? SecuritySeverity.CRITICAL : SecuritySeverity.HIGH,
-                            "A dynamic URL can select an internal destination; runtime address and redirect checks are required.", sinkFlow, name, capability, danger);
+                } else if (argument.constant == null && argument.unsafe && !fixedHost(argument.prefix)) {
+                    danger = !guarded;
+                    finding(context, span, "NETWORK_DYNAMIC_TARGET", SecurityCategory.SSRF, guarded ? SecuritySeverity.MEDIUM : SecuritySeverity.CRITICAL,
+                            "Untrusted text selects the request destination; private addresses and redirects are still refused at run time.",
+                            sinkFlow, name, capability, !guarded);
+                } else if (argument.constant == null && !fixedHost(argument.prefix)) {
+                    // A destination read from files, placeholders or a database deserves a look; one built
+                    // from script constants does not.
+                    boolean data = argument.tainted();
+                    finding(context, span, "NETWORK_DYNAMIC_TARGET", SecurityCategory.DYNAMIC_URL, data ? SecuritySeverity.MEDIUM : SecuritySeverity.LOW,
+                            data ? "The request destination comes from data (a file, placeholder or database); check where that data points."
+                                    : "The destination is computed; private addresses and redirects are refused at run time.",
+                            sinkFlow, name, capability, false);
                 }
                 if (arguments.size() > 1 && arguments.get(1).sensitive && name.equals("web.post")) {
                     danger = true;
@@ -483,9 +576,13 @@ public final class SecurityAnalyzer {
                     finding(context, span, "FILES_ESCAPE", SecurityCategory.PATH_TRAVERSAL, SecuritySeverity.CRITICAL,
                             "The path attempts to leave TachyonScript's confined data directory.", sinkFlow, name, capability, true);
                 } else if (argument.unsafe) {
-                    danger = true;
-                    finding(context, span, "FILES_DYNAMIC_PATH", SecurityCategory.UNSAFE_FILE_OPERATION, SecuritySeverity.HIGH,
-                            "Untrusted data controls a filesystem path; confinement is enforced by the runtime.", sinkFlow, name, capability, true);
+                    // Paths are confined to the data directory at run time; reading a chosen file there is harmless.
+                    boolean harmful = capability != Capability.FILE_READ && !guarded;
+                    danger = harmful;
+                    finding(context, span, "FILES_DYNAMIC_PATH", SecurityCategory.UNSAFE_FILE_OPERATION,
+                            harmful ? SecuritySeverity.HIGH : SecuritySeverity.LOW,
+                            "Untrusted data chooses a file inside TachyonScript's data directory; leaving it is refused at run time.",
+                            sinkFlow, name, capability, harmful);
                 }
             }
             case DATABASE_QUERY -> {
@@ -500,23 +597,24 @@ public final class SecurityAnalyzer {
                 if (context.loops > 0) {
                     danger = true;
                     finding(context, span, "SCHEDULING_IN_LOOP", SecurityCategory.TASK_EXPLOSION, SecuritySeverity.HIGH,
-                            "Scheduling inside a loop creates work proportional to loop iterations; use one bounded recurring task.", sinkFlow, name, capability, true);
-                } else if (context.scheduled) {
+                            "Scheduling inside a loop whose length is typed, received or very large creates work proportional to it; use one bounded recurring task.",
+                            sinkFlow, name, capability, true);
+                } else if (context.scheduled && name.startsWith("$sched.every")) {
                     danger = true;
                     finding(context, span, "SCHEDULING_FROM_TASK", SecurityCategory.RECURSIVE_SCHEDULING, SecuritySeverity.HIGH,
-                            "A recurring task creates additional scheduled work; review multiplicative growth.", sinkFlow, name, capability, true);
+                            "A repeating task is started from scheduled work, so repeating tasks can multiply; start it once.", sinkFlow, name, capability, true);
                 }
-                // One bounded task per event is normal script behavior. A warning needs evidence
-                // of growth (loop/recursive scheduling above), not merely an event callback.
+                // One bounded task per event, per collection element or per finished task is normal script
+                // behavior. A finding needs evidence of growth, not merely a callback.
             }
             default -> { }
         }
-        if (danger && argument.constant instanceof String command && dangerousCommand(command)
+        if (danger && argument.constant instanceof String command && privilegeCommand(verb(command + " "))
                 && code(context, span).contains("+") && !code(context, span).contains("\"" + command.split("\\s+", 2)[0]))
             finding(context, span, "RECONSTRUCTED_COMMAND", SecurityCategory.OBFUSCATION, SecuritySeverity.HIGH,
                     "A privileged command is reconstructed from separate source expressions.", sinkFlow, name, capability, true);
         if (capability == Capability.IO)
-            finding(context, span, "UNCLASSIFIED_IO", SecurityCategory.UNKNOWN_CAPABILITY, SecuritySeverity.MEDIUM,
+            finding(context, span, "UNCLASSIFIED_IO", SecurityCategory.UNKNOWN_CAPABILITY, SecuritySeverity.LOW,
                     "This resolved IO native requires an explicit capability classification in security.native-capabilities.",
                     all, name, capability, false);
         // Native declarations and their effects are always exported, including unknown addon capabilities.
@@ -524,17 +622,30 @@ public final class SecurityAnalyzer {
                 arguments, sinkFlow, danger);
         if (target.kind() == NativeDeclaration.Kind.EVENT_VARIABLE || EVENT_TEXT.matcher(name).matches())
             return source(context, span, code(context, span), textType(target.returnType().displayName()));
-        if (capability == Capability.EXTERNAL_DATA || capability == Capability.FILE_READ && (name.equals("files.read") || name.equals("files.lines")))
+        // Placeholder values and the data files administrators write are server-side data: tracked as
+        // sources, but no player typed them. A template a player typed keeps its untrusted text.
+        if (name.equals("papi.parse") || capability == Capability.FILE_READ && (name.equals("files.read") || name.equals("files.lines"))) {
+            Flow data = source(context, span, name, false);
+            return name.equals("papi.parse") && arguments.size() > 1 && arguments.get(1).unsafe ? data.unsafeText() : data;
+        }
+        if (capability == Capability.EXTERNAL_DATA)
             return source(context, span, name, textType(target.returnType().displayName()));
+        if (name.endsWith(".player:get") && target.returnType().displayName().replace("?", "").equals("Player"))
+            return Flow.actingPlayer();
         if (capability == Capability.DATABASE_QUERY && textType(target.returnType().displayName()))
             return source(context, span, name + " result", true);
         if (name.equals("Player.name:get") || name.equals("OfflinePlayer.name:get") || name.endsWith(".uuid:get"))
             return source(context, span, code(context, span), false);
         if (target.returnType().displayName().equals("void")) return Flow.clean();
-        Flow returned = all.present ? all.withConstant(null) : Flow.unknown();
+        // A result is neither the acting player (p.nearbyPlayers are other players) nor known to keep
+        // its input's beginning (substring, replace): only folded constants know their text.
+        Flow returned = all.present ? all.withConstant(null).withPrefix("").withoutActor() : Flow.unknown();
         Object folded = foldedNative(name, arguments);
         if (folded != null) returned = returned.withConstant(folded);
+        // Received indices into a fixed alphabet can spell any text. Slicing data keeps that data's own
+        // classification: a part of a placeholder value is still placeholder data.
         if ((name.equals("string.charAt") || name.equals("string.substring")) && arguments.size() > 1
+                && arguments.getFirst().constant instanceof String
                 && arguments.subList(1, arguments.size()).stream().anyMatch(Flow::tainted)) returned = returned.unsafeText();
         if (!textType(target.returnType().displayName())) returned = returned.safeText();
         return step(returned, context, span, name, "NATIVE_RETURN");
@@ -553,7 +664,7 @@ public final class SecurityAnalyzer {
         var bucket = nodes.get(context.module.name());
         SecurityNode previous = bucket.get(id);
         if (previous == null || !previous.concreteDanger() || concrete) bucket.put(id, result);
-        if (bucket.size() > options.maxNodes()) throw new IllegalStateException("Security manifest node budget exceeded");
+        if (bucket.size() > options.maxNodes()) throw new BudgetExceeded("node budget exceeded", context.module.name());
         return result;
     }
 
@@ -570,7 +681,7 @@ public final class SecurityAnalyzer {
         var bucket = findings.get(context.module.name());
         SecurityFinding previous = bucket.get(id);
         if (previous == null || finding.severity().ordinal() >= previous.severity().ordinal()) bucket.put(id, finding);
-        if (bucket.size() > options.maxFindings()) throw new IllegalStateException("Security finding budget exceeded");
+        if (bucket.size() > options.maxFindings()) throw new BudgetExceeded("finding budget exceeded", context.module.name());
     }
 
     // Findings are reconciled to actual nodes by span after traversal; this fallback ID never grants AI authority.
@@ -613,12 +724,90 @@ public final class SecurityAnalyzer {
     }
     private static boolean secretName(String name) { return SecretRedactor.SECRET_NAME.matcher(name.toLowerCase(Locale.ROOT)).matches(); }
     private static Flow join(List<Flow> values) { Flow result = Flow.clean(); for (Flow value : values) result = result.join(value); return result; }
-    private static boolean dangerousCommand(String command) {
+    /**
+     * The command a text runs: its first word without "/" or a namespace, following
+     * {@code execute ... run}. Null while the text could still continue that word.
+     */
+    static String verb(String command) {
         String normalized = command.stripLeading().replaceFirst("^/", "").toLowerCase(Locale.ROOT);
-        String verb = normalized.split("\\s+", 2)[0];
+        String[] words = normalized.split("\\s+", -1);
+        if (words.length < 2) return null;
+        String verb = words[0];
         int namespace = verb.indexOf(':');
         if (namespace >= 0) verb = verb.substring(namespace + 1);
-        return Set.of("op", "deop", "stop", "restart", "reload", "execute", "lp", "luckperms", "pex", "permissions").contains(verb);
+        if (verb.equals("execute")) {
+            int run = normalized.indexOf(" run ");
+            return run < 0 ? null : verb(normalized.substring(run + 5));
+        }
+        return verb;
+    }
+    /** Commands that change who may do what. */
+    static boolean privilegeCommand(String verb) {
+        return verb != null && Set.of("op", "deop", "lp", "luckperms", "pex", "permissions", "perm", "perms",
+                "manuadd", "manpromote", "mandemote", "manuaddp").contains(verb);
+    }
+    private static boolean operatorCommand(String verb) { return "op".equals(verb) || "deop".equals(verb); }
+    private static boolean serverControlCommand(String verb) {
+        return verb != null && Set.of("stop", "restart", "reload").contains(verb);
+    }
+    /** An http(s) URL whose host is already fixed by its constant beginning. */
+    private static boolean fixedHost(String prefix) {
+        return prefix.matches("(?i)https?://[^/?#@\\s]+[/?#].*");
+    }
+
+    /** Console and player command sinks. Returns whether the call is concrete danger. */
+    private boolean commandSink(Capability capability, String name, List<Flow> arguments, Flow argument, Flow sinkFlow,
+                                boolean guarded, Span span, Context context) {
+        if (capability == Capability.PLAYER_COMMAND) {
+            // The acting player runs it with their own permissions and could have typed it themselves.
+            Flow performer = arguments.isEmpty() ? Flow.unknown() : arguments.getFirst();
+            if (performer.actor) return false;
+            if (argument.unsafe) {
+                finding(context, span, "COMMAND_TAINT", SecurityCategory.COMMAND_INJECTION, guarded ? SecuritySeverity.LOW : SecuritySeverity.HIGH,
+                        guarded ? "Staff with this command's permission choose what another player runs."
+                                : "Untrusted text decides what another player runs, with that player's permissions.",
+                        sinkFlow, name, capability, !guarded);
+                return !guarded;
+            }
+            String verb = argument.constant instanceof String command ? verb(command + " ") : null;
+            if (privilegeCommand(verb)) {
+                finding(context, span, "DANGEROUS_COMMAND", SecurityCategory.PRIVILEGE_ESCALATION, guarded ? SecuritySeverity.LOW : SecuritySeverity.HIGH,
+                        "Another player is made to run a permission command; it works only if that player may.", sinkFlow, name, capability, !guarded);
+                return !guarded;
+            }
+            return false;
+        }
+        if (argument.unsafe) {
+            finding(context, span, "COMMAND_TAINT", SecurityCategory.COMMAND_INJECTION, guarded ? SecuritySeverity.MEDIUM : SecuritySeverity.CRITICAL,
+                    guarded ? "Text typed by staff with this command's permission reaches the console; prefer typed arguments (Player, int) to free text."
+                            : "Untrusted text reaches " + name + " and can alter console command syntax.",
+                    sinkFlow, name, capability, !guarded);
+            return !guarded;
+        }
+        if (argument.constant instanceof String command) {
+            String verb = verb(command + " ");
+            if (privilegeCommand(verb)) {
+                SecuritySeverity severity = guarded ? SecuritySeverity.LOW : operatorCommand(verb) ? SecuritySeverity.CRITICAL : SecuritySeverity.HIGH;
+                finding(context, span, "DANGEROUS_COMMAND", SecurityCategory.PRIVILEGE_ESCALATION, severity,
+                        guarded ? "A permission command behind an established permission boundary."
+                                : "A command changes administrator privileges without an established permission boundary.",
+                        sinkFlow, name, capability, !guarded);
+                return !guarded;
+            }
+            if (serverControlCommand(verb))
+                finding(context, span, "SERVER_CONTROL", SecurityCategory.PRIVILEGE_ESCALATION, SecuritySeverity.LOW,
+                        "The script can stop or reload the server (for example a scheduled restart).", sinkFlow, name, capability, false);
+            return false;
+        }
+        // Dynamic text that no player typed: names, numbers, script constants, configured or placeholder data.
+        String verb = verb(argument.prefix);
+        if (verb == null)
+            finding(context, span, "DYNAMIC_COMMAND", SecurityCategory.PERMISSION_BYPASS, SecuritySeverity.LOW,
+                    "The whole command comes from data (configuration, files or placeholders); review that data.", sinkFlow, name, capability, false);
+        else if (privilegeCommand(verb) && !guarded)
+            finding(context, span, "DYNAMIC_COMMAND", SecurityCategory.PRIVILEGE_ESCALATION, SecuritySeverity.LOW,
+                    "A permission command with computed values (player names, numbers, script constants).", sinkFlow, name, capability, false);
+        return false;
     }
     public static boolean unsafePath(String path) {
         String normalized = path.replace('\\', '/');
@@ -634,13 +823,28 @@ public final class SecurityAnalyzer {
             return NetworkPolicy.privateHost(host);
         } catch (IllegalArgumentException e) { return true; }
     }
-    private static boolean permissionCondition(BoundExpression expression) {
+    /**
+     * A condition that holds only for the acting player when they have a fixed permission or are an
+     * operator: {@code player.hasPermission("x")}, {@code click.player.op}, joined with {@code &&}, or
+     * {@code ||} when every alternative is such a check.
+     */
+    private static boolean permissionCondition(BoundExpression expression, State state) {
         if (expression instanceof BoundExpression.NativeCall call && CapabilityCatalog.name(call.target().key()).endsWith(".hasPermission")
-                && call.arguments().size() == 2 && call.arguments().get(0) instanceof BoundExpression.LocalLoad receiver
-                && Set.of("player", "sender").contains(receiver.local().name())
+                && call.arguments().size() == 2 && actingPlayer(call.arguments().get(0), state)
                 && call.arguments().get(1) instanceof BoundExpression.Literal literal && literal.value() instanceof String value && !value.isBlank()) return true;
-        return expression instanceof BoundExpression.Logical logical && logical.and()
-                && (permissionCondition(logical.left()) || permissionCondition(logical.right()));
+        if (expression instanceof BoundExpression.NativeCall call && CapabilityCatalog.name(call.target().key()).endsWith(".op:get")
+                && call.arguments().size() == 1 && actingPlayer(call.arguments().getFirst(), state)) return true;
+        if (!(expression instanceof BoundExpression.Logical logical)) return false;
+        return logical.and() ? permissionCondition(logical.left(), state) || permissionCondition(logical.right(), state)
+                : permissionCondition(logical.left(), state) && permissionCondition(logical.right(), state);
+    }
+    private static boolean actingPlayer(BoundExpression receiver, State state) {
+        if (receiver instanceof BoundExpression.Conversion conversion) return actingPlayer(conversion.operand(), state);
+        if (receiver instanceof BoundExpression.LocalLoad load) {
+            Flow value = state.values.get(load.local());
+            return value != null ? value.actor : Set.of("player", "sender").contains(load.local().name());
+        }
+        return receiver instanceof BoundExpression.NativeCall call && CapabilityCatalog.name(call.target().key()).endsWith(".player:get");
     }
     private static boolean exits(BoundStatement statement) {
         if (statement instanceof BoundStatement.Return || statement instanceof BoundStatement.Throw) return true;
@@ -709,23 +913,41 @@ public final class SecurityAnalyzer {
             returned = a.returned.join(b.returned); guarded = a.guarded && b.guarded;
         }
     }
-    private record Flow(Object constant, boolean unsafe, boolean sensitive, List<TaintStep> steps, boolean present) {
+    /**
+     * @param actor  the player who caused this execution (command sender, event player, menu viewer).
+     *               A command that player runs runs with their own permissions.
+     * @param prefix text known to start every value of this flow ("" when nothing is known); it
+     *               names the command verb of {@code "lp user {name} ..."} even though the whole text is dynamic
+     */
+    private record Flow(Object constant, boolean unsafe, boolean sensitive, List<TaintStep> steps, boolean present,
+                        boolean actor, String prefix) {
+        Flow(Object constant, boolean unsafe, boolean sensitive, List<TaintStep> steps, boolean present) {
+            this(constant, unsafe, sensitive, steps, present, false, constant instanceof String text ? text : "");
+        }
         static Flow clean() { return new Flow(null, false, false, List.of(), false); }
         static Flow unknown() { return new Flow(null, false, false, List.of(), true); }
         static Flow constant(Object value) { return new Flow(value, false, false, List.of(), true); }
+        static Flow actingPlayer() { return new Flow(null, false, false, List.of(), true, true, ""); }
         boolean tainted() {
             for (TaintStep step : steps) if (step.kind().equals("SOURCE")) return true;
             return false;
         }
-        Flow secret() { return new Flow(constant, unsafe, true, steps, true); }
-        Flow safeText() { return new Flow(constant, false, sensitive, steps, present); }
-        Flow unsafeText() { return new Flow(constant, true, sensitive, steps, true); }
-        Flow withConstant(Object value) { return new Flow(value, unsafe, sensitive, steps, true); }
+        Flow secret() { return new Flow(constant, unsafe, true, steps, true, actor, prefix); }
+        Flow safeText() { return new Flow(constant, false, sensitive, steps, present, actor, prefix); }
+        Flow unsafeText() { return new Flow(constant, true, sensitive, steps, true, actor, prefix); }
+        Flow asActor() { return new Flow(constant, unsafe, sensitive, steps, true, true, prefix); }
+        Flow withoutActor() { return new Flow(constant, unsafe, sensitive, steps, present, false, prefix); }
+        Flow withConstant(Object value) {
+            return new Flow(value, unsafe, sensitive, steps, true, actor, value instanceof String text ? text : prefix);
+        }
+        Flow withPrefix(String value) { return new Flow(constant, unsafe, sensitive, steps, present, actor, value); }
         Flow append(TaintStep step) {
             if (steps.contains(step)) return this;
-            if (steps.size() >= 512) throw new IllegalStateException("Complete security flow exceeds path budget");
+            // Past 512 steps only SOURCE steps are still added: tainted() is decided by the presence of a SOURCE step, so dropping
+            // one would silently untaint the flow. Other steps are evidence only and stop growing there.
+            if (steps.size() >= 512 && !"SOURCE".equals(step.kind())) return new Flow(constant, unsafe, sensitive, steps, true, actor, prefix);
             List<TaintStep> result = new ArrayList<>(steps.size() + 1); result.addAll(steps); result.add(step);
-            return new Flow(constant, unsafe, sensitive, List.copyOf(result), true);
+            return new Flow(constant, unsafe, sensitive, List.copyOf(result), true, actor, prefix);
         }
         Flow join(Flow other) {
             if (!other.present) return this;
@@ -737,15 +959,24 @@ public final class SecurityAnalyzer {
                 // Same order as appending each new step of `other` in turn, without a quadratic scan.
                 java.util.LinkedHashSet<TaintStep> joined = new java.util.LinkedHashSet<>(steps);
                 for (TaintStep step : other.steps) {
-                    if (joined.size() >= 512 && !joined.contains(step))
-                        throw new IllegalStateException("Complete security flow exceeds path budget");
+                    // Past 512 steps keep only SOURCE steps (they decide tainted()); other evidence steps stop growing.
+                    if (joined.size() >= 512 && !"SOURCE".equals(step.kind())) continue;
                     joined.add(step);
                 }
                 joinedSteps = joined.size() == steps.size() ? steps : List.copyOf(joined);
             }
             return new Flow(java.util.Objects.equals(constant, other.constant) ? constant : null,
-                    unsafe || other.unsafe, sensitive || other.sensitive, joinedSteps, true);
+                    unsafe || other.unsafe, sensitive || other.sensitive, joinedSteps, true,
+                    actor && other.actor, commonPrefix(prefix, other.prefix));
         }
-        String signature() { return present + ":" + unsafe + ":" + sensitive + ":" + constant + ":" + steps.stream().filter(s -> s.kind().equals("SOURCE")).map(TaintStep::nodeId).sorted().toList(); }
+        String signature() {
+            return present + ":" + unsafe + ":" + sensitive + ":" + actor + ":" + prefix.length() + ":" + constant + ":"
+                    + steps.stream().filter(s -> s.kind().equals("SOURCE")).map(TaintStep::nodeId).sorted().toList();
+        }
+        private static String commonPrefix(String a, String b) {
+            int length = 0, limit = Math.min(a.length(), b.length());
+            while (length < limit && a.charAt(length) == b.charAt(length)) length++;
+            return a.substring(0, length);
+        }
     }
 }

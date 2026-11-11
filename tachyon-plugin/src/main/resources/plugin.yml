@@ -3,7 +3,7 @@ version: '${version}'
 main: dev.tachyonscript.plugin.TachyonPlugin
 api-version: '1.21'
 folia-supported: true
-softdepend: [PlaceholderAPI, Vault]
+softdepend: [PlaceholderAPI, Vault, packetevents, Nexo, Oraxen, ItemsAdder, MythicMobs]
 description: A compiled, strongly typed scripting language for Paper and Folia servers.
 website: https://github.com/auroravnliems/TachyonScript
 commands:

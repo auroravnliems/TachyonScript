@@ -1,6 +1,6 @@
 # IR optimizer
 
-Runtime 0.7.0-SNAPSHOT retains language level 2 and IR format 2. Optimization is
+Runtime 1.0.0 retains language level 2 and IR format 2. Optimization is
 enabled by default. It transforms verified IR and verifies the final result;
 debug observers also verify every intermediate module. Passes allocate new blocks
 and functions, with no mutable process-wide state.

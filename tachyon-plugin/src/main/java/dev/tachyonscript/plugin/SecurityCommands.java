@@ -114,6 +114,8 @@ final class SecurityCommands {
                         plugin.reloadConfig(); service.reloadOptions(SecuritySettings.from(plugin.getConfig()));
                         String migration = SecuritySettings.migrationNotice(plugin.getConfig());
                         if (!migration.isEmpty()) plugin.getLogger().info(migration);
+                        String providerNotice = SecuritySettings.providerNotice(plugin.getConfig());
+                        if (!providerNotice.isEmpty()) plugin.getLogger().warning(providerNotice);
                         plugin.engine().scanSecurity(plugin.scripts());
                         send(sender, "Security configuration reloaded and sources rescanned.");
                     }

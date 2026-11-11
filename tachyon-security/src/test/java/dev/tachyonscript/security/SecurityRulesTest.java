@@ -29,7 +29,7 @@ class SecurityRulesTest {
     @Test void permissionGuardDoesNotRemoveTaintEvidenceButPreventsStaticAutomaticRevocation() {
         var manifest = SecurityAnalyzerTest.analyze(new SourceFile("guard.tys", "@permission(\"admin.run\")\ncommand run(value: string) {\n    server.dispatch(value)\n}\n"));
         var finding = manifest.findings().stream().filter(f -> f.category() == SecurityCategory.COMMAND_INJECTION).findFirst().orElseThrow();
-        assertEquals(SecuritySeverity.HIGH, finding.severity()); assertEquals(3, finding.location().startLine());
+        assertEquals(SecuritySeverity.MEDIUM, finding.severity()); assertEquals(3, finding.location().startLine());
         assertEquals(SecurityDecision.WARN, SecurityPolicyEngine.decide(manifest.findings(), SecurityOptions.defaults()));
     }
     @Test void eventResponseFlowsThroughCallbackAndPrivilegedPermissionSinkHasAnExactSpan() {
@@ -43,7 +43,9 @@ class SecurityRulesTest {
     @Test void reconstructedPrivilegedCommandsAndSchedulingLoopsAreReportedAtTheirSinks() {
         var hidden = SecurityAnalyzerTest.analyze(new SourceFile("hidden.tys", "on load {\n    server.dispatch(\"o\" + \"p Somebody\")\n}\n"));
         assertTrue(hidden.findings().stream().anyMatch(f -> f.category() == SecurityCategory.OBFUSCATION && f.location().startLine() == 2));
-        var tasks = SecurityAnalyzerTest.analyze(new SourceFile("tasks.tys", "on load {\n    for i in 1..3 {\n        after 1 second { log(\"work\") }\n    }\n}\n"));
+        var fixed = SecurityAnalyzerTest.analyze(new SourceFile("fixed.tys", "on load {\n    for i in 1..3 {\n        after 1 second { log(\"work\") }\n    }\n}\n"));
+        assertTrue(fixed.findings().isEmpty(), fixed.findings()::toString);
+        var tasks = SecurityAnalyzerTest.analyze(new SourceFile("tasks.tys", "command spam(n: int) {\n    for i in 0..<n {\n        after 1 second { log(\"work\") }\n    }\n}\n"));
         var finding = tasks.findings().stream().filter(f -> f.category() == SecurityCategory.TASK_EXPLOSION).findFirst().orElseThrow();
         assertEquals(3, finding.location().startLine()); assertEquals(9, finding.location().startColumn());
         assertFalse(SecurityPolicyEngine.decide(tasks.findings(), SecurityOptions.defaults()).deniesExecution());
