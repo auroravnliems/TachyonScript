@@ -72,6 +72,18 @@ class SecurityAnalyzerTest {
         assertFalse(manifest.findings().stream().anyMatch(f -> f.category() == SecurityCategory.COMMAND_INJECTION));
         assertFalse(SecurityPolicyEngine.decide(manifest.findings(), SecurityOptions.defaults()).deniesExecution());
     }
+    @Test void commandBlocksAndSuggestionsAreCommandSinksToo() {
+        var block = analyze(new SourceFile("block.tys", "event player.chat { player.location.block.command = message }\n"));
+        assertTrue(SecurityPolicyEngine.decide(block.findings(), SecurityOptions.defaults()).deniesExecution());
+        var fixed = analyze(new SourceFile("fixed.tys", "event player.chat { player.location.block.command = \"say hi\" }\n"));
+        assertFalse(fixed.findings().stream().anyMatch(f -> f.category() == SecurityCategory.COMMAND_INJECTION));
+        var suggest = analyze(new SourceFile("suggest.tys", """
+                function run(text: string): string { server.dispatch(text); return text }
+                @suggest(name, [run(arguments[0])])
+                command look(name: string) { }
+                """));
+        assertTrue(SecurityPolicyEngine.decide(suggest.findings(), SecurityOptions.defaults()).deniesExecution());
+    }
     @Test void globalTaintReachesAFixedPointAcrossHandlers() {
         var manifest = analyze(new SourceFile("global.tys", "var saved = \"\"\nvar count = 0\nevent player.chat { saved = message }\nevent player.join {\n    count += 1\n    server.dispatch(saved)\n}\n"));
         assertTrue(manifest.findings().stream().anyMatch(f -> f.category() == SecurityCategory.COMMAND_INJECTION && f.location().startLine() == 6));

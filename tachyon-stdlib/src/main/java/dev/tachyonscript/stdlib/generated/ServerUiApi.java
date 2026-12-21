@@ -44,7 +44,7 @@ public final class ServerUiApi {
             .documentation(new Documentation("How long the server has been running.", "", List.of(), "0.2.0")).build();
     // 07-server.api:24
     public static final PropertyDeclaration SERVER_VERSION = PropertyDeclaration.global("server.version", Types.STRING)
-            .documentation(new Documentation("The Minecraft version, e.g. '1.21.11'.", "", List.of(), "0.2.0")).build();
+            .documentation(new Documentation("The Minecraft version, e.g. '26.3'.", "", List.of(), "0.2.0")).build();
     // 07-server.api:26
     public static final PropertyDeclaration SERVER_SOFTWARE = PropertyDeclaration.global("server.software", Types.STRING)
             .documentation(new Documentation("The server software and its version.", "", List.of(), "0.2.0")).build();

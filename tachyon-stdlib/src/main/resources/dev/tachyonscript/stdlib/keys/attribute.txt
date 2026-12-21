@@ -33,3 +33,8 @@ SWEEPING_DAMAGE_RATIO minecraft:sweeping_damage_ratio
 SPAWN_REINFORCEMENTS minecraft:spawn_reinforcements
 WAYPOINT_TRANSMIT_RANGE minecraft:waypoint_transmit_range
 WAYPOINT_RECEIVE_RANGE minecraft:waypoint_receive_range
+AIR_DRAG_MODIFIER minecraft:air_drag_modifier
+FRICTION_MODIFIER minecraft:friction_modifier
+BOUNCINESS minecraft:bounciness
+BELOW_NAME_DISTANCE minecraft:below_name_distance
+NAME_TAG_DISTANCE minecraft:name_tag_distance

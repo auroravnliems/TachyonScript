@@ -1,0 +1,32 @@
+# Regions of WorldGuard, GriefPrevention and Residence.
+area RegionsMore
+
+type Region = dev.tachyonscript.platform.paper.integration.regions.Region : A protected area: a WorldGuard region, a GriefPrevention claim or a residence.
+
+prop Region.id: string : The region's name; a GriefPrevention claim has its number.
+  get: $.id()
+prop Region.plugin: string : worldguard, griefprevention or residence.
+  get: $.provider()
+prop Region.world: World : The world.
+  get: $.world()
+prop Region.owners: List<UUID> : The owners. Empty for an admin claim.
+  get: new ArrayList<Object>($.owners())
+prop Region.members: List<UUID> : The players who may build without being owners.
+  get: new ArrayList<Object>($.members())
+fn Region.isOwner(player: OfflinePlayer): bool reads : Whether a player owns the region.
+  do: Regions.isOwner($, player.getUniqueId())
+fn Region.isMember(player: OfflinePlayer): bool reads : Whether a player owns the region or was added to it.
+  do: Regions.isMember($, player.getUniqueId())
+
+fn regions.plugins(): List<string> reads : The region plugins found on this server: worldguard, griefprevention, residence.
+  do: Regions.plugins()
+fn regions.at(location: Location): List<Region> reads : The regions at a location. Empty without a region plugin.
+  do: Regions.at(location)
+  ex: @playerOnly\ncommand where {\n    let names = regions.at(player.location).map(region => region.id)\n    player.send("Regions here: {names}")\n}
+fn regions.isInside(location: Location, id: string): bool reads : Whether a location is in the region of this name ('spawn', or 'worldguard:spawn' for one plugin only).
+  do: Regions.isInside(location, id)
+fn regions.canBuild(player: Player, location: Location): bool reads : Whether every region plugin lets a player build at a location. True without a region plugin.
+  do: Regions.canBuild(player, location)
+  ex: event block.place {\n    if !regions.canBuild(player, block.location) {\n        event.cancel()\n    }\n}
+prop Player.regions: List<Region> : The regions the player stands in.
+  get: Regions.at($.getLocation())

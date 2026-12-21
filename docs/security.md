@@ -423,7 +423,7 @@ and can still be delivered; upgrading the display does not recreate past alerts.
 .\gradlew.bat :tachyon-plugin:jar
 ```
 
-The packaged artifact is `tachyon-plugin/build/libs/TachyonScript-1.0.0.jar`.
+The packaged artifact is `tachyon-plugin/build/libs/TachyonScript-2.0.0-BETA.jar`.
 Script HTTP uses the JDK; the only bundled library, ASM, is relocated.
 
 Tests check compiler/IR/source agreement, multiline/nested calls, Unicode, comments,

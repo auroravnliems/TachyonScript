@@ -4,6 +4,8 @@ import dev.tachyonscript.api.type.Type;
 import dev.tachyonscript.language.source.Span;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 /**
  * A type-checked {@code command} declaration.
@@ -26,9 +28,11 @@ public record BoundCommand(List<String> path, List<Parameter> parameters, Option
      * @param defaultValue value used when left out: a boxed constant, or null
      * @param defaultKey   key of a keyed constant used as default ({@code Material.STONE}), or null
      * @param rest         whether the parameter takes the rest of the command line
+     * @param suggestions  computes the {@code List<string>} offered on Tab from {@code sender}, {@code player},
+     *                     {@code arguments} and {@code input}, or null for the usual ones of the type
      */
     public record Parameter(String name, Type type, boolean optional, Object defaultValue, String defaultKey,
-                            boolean rest) {
+                            boolean rest, BoundFunction suggestions) {
     }
 
     /**
@@ -55,5 +59,11 @@ public record BoundCommand(List<String> path, List<Parameter> parameters, Option
     public BoundCommand {
         path = List.copyOf(path);
         parameters = List.copyOf(parameters);
+    }
+
+    /** The body and everything else of this command that runs script code. */
+    public List<BoundFunction> functions() {
+        return Stream.concat(Stream.of(function), parameters.stream().map(Parameter::suggestions).filter(Objects::nonNull))
+                .toList();
     }
 }

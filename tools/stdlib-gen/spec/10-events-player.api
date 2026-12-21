@@ -23,7 +23,7 @@ prop PlayerDeathEvent.newLevel: int rw : The level the player has after respawni
 
 # ------------------------------------------------------------------ events
 
-event player.respawn = org.bukkit.event.player.PlayerRespawnEvent entity : A player respawns after dying.
+event player.respawn = org.bukkit.event.player.PlayerRespawnEvent entity : A player respawns after dying. Folia does not fire it.
   var player: Player = $.getPlayer() : The respawning player.
   prop respawnLocation: Location rw : Where the player respawns.
     get: $.getRespawnLocation()
@@ -34,7 +34,7 @@ event player.respawn = org.bukkit.event.player.PlayerRespawnEvent entity : A pla
     get: $.isAnchorSpawn()
   ex: event player.respawn {\n    event.respawnLocation = server.defaultWorld.spawnLocation\n}
 
-event player.teleport = org.bukkit.event.player.PlayerTeleportEvent cancellable entity : A player teleports (command, ender pearl, portal, plugin, ...).
+event player.teleport = org.bukkit.event.player.PlayerTeleportEvent cancellable entity : A player teleports (command, ender pearl, portal, plugin, ...). Folia does not fire it for teleports by plugins and scripts.
   var player: Player = $.getPlayer() : The teleporting player.
   var from: Location = $.getFrom() : Where the player was.
   var to: Location = $.getTo() : Where the player goes.

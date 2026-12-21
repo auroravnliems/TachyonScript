@@ -91,6 +91,9 @@ SCULK_CHARGE_POP minecraft:sculk_charge_pop
 SHRIEK minecraft:shriek
 CHERRY_LEAVES minecraft:cherry_leaves
 PALE_OAK_LEAVES minecraft:pale_oak_leaves
+RED_POPLAR_LEAVES minecraft:red_poplar_leaves
+ORANGE_POPLAR_LEAVES minecraft:orange_poplar_leaves
+YELLOW_POPLAR_LEAVES minecraft:yellow_poplar_leaves
 TINTED_LEAVES minecraft:tinted_leaves
 EGG_CRACK minecraft:egg_crack
 DUST_PLUME minecraft:dust_plume
@@ -113,3 +116,14 @@ RAID_OMEN minecraft:raid_omen
 TRIAL_OMEN minecraft:trial_omen
 BLOCK_MARKER minecraft:block_marker
 COPPER_FIRE_FLAME minecraft:copper_fire_flame
+PAUSE_MOB_GROWTH minecraft:pause_mob_growth
+RESET_MOB_GROWTH minecraft:reset_mob_growth
+NOXIOUS_GAS minecraft:noxious_gas
+NOXIOUS_GAS_CLOUD minecraft:noxious_gas_cloud
+SULFUR_CUBE_GOO minecraft:sulfur_cube_goo
+SULFUR_BUBBLES minecraft:sulfur_bubbles
+GEYSER minecraft:geyser
+GEYSER_BASE minecraft:geyser_base
+GEYSER_PLUME minecraft:geyser_plume
+GEYSER_POOF minecraft:geyser_poof
+FREEZING minecraft:freezing

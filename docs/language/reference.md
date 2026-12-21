@@ -105,7 +105,7 @@ An entity is about to take damage. Change event.damage to modify it.
 
 ### `player.respawn`
 
-A player respawns after dying.
+A player respawns after dying. Folia does not fire it.
 
 | Variable | Type | Description |
 |---|---|---|
@@ -121,7 +121,7 @@ event player.respawn {
 
 ### `player.teleport`
 
-A player teleports (command, ender pearl, portal, plugin, ...).
+A player teleports (command, ender pearl, portal, plugin, ...). Folia does not fire it for teleports by plugins and scripts.
 
 | Variable | Type | Description |
 |---|---|---|
@@ -1519,19 +1519,1756 @@ event mythic.death {
 }
 ```
 
+### `player.input`
+
+A player presses or releases a movement key.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `input` | `Input` | The keys held down now. |
+
+`event` is a [`PlayerInputEvent`](#playerinputevent).
+
+```tys
+event player.input {
+    let vehicle = player.vehicle
+    if input.jump && vehicle != null {
+        vehicle.velocity = Vector(0, 0.6, 0)
+    }
+}
+```
+
+### `player.chunkChange`
+
+A player walks, flies or teleports into another chunk.
+
+On Folia a teleport counts when the player next moves.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `from` | `Chunk` | The chunk left. |
+| `to` | `Chunk` | The chunk entered. |
+
+`event` is a [`PlayerChunkChangeEvent`](#playerchunkchangeevent).
+
+```tys
+event player.chunkChange {
+    player.actionBar("Chunk {to.x}, {to.z}")
+}
+```
+
+### `player.armSwing`
+
+A player swings an arm.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `hand` | `EquipmentSlot` | The hand (HAND or OFF_HAND). |
+
+`event` is a [`PlayerArmSwingEvent`](#playerarmswingevent); the event can be cancelled with `event.cancel()`.
+
+### `player.riptide`
+
+A player launches with a riptide trident.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `item` | `ItemStack` | The trident. |
+| `velocity` | `Vector` | The speed gained. |
+
+`event` is a [`PlayerRiptideEvent`](#playerriptideevent); the event can be cancelled with `event.cancel()`.
+
+### `player.velocity`
+
+The server pushes a player.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+
+`event` is a [`PlayerVelocityEvent`](#playervelocityevent); the event can be cancelled with `event.cancel()`.
+
+### `player.elytraBoost`
+
+A gliding player uses a firework rocket.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `item` | `ItemStack` | The rocket item. |
+| `firework` | `Firework` | The rocket boosting the player. |
+
+`event` is a [`PlayerElytraBoostEvent`](#playerelytraboostevent); the event can be cancelled with `event.cancel()`.
+
+### `player.spectateStart`
+
+A spectator starts looking through an entity's eyes.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The spectator. |
+| `target` | `Entity` | The entity. |
+
+`event` is a [`PlayerStartSpectatingEntityEvent`](#playerstartspectatingentityevent); the event can be cancelled with `event.cancel()`.
+
+### `player.spectateStop`
+
+A spectator leaves an entity's eyes.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The spectator. |
+| `target` | `Entity` | The entity. |
+
+`event` is a [`PlayerStopSpectatingEntityEvent`](#playerstopspectatingentityevent); the event can be cancelled with `event.cancel()`.
+
+### `player.trackEntity`
+
+An entity comes close enough for a player's client to show it. Fires very often.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `entity` | `Entity` | The entity. |
+
+`event` is a [`PlayerTrackEntityEvent`](#playertrackentityevent); the event can be cancelled with `event.cancel()`.
+
+### `player.untrackEntity`
+
+An entity goes out of a player's sight. Fires very often.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `entity` | `Entity` | The entity. |
+
+`event` is a [`PlayerUntrackEntityEvent`](#playeruntrackentityevent).
+
+### `player.clientLoaded`
+
+A player's client finished loading the world and shows it.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `timeout` | `bool` | Whether the client never answered and the server stopped waiting. |
+
+`event` is a [`PlayerClientLoadedWorldEvent`](#playerclientloadedworldevent).
+
+```tys
+event player.clientLoaded {
+    player.title("<gold>Welcome", "<gray>{player.name}")
+}
+```
+
+### `player.postRespawn`
+
+A player has respawned and is in the world again. Folia does not fire it.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `location` | `Location` | Where the player respawned. |
+
+`event` is a [`PlayerPostRespawnEvent`](#playerpostrespawnevent).
+
+```tys
+event player.postRespawn {
+    player.give(ItemStack(Material.BREAD, 5))
+}
+```
+
+### `player.spawnChange`
+
+A player's respawn place changes (a bed, a respawn anchor, a command).
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `cause` | `string` | bed, respawn_anchor, player_respawn, command, plugin or unknown. |
+
+`event` is a [`PlayerSetSpawnEvent`](#playersetspawnevent); the event can be cancelled with `event.cancel()`.
+
+### `player.localeChange`
+
+A player changes the game language.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `locale` | `string` | The new language, e.g. en_US. |
+
+`event` is a [`PlayerLocaleChangeEvent`](#playerlocalechangeevent).
+
+### `player.deepSleep`
+
+A player has slept long enough to count for skipping the night.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+
+`event` is a [`PlayerDeepSleepEvent`](#playerdeepsleepevent); the event can be cancelled with `event.cancel()`.
+
+### `player.bedFail`
+
+A player could not go to bed.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `bed` | `Block` | The bed. |
+
+`event` is a [`PlayerBedFailEnterEvent`](#playerbedfailenterevent); the event can be cancelled with `event.cancel()`.
+
+### `player.statistic`
+
+A statistic of a player goes up. Fires often.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `statistic` | `Statistic` | The statistic. |
+| `oldValue` | `int` | The value before. |
+| `newValue` | `int` | The value after. |
+
+`event` is a [`PlayerStatisticIncrementEvent`](#playerstatisticincrementevent); the event can be cancelled with `event.cancel()`.
+
+### `player.recipeDiscover`
+
+A player unlocks a recipe.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `recipe` | `string` | The recipe's id. |
+
+`event` is a [`PlayerRecipeDiscoverEvent`](#playerrecipediscoverevent); the event can be cancelled with `event.cancel()`.
+
+### `player.customClick`
+
+A player clicks a text or dialog button with a custom click action.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player?` | The player, or null while they are still joining. |
+| `key` | `string` | The key of the action, e.g. 'server:accept'. |
+
+`event` is a [`PlayerCustomClickEvent`](#playercustomclickevent).
+
+### `player.pickupArrow`
+
+A player picks up an arrow or trident.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `arrow` | `AbstractArrow` | The arrow. |
+| `item` | `ItemStack` | The item picked up. |
+
+`event` is a [`PlayerPickupArrowEvent`](#playerpickuparrowevent); the event can be cancelled with `event.cancel()`.
+
+### `player.pickupExperience`
+
+A player picks up an experience orb.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `orb` | `ExperienceOrb` | The orb. |
+
+`event` is a [`PlayerPickupExperienceEvent`](#playerpickupexperienceevent); the event can be cancelled with `event.cancel()`.
+
+### `player.mend`
+
+Experience repairs an item with Mending.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `item` | `ItemStack` | The item. |
+
+`event` is a [`PlayerItemMendEvent`](#playeritemmendevent); the event can be cancelled with `event.cancel()`.
+
+### `player.stopUsingItem`
+
+A player lets go of an item being used (a bow, food, a shield).
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `item` | `ItemStack` | The item. |
+| `ticks` | `int` | How long it was used, in ticks. |
+
+`event` is a [`PlayerStopUsingItemEvent`](#playerstopusingitemevent).
+
+### `player.itemCooldown`
+
+An item of a player goes on cooldown.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `group` | `string` | The cooldown group: the item's key unless the item names another. |
+
+`event` is a [`PlayerItemGroupCooldownEvent`](#playeritemgroupcooldownevent); the event can be cancelled with `event.cancel()`.
+
+### `player.readyArrow`
+
+A player starts drawing a bow; cancel to skip the arrow for the next kind.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `bow` | `ItemStack` | The bow. |
+| `arrow` | `ItemStack` | The arrow item. |
+
+`event` is a [`PlayerReadyArrowEvent`](#playerreadyarrowevent); the event can be cancelled with `event.cancel()`.
+
+### `player.shieldDisable`
+
+An axe disables a player's shield.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player with the shield. |
+| `attacker` | `Entity` | The attacker. |
+
+`event` is a [`PlayerShieldDisableEvent`](#playershielddisableevent); the event can be cancelled with `event.cancel()`.
+
+### `player.pickBlock`
+
+A player middle-clicks a block to get its item.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `block` | `Block` | The block. |
+
+`event` is a [`PlayerPickBlockEvent`](#playerpickblockevent); the event can be cancelled with `event.cancel()`.
+
+### `player.editBook`
+
+A player saves or signs a book and quill.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+
+`event` is a [`PlayerEditBookEvent`](#playereditbookevent); the event can be cancelled with `event.cancel()`.
+
+### `player.attack`
+
+A player hits an entity, before any damage is worked out.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `target` | `Entity` | The entity hit. |
+
+`event` is a [`PrePlayerAttackEntityEvent`](#preplayerattackentityevent); the event can be cancelled with `event.cancel()`.
+
+### `player.interactAtEntity`
+
+A player right-clicks a point of an entity (needed for armor stands). Fires with player.interactEntity.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `entity` | `Entity` | The entity. |
+| `hand` | `EquipmentSlot` | The hand used. |
+
+`event` is a [`PlayerInteractAtEntityEvent`](#playerinteractatentityevent); the event can be cancelled with `event.cancel()`.
+
+### `player.armorStand`
+
+A player puts an item on an armor stand or takes one.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `stand` | `ArmorStand` | The armor stand. |
+| `slot` | `EquipmentSlot` | The slot of the stand. |
+
+`event` is a [`PlayerArmorStandManipulateEvent`](#playerarmorstandmanipulateevent); the event can be cancelled with `event.cancel()`.
+
+### `player.itemFrame`
+
+A player puts an item into an item frame, takes it or turns it.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `frame` | `ItemFrame` | The frame. |
+| `action` | `string` | place, remove or rotate. |
+
+`event` is a [`PlayerItemFrameChangeEvent`](#playeritemframechangeevent); the event can be cancelled with `event.cancel()`.
+
+### `player.nameEntity`
+
+A player uses a name tag on a mob.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `entity` | `LivingEntity` | The mob. |
+
+`event` is a [`PlayerNameEntityEvent`](#playernameentityevent); the event can be cancelled with `event.cancel()`.
+
+### `player.bucketEntity`
+
+A player catches a fish, axolotl or tadpole in a bucket.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `entity` | `Entity` | The animal. |
+| `item` | `ItemStack` | The bucket with the animal. |
+
+`event` is a [`PlayerBucketEntityEvent`](#playerbucketentityevent); the event can be cancelled with `event.cancel()`.
+
+### `player.openSign`
+
+A player opens a sign for editing.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `block` | `Block` | The sign. |
+| `side` | `SignSide` | The side. |
+| `cause` | `string` | place, plugin, interact or unknown. |
+
+`event` is a [`PlayerOpenSignEvent`](#playeropensignevent); the event can be cancelled with `event.cancel()`.
+
+### `player.flowerPot`
+
+A player puts a plant into a flower pot or takes it.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `block` | `Block` | The pot. |
+| `item` | `ItemStack` | The plant. |
+| `placing` | `bool` | Whether the plant is put in. |
+
+`event` is a [`PlayerFlowerPotManipulateEvent`](#playerflowerpotmanipulateevent); the event can be cancelled with `event.cancel()`.
+
+### `player.lecternInsert`
+
+A player puts a book on a lectern.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `block` | `Block` | The lectern. |
+| `book` | `ItemStack` | The book. |
+
+`event` is a [`PlayerInsertLecternBookEvent`](#playerinsertlecternbookevent); the event can be cancelled with `event.cancel()`.
+
+### `player.lecternTake`
+
+A player takes the book off a lectern.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `block` | `Block` | The lectern. |
+| `book` | `ItemStack?` | The book. |
+
+`event` is a [`PlayerTakeLecternBookEvent`](#playertakelecternbookevent); the event can be cancelled with `event.cancel()`.
+
+### `player.lecternPage`
+
+A player turns a page on a lectern.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `block` | `Block` | The lectern. |
+| `oldPage` | `int` | The page before, from 0. |
+
+`event` is a [`PlayerLecternPageChangeEvent`](#playerlecternpagechangeevent); the event can be cancelled with `event.cancel()`.
+
+### `player.beaconEffect`
+
+A player picks the effects of a beacon.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `block` | `Block` | The beacon. |
+
+`event` is a [`PlayerChangeBeaconEffectEvent`](#playerchangebeaconeffectevent); the event can be cancelled with `event.cancel()`.
+
+### `inventory.prepareAnvil`
+
+An anvil works out its result. Fires several times for one change.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `inventory` | `Inventory` | The anvil. |
+| `first` | `ItemStack?` | The left item. |
+| `second` | `ItemStack?` | The right item. |
+
+`event` is a [`PrepareAnvilEvent`](#prepareanvilevent).
+
+```tys
+event inventory.prepareAnvil {
+    if first != null && first.type == Material.DIAMOND_SWORD && second?.type == Material.NETHER_STAR {
+        let sword = first.clone()
+        sword.enchant(Enchantment.SHARPNESS, 6)
+        event.result = sword
+        event.cost = 30
+    }
+}
+```
+
+### `inventory.prepareCraft`
+
+A crafting grid works out its result.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `inventory` | `Inventory` | The crafting inventory. |
+| `repair` | `bool` | Whether two damaged tools are combined. |
+
+`event` is a [`PrepareItemCraftEvent`](#prepareitemcraftevent).
+
+```tys
+event inventory.prepareCraft {
+    if event.result?.type == Material.TNT && !player.hasPermission("craft.tnt") {
+        event.result = null
+    }
+}
+```
+
+### `inventory.prepareSmithing`
+
+A smithing table works out its result.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `inventory` | `Inventory` | The smithing table: template, base and addition in slots 0 to 2. |
+
+`event` is a [`PrepareSmithingEvent`](#preparesmithingevent).
+
+### `inventory.prepareGrindstone`
+
+A grindstone works out its result.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `inventory` | `Inventory` | The grindstone. |
+
+`event` is a [`PrepareGrindstoneEvent`](#preparegrindstoneevent).
+
+### `inventory.prepareEnchant`
+
+An enchanting table works out its three offers.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `block` | `Block` | The enchanting table. |
+| `item` | `ItemStack` | The item. |
+| `bookshelves` | `int` | The bookshelves that count, 0 to 15. |
+
+`event` is a [`PrepareItemEnchantEvent`](#prepareitemenchantevent); the event can be cancelled with `event.cancel()`.
+
+### `player.smith`
+
+A player takes the result of a smithing table.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `item` | `ItemStack?` | The result. |
+| `inventory` | `Inventory` | The smithing table. |
+
+`event` is a [`SmithItemEvent`](#smithitemevent); the event can be cancelled with `event.cancel()`.
+
+### `furnace.extract`
+
+A player takes cooked items out of a furnace.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `block` | `Block` | The furnace. |
+| `type` | `Material` | The kind of item. |
+| `amount` | `int` | How many. |
+
+`event` is a [`FurnaceExtractEvent`](#furnaceextractevent).
+
+```tys
+event furnace.extract {
+    if type == Material.IRON_INGOT {
+        event.exp *= 2
+    }
+}
+```
+
+### `furnace.start`
+
+A furnace starts cooking an item.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The furnace. |
+| `item` | `ItemStack` | The item cooked. |
+
+`event` is a [`FurnaceStartSmeltEvent`](#furnacestartsmeltevent).
+
+### `brewing.finish`
+
+A brewing stand finishes.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The brewing stand. |
+| `inventory` | `Inventory` | The brewing stand's inventory, still with the old potions. |
+
+`event` is a [`BrewEvent`](#brewevent); the event can be cancelled with `event.cancel()`.
+
+### `brewing.fuel`
+
+A brewing stand takes blaze powder.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The brewing stand. |
+| `item` | `ItemStack` | The fuel. |
+
+`event` is a [`BrewingStandFuelEvent`](#brewingstandfuelevent); the event can be cancelled with `event.cancel()`.
+
+### `player.trade`
+
+A player takes the result of a trade, from a villager, a trader or an openTrades window.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `villager` | `AbstractVillager?` | The villager or trader, or null for an openTrades window. |
+
+`event` is a [`PlayerPurchaseEvent`](#playerpurchaseevent); the event can be cancelled with `event.cancel()`.
+
+```tys
+event player.trade {
+    player.actionBar("<green>You bought {event.trade.result.amount}x {event.trade.result.type.prettyName}")
+}
+```
+
+### `player.tradeSelect`
+
+A player clicks an offer in the list of a trading window.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `index` | `int` | The offer's number, from 0. |
+| `inventory` | `Inventory` | The trading window. |
+
+`event` is a [`TradeSelectEvent`](#tradeselectevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.toggleSwim`
+
+A player or mob starts or stops swimming.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The entity. |
+| `swimming` | `bool` | Whether it starts swimming. |
+
+`event` is a [`EntityToggleSwimEvent`](#entitytoggleswimevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.move`
+
+A mob moves or turns (players have player.move). Fires for every mob every tick, so keep handlers short.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `LivingEntity` | The mob. |
+| `from` | `Location` | Where it was. |
+| `to` | `Location` | Where it goes. |
+
+`event` is a [`EntityMoveEvent`](#entitymoveevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.jump`
+
+A mob jumps (players have player.jump).
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `LivingEntity` | The mob. |
+
+`event` is a [`EntityJumpEvent`](#entityjumpevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.knockback`
+
+An entity is pushed by a hit, an explosion or something else.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The entity. |
+| `cause` | `string` | damage, entity_attack, explosion, shield_block, sweep_attack, push or unknown. |
+
+`event` is a [`EntityKnockbackEvent`](#entityknockbackevent); the event can be cancelled with `event.cancel()`.
+
+```tys
+event entity.knockback {
+    event.knockback = event.knockback.multiply(0.5)
+}
+```
+
+### `entity.leash`
+
+A player puts a mob on a leash or ties it to a fence.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `entity` | `Entity` | The mob. |
+| `holder` | `Entity` | Who holds the leash: the player or a leash knot. |
+
+`event` is a [`PlayerLeashEntityEvent`](#playerleashentityevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.unleash`
+
+A leash comes off or breaks. Only cancellable for reasons a player causes.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The mob. |
+| `reason` | `string` | holder_gone, player_unleash, distance, shear, snip, firework or unknown. |
+
+`event` is a [`EntityUnleashEvent`](#entityunleashevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.airChange`
+
+The air an entity has left changes.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The entity. |
+
+`event` is a [`EntityAirChangeEvent`](#entityairchangeevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.breakDoor`
+
+A zombie breaks a door.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `LivingEntity` | The mob. |
+| `block` | `Block` | The door. |
+
+`event` is a [`EntityBreakDoorEvent`](#entitybreakdoorevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.dropItem`
+
+A mob drops an item while alive, such as an egg.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The mob. |
+| `itemEntity` | `Item` | The dropped item. |
+
+`event` is a [`EntityDropItemEvent`](#entitydropitemevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.love`
+
+An animal is ready to breed.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Animals` | The animal. |
+| `player` | `Player?` | Who fed it, or null. |
+
+`event` is a [`EntityEnterLoveModeEvent`](#entityenterlovemodeevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.fertilizeEgg`
+
+Two animals breed and one will lay an egg or frogspawn.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `LivingEntity` | The animal carrying the egg. |
+| `father` | `LivingEntity` | The other animal. |
+| `player` | `Player?` | Who fed them, or null. |
+
+`event` is a [`EntityFertilizeEggEvent`](#entityfertilizeeggevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.place`
+
+An armor stand, boat, minecart or end crystal is placed.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The entity. |
+| `player` | `Player?` | Who placed it, or null. |
+| `block` | `Block` | The block it is placed on. |
+
+`event` is a [`EntityPlaceEvent`](#entityplaceevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.portalEnter`
+
+An entity touches a portal.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The entity. |
+| `location` | `Location` | The portal block. |
+
+`event` is a [`EntityPortalEnterEvent`](#entityportalenterevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.portal`
+
+A mob or item goes through a portal (players have player.portal).
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The entity. |
+| `from` | `Location` | Where it leaves. |
+
+`event` is a [`EntityPortalEvent`](#entityportalevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.poseChange`
+
+An entity changes its pose.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The entity. |
+| `pose` | `Pose` | The new pose. |
+
+`event` is a [`EntityPoseChangeEvent`](#entityposechangeevent).
+
+### `entity.sit`
+
+A pet, fox, panda or camel sits down or stands up.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The animal. |
+| `sitting` | `bool` | Whether it sits down. |
+
+`event` is a [`EntityToggleSitEvent`](#entitytogglesitevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.spellCast`
+
+An evoker or illusioner casts a spell.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Mob` | The mob. |
+| `spell` | `string` | summon_vex, fangs, wololo, disappear, blindness or none. |
+
+`event` is a [`EntitySpellCastEvent`](#entityspellcastevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.remove`
+
+An entity leaves the world for any reason, chunks unloading included.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The entity. |
+| `cause` | `string` | death, despawn, unload, pickup, plugin, merge, player_quit, ... |
+
+`event` is a [`EntityRemoveEvent`](#entityremoveevent).
+
+### `entity.loadCrossbow`
+
+A player or mob loads a crossbow.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `LivingEntity` | Who loads it. |
+| `item` | `ItemStack?` | The crossbow. |
+
+`event` is a [`EntityLoadCrossbowEvent`](#entityloadcrossbowevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.itemDamage`
+
+A mob's equipment loses durability (players have player.itemDamage).
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The mob. |
+| `item` | `ItemStack` | The item. |
+
+`event` is a [`EntityDamageItemEvent`](#entitydamageitemevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.zap`
+
+Lightning turns a mob into another one.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The mob struck. |
+| `bolt` | `LightningStrike` | The lightning. |
+| `replacement` | `Entity` | The new mob. |
+
+`event` is a [`EntityZapEvent`](#entityzapevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.enterBlock`
+
+An entity goes into a block and stays there, such as a bee into a hive.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The entity. |
+| `block` | `Block` | The block. |
+
+`event` is a [`EntityEnterBlockEvent`](#entityenterblockevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.dye`
+
+A sheep, or the collar of a pet, is dyed.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The animal. |
+| `player` | `Player?` | Who dyes it, or null. |
+
+`event` is a [`EntityDyeEvent`](#entitydyeevent); the event can be cancelled with `event.cancel()`.
+
+### `pet.deathMessage`
+
+The owner of a tamed animal is told that it died.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Tameable` | The animal. |
+
+`event` is a [`TameableDeathMessageEvent`](#tameabledeathmessageevent); the event can be cancelled with `event.cancel()`.
+
+### `creeper.power`
+
+A creeper becomes charged, or loses its charge.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Creeper` | The creeper. |
+| `cause` | `string` | lightning, set_on or set_off. |
+
+`event` is a [`CreeperPowerEvent`](#creeperpowerevent); the event can be cancelled with `event.cancel()`.
+
+### `dragon.phaseChange`
+
+The ender dragon starts doing something else.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `EnderDragon` | The dragon. |
+| `oldPhase` | `string?` | What it did, or null. |
+
+`event` is a [`EnderDragonChangePhaseEvent`](#enderdragonchangephaseevent); the event can be cancelled with `event.cancel()`.
+
+### `enderman.escape`
+
+An enderman is about to teleport away.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Enderman` | The enderman. |
+| `reason` | `string` | runaway, indirect, critical_hit, drown or stare. |
+
+`event` is a [`EndermanEscapeEvent`](#endermanescapeevent); the event can be cancelled with `event.cancel()`.
+
+### `enderman.stare`
+
+An enderman gets angry because a player looked at it.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Enderman` | The enderman. |
+| `player` | `Player` | The player. |
+
+`event` is a [`EndermanAttackPlayerEvent`](#endermanattackplayerevent); the event can be cancelled with `event.cancel()`.
+
+### `horse.jump`
+
+A horse jumps with its rider.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `AbstractHorse` | The horse. |
+| `power` | `double` | How far the jump was charged, 0 to 1. |
+
+`event` is a [`HorseJumpEvent`](#horsejumpevent); the event can be cancelled with `event.cancel()`.
+
+### `piglin.barter`
+
+A piglin gives something for gold.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Piglin` | The piglin. |
+| `input` | `ItemStack` | What it got. |
+
+`event` is a [`PiglinBarterEvent`](#piglinbarterevent); the event can be cancelled with `event.cancel()`.
+
+### `sheep.regrow`
+
+A sheep's wool grows back.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Sheep` | The sheep. |
+
+`event` is a [`SheepRegrowWoolEvent`](#sheepregrowwoolevent); the event can be cancelled with `event.cancel()`.
+
+### `slime.split`
+
+A slime splits as it dies.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Slime` | The slime. |
+
+`event` is a [`SlimeSplitEvent`](#slimesplitevent); the event can be cancelled with `event.cancel()`.
+
+### `turtle.layEgg`
+
+A turtle lays eggs.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Turtle` | The turtle. |
+| `location` | `Location` | The place. |
+
+`event` is a [`TurtleLayEggEvent`](#turtlelayeggevent); the event can be cancelled with `event.cancel()`.
+
+### `villager.career`
+
+A villager gets or loses a job.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Villager` | The villager. |
+| `reason` | `string` | employed or losing_job. |
+
+`event` is a [`VillagerCareerChangeEvent`](#villagercareerchangeevent); the event can be cancelled with `event.cancel()`.
+
+### `villager.acquireTrade`
+
+A villager or trader learns an offer.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `AbstractVillager` | The villager. |
+
+`event` is a [`VillagerAcquireTradeEvent`](#villageracquiretradeevent); the event can be cancelled with `event.cancel()`.
+
+```tys
+event villager.acquireTrade {
+    if event.trade.result.type == Material.ENCHANTED_BOOK {
+        event.cancel()
+    }
+}
+```
+
+### `villager.replenish`
+
+A villager refills an offer.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `AbstractVillager` | The villager. |
+| `trade` | `Trade` | The offer. |
+
+`event` is a [`VillagerReplenishTradeEvent`](#villagerreplenishtradeevent); the event can be cancelled with `event.cancel()`.
+
+### `warden.anger`
+
+A warden gets angrier at someone, or calms down.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Warden` | The warden. |
+| `target` | `Entity` | Who it is angry at. |
+
+`event` is a [`WardenAngerChangeEvent`](#wardenangerchangeevent); the event can be cancelled with `event.cancel()`.
+
+### `witch.throwPotion`
+
+A witch throws a potion.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Monster` | The witch. |
+| `target` | `LivingEntity` | The target. |
+
+`event` is a [`WitchThrowPotionEvent`](#witchthrowpotionevent); the event can be cancelled with `event.cancel()`.
+
+### `firework.explode`
+
+A firework explodes.
+
+| Variable | Type | Description |
+|---|---|---|
+| `firework` | `Firework` | The rocket. |
+
+`event` is a [`FireworkExplodeEvent`](#fireworkexplodeevent); the event can be cancelled with `event.cancel()`.
+
+### `potion.splash`
+
+A splash potion breaks.
+
+| Variable | Type | Description |
+|---|---|---|
+| `potion` | `ThrownPotion` | The potion. |
+| `entities` | `List<LivingEntity>` | Who it reaches. |
+
+`event` is a [`PotionSplashEvent`](#potionsplashevent); the event can be cancelled with `event.cancel()`.
+
+### `potion.linger`
+
+A lingering potion breaks and leaves a cloud.
+
+| Variable | Type | Description |
+|---|---|---|
+| `potion` | `ThrownPotion` | The potion. |
+| `cloud` | `AreaEffectCloud` | The cloud. |
+
+`event` is a [`LingeringPotionSplashEvent`](#lingeringpotionsplashevent); the event can be cancelled with `event.cancel()`.
+
+### `cloud.apply`
+
+A lingering cloud works on the entities inside.
+
+| Variable | Type | Description |
+|---|---|---|
+| `cloud` | `AreaEffectCloud` | The cloud. |
+
+`event` is a [`AreaEffectCloudApplyEvent`](#areaeffectcloudapplyevent); the event can be cancelled with `event.cancel()`.
+
+### `exp.bottle`
+
+A bottle o' enchanting breaks.
+
+| Variable | Type | Description |
+|---|---|---|
+| `bottle` | `Projectile` | The bottle. |
+
+`event` is a [`ExpBottleEvent`](#expbottleevent); the event can be cancelled with `event.cancel()`.
+
+### `exp.merge`
+
+Two experience orbs become one.
+
+| Variable | Type | Description |
+|---|---|---|
+| `orb` | `ExperienceOrb` | The orb that stays. |
+| `source` | `ExperienceOrb` | The orb that disappears. |
+
+`event` is a [`ExperienceOrbMergeEvent`](#experienceorbmergeevent); the event can be cancelled with `event.cancel()`.
+
+### `entity.spawnerSpawn`
+
+A mob spawner spawns something.
+
+| Variable | Type | Description |
+|---|---|---|
+| `entity` | `Entity` | The mob. |
+| `spawner` | `Block?` | The spawner, or null for a spawner minecart. |
+
+`event` is a [`SpawnerSpawnEvent`](#spawnerspawnevent); the event can be cancelled with `event.cancel()`.
+
+### `vehicle.create`
+
+A vehicle appears.
+
+| Variable | Type | Description |
+|---|---|---|
+| `vehicle` | `Entity` | The vehicle. |
+
+`event` is a [`VehicleCreateEvent`](#vehiclecreateevent); the event can be cancelled with `event.cancel()`.
+
+### `vehicle.damage`
+
+A boat or minecart is hit.
+
+| Variable | Type | Description |
+|---|---|---|
+| `vehicle` | `Entity` | The vehicle. |
+| `attacker` | `Entity?` | Who hit it, or null. |
+
+`event` is a [`VehicleDamageEvent`](#vehicledamageevent); the event can be cancelled with `event.cancel()`.
+
+### `vehicle.move`
+
+A vehicle moves. Fires every tick, so keep handlers short.
+
+| Variable | Type | Description |
+|---|---|---|
+| `vehicle` | `Entity` | The vehicle. |
+| `from` | `Location` | Where it was. |
+| `to` | `Location` | Where it is. |
+
+`event` is a [`VehicleMoveEvent`](#vehiclemoveevent).
+
+### `vehicle.hitEntity`
+
+A vehicle runs into an entity.
+
+| Variable | Type | Description |
+|---|---|---|
+| `vehicle` | `Entity` | The vehicle. |
+| `entity` | `Entity` | The entity. |
+
+`event` is a [`VehicleEntityCollisionEvent`](#vehicleentitycollisionevent); the event can be cancelled with `event.cancel()`.
+
+### `vehicle.hitBlock`
+
+A vehicle runs into a block.
+
+| Variable | Type | Description |
+|---|---|---|
+| `vehicle` | `Entity` | The vehicle. |
+| `block` | `Block` | The block. |
+
+`event` is a [`VehicleBlockCollisionEvent`](#vehicleblockcollisionevent).
+
+### `block.dropItems`
+
+A broken block drops items.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | Who broke the block. |
+| `block` | `Block` | The block, already empty. |
+| `type` | `Material` | What the block was. |
+| `items` | `List<Item>` | The dropped items. |
+
+`event` is a [`BlockDropItemEvent`](#blockdropitemevent); the event can be cancelled with `event.cancel()`.
+
+```tys
+event block.dropItems {
+    if type == Material.IRON_ORE {
+        event.setDrops([ItemStack(Material.IRON_INGOT)])
+    }
+}
+```
+
+### `block.cook`
+
+A furnace or campfire finishes an item.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The furnace or campfire. |
+| `source` | `ItemStack` | The raw item. |
+
+`event` is a [`BlockCookEvent`](#blockcookevent); the event can be cancelled with `event.cancel()`.
+
+### `block.physics`
+
+A block checks its surroundings after a change nearby. Fires very often.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The block. |
+| `source` | `Block` | The block that changed. |
+
+`event` is a [`BlockPhysicsEvent`](#blockphysicsevent); the event can be cancelled with `event.cancel()`.
+
+### `block.canBuild`
+
+The server checks whether a block fits somewhere.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player?` | Who builds, or null. |
+| `block` | `Block` | The place. |
+| `material` | `Material` | The new block. |
+
+`event` is a [`BlockCanBuildEvent`](#blockcanbuildevent).
+
+### `block.destroy`
+
+A block breaks without a player, for example a torch losing its wall.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The block. |
+
+`event` is a [`BlockDestroyEvent`](#blockdestroyevent); the event can be cancelled with `event.cancel()`.
+
+### `block.damageAbort`
+
+A player stops breaking a block.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `block` | `Block` | The block. |
+
+`event` is a [`BlockDamageAbortEvent`](#blockdamageabortevent).
+
+### `block.breakProgress`
+
+The cracks on a block change while it is being broken.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The block. |
+| `entity` | `Entity` | Who breaks it. |
+| `progress` | `double` | How far, 0 to 1. |
+
+`event` is a [`BlockBreakProgressUpdateEvent`](#blockbreakprogressupdateevent).
+
+### `block.shear`
+
+A player uses shears on a block (a beehive, a pumpkin, ...).
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `block` | `Block` | The block. |
+
+`event` is a [`PlayerShearBlockEvent`](#playershearblockevent); the event can be cancelled with `event.cancel()`.
+
+### `block.targetHit`
+
+A projectile hits a target block.
+
+| Variable | Type | Description |
+|---|---|---|
+| `projectile` | `Projectile` | The projectile. |
+| `block` | `Block` | The target block. |
+
+`event` is a [`TargetHitEvent`](#targethitevent); the event can be cancelled with `event.cancel()`.
+
+### `block.cauldron`
+
+A cauldron fills or empties.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The cauldron. |
+| `entity` | `Entity?` | Who did it, or null. |
+| `reason` | `string` | bucket_fill, bucket_empty, bottle_fill, extinguish, armor_wash, natural_fill, ... |
+
+`event` is a [`CauldronLevelChangeEvent`](#cauldronlevelchangeevent); the event can be cancelled with `event.cancel()`.
+
+### `block.note`
+
+A note block plays.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The note block. |
+
+`event` is a [`NotePlayEvent`](#noteplayevent); the event can be cancelled with `event.cancel()`.
+
+### `block.primeTnt`
+
+A TNT block is lit.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The TNT. |
+| `cause` | `string` | fire, redstone, player, explosion, projectile, dispenser or block_break. |
+| `entity` | `Entity?` | Who lit it, or null. |
+
+`event` is a [`TNTPrimeEvent`](#tntprimeevent); the event can be cancelled with `event.cancel()`.
+
+### `block.bell`
+
+A bell rings.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The bell. |
+| `entity` | `Entity?` | Who rang it, or null. |
+
+`event` is a [`BellRingEvent`](#bellringevent); the event can be cancelled with `event.cancel()`.
+
+### `block.sponge`
+
+A sponge soaks up water.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The sponge. |
+
+`event` is a [`SpongeAbsorbEvent`](#spongeabsorbevent); the event can be cancelled with `event.cancel()`.
+
+### `block.moisture`
+
+Farmland gets wet or dries out.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The farmland. |
+
+`event` is a [`MoistureChangeEvent`](#moisturechangeevent); the event can be cancelled with `event.cancel()`.
+
+### `block.compost`
+
+An item goes into a composter.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The composter. |
+| `item` | `ItemStack` | The item. |
+
+`event` is a [`CompostItemEvent`](#compostitemevent).
+
+### `block.crafter`
+
+A crafter block crafts.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The crafter. |
+
+`event` is a [`CrafterCraftEvent`](#craftercraftevent); the event can be cancelled with `event.cancel()`.
+
+### `block.anvilDamage`
+
+An anvil wears down after use.
+
+| Variable | Type | Description |
+|---|---|---|
+| `inventory` | `Inventory` | The anvil. |
+| `breaking` | `bool` | Whether it breaks. |
+
+`event` is a [`AnvilDamagedEvent`](#anvildamagedevent); the event can be cancelled with `event.cancel()`.
+
+### `block.beaconEffect`
+
+A beacon gives a player an effect.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The beacon. |
+| `player` | `Player` | The player. |
+
+`event` is a [`BeaconEffectEvent`](#beaconeffectevent); the event can be cancelled with `event.cancel()`.
+
+### `block.beaconOn`
+
+A beacon starts to work.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The beacon. |
+
+`event` is a [`BeaconActivatedEvent`](#beaconactivatedevent).
+
+### `block.beaconOff`
+
+A beacon stops working.
+
+| Variable | Type | Description |
+|---|---|---|
+| `block` | `Block` | The beacon. |
+
+`event` is a [`BeaconDeactivatedEvent`](#beacondeactivatedevent).
+
+### `inventory.hopperPickup`
+
+A hopper takes an item off the ground.
+
+| Variable | Type | Description |
+|---|---|---|
+| `inventory` | `Inventory` | The hopper. |
+| `itemEntity` | `Item` | The item. |
+
+`event` is a [`InventoryPickupItemEvent`](#inventorypickupitemevent); the event can be cancelled with `event.cancel()`.
+
+### `loot.generate`
+
+A loot table fills a chest, or gives a fishing catch or similar.
+
+| Variable | Type | Description |
+|---|---|---|
+| `world` | `World` | The world. |
+| `table` | `string` | The loot table's key. |
+| `entity` | `Entity?` | Who opened the chest, or null. |
+
+`event` is a [`LootGenerateEvent`](#lootgenerateevent); the event can be cancelled with `event.cancel()`.
+
+```tys
+event loot.generate {
+    if table == "minecraft:chests/simple_dungeon" {
+        let loot = event.loot
+        loot.add(ItemStack(Material.DIAMOND))
+        event.loot = loot
+    }
+}
+```
+
+### `chunk.populate`
+
+A new chunk got its trees, ores and structures.
+
+| Variable | Type | Description |
+|---|---|---|
+| `chunk` | `Chunk` | The chunk. |
+
+`event` is a [`ChunkPopulateEvent`](#chunkpopulateevent).
+
+### `chunk.entitiesLoad`
+
+The entities of a chunk are loaded (a little after the chunk).
+
+| Variable | Type | Description |
+|---|---|---|
+| `chunk` | `Chunk` | The chunk. |
+| `entities` | `List<Entity>` | The entities. |
+
+`event` is a [`EntitiesLoadEvent`](#entitiesloadevent).
+
+### `world.save`
+
+A world is saved.
+
+| Variable | Type | Description |
+|---|---|---|
+| `world` | `World` | The world. |
+
+`event` is a [`WorldSaveEvent`](#worldsaveevent).
+
+### `world.spawnChange`
+
+A world's spawn moves.
+
+| Variable | Type | Description |
+|---|---|---|
+| `world` | `World` | The world. |
+| `from` | `Location` | The old spawn. |
+
+`event` is a [`SpawnChangeEvent`](#spawnchangeevent).
+
+### `world.gameRuleChange`
+
+A game rule changes.
+
+| Variable | Type | Description |
+|---|---|---|
+| `world` | `World` | The world. |
+| `sender` | `CommandSender?` | Who changed it, or null. |
+| `rule` | `string` | The rule's key. |
+
+`event` is a [`WorldGameRuleChangeEvent`](#worldgamerulechangeevent); the event can be cancelled with `event.cancel()`.
+
+### `world.difficultyChange`
+
+A world's difficulty changes.
+
+| Variable | Type | Description |
+|---|---|---|
+| `world` | `World` | The world. |
+| `difficulty` | `Difficulty` | The new difficulty. |
+
+`event` is a [`WorldDifficultyChangeEvent`](#worlddifficultychangeevent).
+
+### `world.borderChange`
+
+A world border starts to change its size.
+
+| Variable | Type | Description |
+|---|---|---|
+| `world` | `World` | The world. |
+| `oldSize` | `double` | The size before. |
+
+`event` is a [`WorldBorderBoundsChangeEvent`](#worldborderboundschangeevent); the event can be cancelled with `event.cancel()`.
+
+### `world.borderChanged`
+
+A world border reached its new size.
+
+| Variable | Type | Description |
+|---|---|---|
+| `world` | `World` | The world. |
+| `size` | `double` | The size. |
+
+`event` is a [`WorldBorderBoundsChangeFinishEvent`](#worldborderboundschangefinishevent).
+
+### `world.gameEvent`
+
+Something happens that sculk sensors can notice. Fires very often.
+
+| Variable | Type | Description |
+|---|---|---|
+| `location` | `Location` | The place. |
+| `entity` | `Entity?` | Who did it, or null. |
+| `type` | `string` | What happened, e.g. minecraft:step, minecraft:block_place. |
+
+`event` is a [`GenericGameEvent`](#genericgameevent); the event can be cancelled with `event.cancel()`.
+
+### `raid.trigger`
+
+A player starts a raid.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `location` | `Location` | The center of the raid. |
+
+`event` is a [`RaidTriggerEvent`](#raidtriggerevent); the event can be cancelled with `event.cancel()`.
+
+### `raid.wave`
+
+A wave of a raid appears.
+
+| Variable | Type | Description |
+|---|---|---|
+| `location` | `Location` | The center of the raid. |
+| `raiders` | `List<Raider>` | The mobs. |
+
+`event` is a [`RaidSpawnWaveEvent`](#raidspawnwaveevent).
+
+### `raid.finish`
+
+A raid ends with a winner.
+
+| Variable | Type | Description |
+|---|---|---|
+| `location` | `Location` | The center of the raid. |
+| `winners` | `List<Player>` | The players who won; empty if the raiders did. |
+
+`event` is a [`RaidFinishEvent`](#raidfinishevent).
+
+### `raid.stop`
+
+A raid is over, won or not.
+
+| Variable | Type | Description |
+|---|---|---|
+| `location` | `Location` | The center of the raid. |
+| `reason` | `string` | peace, timeout, finished, unspawnable or not_in_village. |
+
+`event` is a [`RaidStopEvent`](#raidstopevent).
+
+### `region.enter`
+
+A player is about to enter a region; cancelling keeps them out. On Folia a teleport counts when the player next moves.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `region` | `Region` | The region. |
+| `from` | `Location` | Where the player is. |
+| `to` | `Location` | Where the player goes. |
+
+`event` is a [`RegionEnterEvent`](#regionenterevent); the event can be cancelled with `event.cancel()`.
+
+```tys
+event region.enter {
+    if region.id == "vip" && !player.hasPermission("region.vip") {
+        event.cancel()
+        player.actionBar("<red>This area is for VIPs.")
+    }
+}
+```
+
+### `region.leave`
+
+A player is about to leave a region; cancelling keeps them in.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `region` | `Region` | The region. |
+| `from` | `Location` | Where the player is. |
+| `to` | `Location` | Where the player goes. |
+
+`event` is a [`RegionLeaveEvent`](#regionleaveevent); the event can be cancelled with `event.cancel()`.
+
+### `server.unknownCommand`
+
+Someone runs a command that does not exist.
+
+| Variable | Type | Description |
+|---|---|---|
+| `sender` | `CommandSender` | Who ran it. |
+| `command` | `string` | The command line, without the slash. |
+
+`event` is a [`UnknownCommandEvent`](#unknowncommandevent).
+
+```tys
+event server.unknownCommand {
+    event.message = "<red>Unknown command. Try <yellow>/help</yellow>."
+}
+```
+
+### `server.load`
+
+The server finished starting, with every plugin enabled.
+
+| Variable | Type | Description |
+|---|---|---|
+| `reload` | `bool` | Whether it was a /reload. |
+
+`event` is a [`ServerLoadEvent`](#serverloadevent).
+
+### `server.broadcast`
+
+A message is sent to everyone. May run off the server thread.
+
+`event` is a [`BroadcastMessageEvent`](#broadcastmessageevent); the event can be cancelled with `event.cancel()`.
+
+### `server.whitelistToggle`
+
+The whitelist is turned on or off.
+
+| Variable | Type | Description |
+|---|---|---|
+| `enabled` | `bool` | Whether it is on now. |
+
+`event` is a [`WhitelistToggleEvent`](#whitelisttoggleevent).
+
+### `server.resourcesReload`
+
+Data packs were reloaded.
+
+| Variable | Type | Description |
+|---|---|---|
+| `cause` | `string` | command or plugin. |
+
+`event` is a [`ServerResourcesReloadedEvent`](#serverresourcesreloadedevent).
+
+### `player.tradeResult`
+
+The result slot of a trading window changes. Needs Minecraft 26.4; never runs on 26.3.
+
+| Variable | Type | Description |
+|---|---|---|
+| `player` | `Player` | The player. |
+| `result` | `ItemStack?` | The item offered now, or null. |
+
+`event` is a [`TradeResultEvent`](#traderesultevent).
+
 ## Global functions and properties
 
 ### Top level
 
 | Name | Type | Description |
 |---|---|---|
+| `BannerPattern(color: DyeColor, type: PatternType)` | `BannerPattern` | A banner pattern in a color. |
 | `BlockData(text: string)` | `BlockData` | Parses a namespaced block state, such as minecraft:oak_stairs[facing=east]. |
+| `Book(title: string, author: string, pages: List<Component>)` | `ItemStack` | A written book. |
 | `BossBar(title: Component)` | `BossBar` | A full white boss bar. It belongs to the script: reloading the script hides it. |
 | `BossBar(title: Component, progress: double, color: BarColor, style: BarStyle)` | `BossBar` | A boss bar; progress goes from 0 (empty) to 1 (full). |
 | `BoundingBox(x1: double, y1: double, z1: double, x2: double, y2: double, z2: double)` | `BoundingBox` | A box between two opposite corners; coordinates are normalized. |
 | `Brightness(blockLight: int, skyLight: int)` | `Brightness` | A light override; values must be from 0 to 15. |
 | `Color(red: int, green: int, blue: int)` | `Color` | A color from red, green and blue (0 to 255). |
 | `Database(name: string)` | `Database` | A database configured in config.yml (databases: ...). |
+| `FireworkEffect(shape: string, colors: List<Color>)` | `FireworkEffect` | A firework explosion. Shapes: ball, ball_large, star, burst, creeper. |
+| `FireworkEffect(shape: string, colors: List<Color>, fades: List<Color>, flicker: bool, trail: bool)` | `FireworkEffect` | A firework explosion that fades into other colors. |
+| `Head(texture: string)` | `ItemStack` | A player head with a skin texture. |
 | `Hologram(location: Location, text: Component)` | `VirtualEntity` | A virtual text display facing its viewers, seen by every player in range. Start new lines with the <newline> tag. |
 | `Hologram(location: Location, text: Component, viewer: Player)` | `VirtualEntity` | A hologram only one player sees. |
 | `Inventory(rows: int, title: Component)` | `Inventory` | A new chest inventory with 1 to 6 rows (it belongs to no block). |
@@ -1546,11 +3283,14 @@ event mythic.death {
 | `Menu(type: InventoryType, title: Component)` | `Menu` | A menu of another shape (hopper, dispenser, ...). |
 | `PotionEffect(type: PotionEffectType, duration: Duration, level: int)` | `PotionEffect` | A potion effect; level 1 is the normal strength, a negative duration lasts forever. |
 | `PotionEffect(type: PotionEffectType, duration: Duration, level: int, ambient: bool, particles: bool)` | `PotionEffect` | A potion effect with beacon-like (ambient) look and optional particles. |
+| `PotionEffect(type: PotionEffectType, duration: Duration, level: int, ambient: bool, particles: bool, icon: bool)` | `PotionEffect` | A potion effect whose icon in the corner of the screen can be hidden. |
 | `Quaternion(x: double, y: double, z: double, w: double)` | `Quaternion` | Creates and normalizes a finite, nonzero rotation quaternion. |
 | `Sidebar(title: Component)` | `Sidebar` | A scoreboard sidebar (up to 15 lines). It belongs to the script: reloading the script removes it. |
+| `Trade(result: ItemStack, ingredients: List<ItemStack>, maxUses: int)` | `Trade` | An offer selling an item for one or two ingredients. |
 | `Vector(x: double, y: double, z: double)` | `Vector` | A vector. |
 | `VirtualEntity(type: EntityType, location: Location)` | `VirtualEntity` | A virtual entity that every player in range sees. Errors without PacketEvents. |
 | `VirtualEntity(type: EntityType, location: Location, viewer: Player)` | `VirtualEntity` | A virtual entity only one player sees (until show adds others). |
+| `WorldBorder(center: Location, size: double)` | `WorldBorder` | A border for Player.worldBorder. |
 | `broadcast(message: Component)` | `void` | Sends a message to every online player and the console. |
 | `broadcast(message: Component, permission: string)` | `void` | Sends a message to every player with a permission (and the console). |
 | `location(world: World, x: double, y: double, z: double)` | `Location` | Creates a location. |
@@ -1561,6 +3301,12 @@ event mythic.death {
 
 ```tys-body
 let stairs = BlockData("minecraft:oak_stairs[facing=east]")
+```
+
+**`Book(title: string, author: string, pages: List<Component>)`**
+
+```tys-body
+player.openBook(Book("Rules", "Server", ["<bold>1.</bold> Be kind.", "<bold>2.</bold> No cheating."]))
 ```
 
 **`BossBar(title: Component, progress: double, color: BarColor, style: BarStyle)`**
@@ -1574,6 +3320,12 @@ bar.show(player)
 
 ```tys-body
 let shop = Database("main")
+```
+
+**`Head(texture: string)`** — Takes the base64 value shown on head websites, a https://textures.minecraft.net address, or only the hash at the end of that address.
+
+```tys-body
+player.give(Head("a7695f96dda626faaa010f4a5f28a53cd66f77de0cc280e7c5825ad65eedc72e"))
 ```
 
 **`Hologram(location: Location, text: Component)`**
@@ -1644,6 +3396,19 @@ button.width = 1.5
 button.onClick(click => click.player.send("<green>Clicked!"))
 ```
 
+### `Attribute`
+
+| Name | Type | Description |
+|---|---|---|
+| `Attribute.fromKey(key: string)` | `Attribute?` | The attribute with a key such as 'max_health', or null. |
+
+### `Biome`
+
+| Name | Type | Description |
+|---|---|---|
+| `Biome.fromKey(key: string)` | `Biome?` | The biome with a key such as 'plains', or null. |
+| `Biome.values()` | `List<Biome>` | Every biome, those of data packs included. |
+
 ### `Color`
 
 | Name | Type | Description |
@@ -1667,6 +3432,12 @@ button.onClick(click => click.player.send("<green>Clicked!"))
 | `Color.YELLOW` | `Color` | Yellow. |
 | `Color.fromHex(hex: string)` | `Color?` | A color from text such as '#ff8800'; null if the text is not a color. |
 
+### `DamageType`
+
+| Name | Type | Description |
+|---|---|---|
+| `DamageType.fromKey(key: string)` | `DamageType?` | The damage type with a key, those of data packs included, or null. |
+
 ### `Database`
 
 | Name | Type | Description |
@@ -1679,6 +3450,26 @@ button.onClick(click => click.player.send("<green>Clicked!"))
 let homes = Database.sqlite("homes.db")
 ```
 
+### `Enchantment`
+
+| Name | Type | Description |
+|---|---|---|
+| `Enchantment.fromKey(key: string)` | `Enchantment?` | The enchantment with a key such as 'sharpness' or 'mypack:lifesteal', or null. |
+| `Enchantment.values()` | `List<Enchantment>` | Every enchantment, those of data packs included. |
+
+**`Enchantment.fromKey(key: string)`**
+
+```tys-body
+let enchantment = Enchantment.fromKey("sharpness")
+```
+
+### `EntityType`
+
+| Name | Type | Description |
+|---|---|---|
+| `EntityType.fromKey(key: string)` | `EntityType?` | The entity type with a key such as 'zombie', or null. |
+| `EntityType.values()` | `List<EntityType>` | Every entity type. |
+
 ### `GameMode`
 
 | Name | Type | Description |
@@ -1688,11 +3479,25 @@ let homes = Database.sqlite("homes.db")
 | `GameMode.SPECTATOR` | `GameMode` | The spectator game mode. |
 | `GameMode.SURVIVAL` | `GameMode` | The survival game mode. |
 
+### `ItemStack`
+
+| Name | Type | Description |
+|---|---|---|
+| `ItemStack.fromBase64(text: string)` | `ItemStack?` | The item written by toBase64, or null if the text is not one. |
+
+**`ItemStack.fromBase64(text: string)`**
+
+```tys-body
+let saved = ItemStack(Material.DIAMOND, 3).toBase64()
+let copy = ItemStack.fromBase64(saved)
+```
+
 ### `Material`
 
 | Name | Type | Description |
 |---|---|---|
 | `Material.matchMaterial(name: string)` | `Material?` | The material with a name such as 'diamond_sword' or 'minecraft:stone', or null. |
+| `Material.tagged(tag: string)` | `List<Material>` | Every material in a Minecraft item or block tag (empty for an unknown tag). |
 | `Material.values()` | `List<Material>` | Every material (without legacy ones). |
 
 ### `Menu`
@@ -1701,11 +3506,30 @@ let homes = Database.sqlite("homes.db")
 |---|---|---|
 | `Menu.slot(row: int, column: int)` | `int` | The slot index of a row and a column, both counted from 0. |
 
+### `Particle`
+
+| Name | Type | Description |
+|---|---|---|
+| `Particle.fromKey(key: string)` | `Particle?` | The particle with a key such as 'flame', or null. |
+
+### `PotionEffectType`
+
+| Name | Type | Description |
+|---|---|---|
+| `PotionEffectType.fromKey(key: string)` | `PotionEffectType?` | The potion effect with a key such as 'speed', or null. |
+| `PotionEffectType.values()` | `List<PotionEffectType>` | Every potion effect. |
+
 ### `Quaternion`
 
 | Name | Type | Description |
 |---|---|---|
 | `Quaternion.axisAngle(axis: Vector, radians: double)` | `Quaternion` | A rotation about a nonzero axis by an angle in radians. |
+
+### `Sound`
+
+| Name | Type | Description |
+|---|---|---|
+| `Sound.fromKey(key: string)` | `Sound?` | The vanilla sound with a key such as 'entity.player.levelup', or null. |
 
 ### `Statistic`
 
@@ -1721,11 +3545,26 @@ let homes = Database.sqlite("homes.db")
 | `UUID.nameUUIDFromBytes(text: string)` | `UUID` | The same UUID for the same text, e.g. the offline-mode UUID of 'OfflinePlayer:Steve'. |
 | `UUID.randomUUID()` | `UUID` | A new random UUID. |
 
+### `Vector`
+
+| Name | Type | Description |
+|---|---|---|
+| `Vector.fromAngles(yaw: double, pitch: double)` | `Vector` | The vector of length 1 a player with this yaw and pitch looks along. |
+
+**`Vector.fromAngles(yaw: double, pitch: double)`**
+
+```tys-body
+let left = Vector.fromAngles(player.location.yaw - 90, 0)
+player.velocity = left.multiply(0.8)
+```
+
 ### `chat`
 
 | Name | Type | Description |
 |---|---|---|
 | `chat.prefix(player: Player)` | `string` | The player's chat prefix from the permission plugin (through Vault), or "". |
+| `chat.setPrefix(player: Player, prefix: string)` | `void` | Saves the player's chat prefix in the permission plugin (through Vault). |
+| `chat.setSuffix(player: Player, suffix: string)` | `void` | Saves the player's chat suffix in the permission plugin (through Vault). |
 | `chat.suffix(player: Player)` | `string` | The player's chat suffix from the permission plugin (through Vault), or "". |
 
 ### `content`
@@ -1892,6 +3731,24 @@ player.send("{online} players online")
 | `log.warn(message: string)` | `void` | Writes a warning to the server log. |
 | `log.warn(message: any?)` | `void` | Writes a value as a warning. |
 
+### `loot`
+
+| Name | Type | Description |
+|---|---|---|
+| `loot.exists(table: string)` | `bool` | Whether the server or a data pack has a loot table. |
+| `loot.fill(inventory: Inventory, table: string, location: Location)` | `void` | Spreads random items of a loot table over an inventory. |
+| `loot.items(table: string, location: Location)` | `List<ItemStack>` | Random items of a loot table such as 'chests/end_city_treasure'. |
+| `loot.items(table: string, location: Location, luck: double, killer: Player?, victim: Entity?)` | `List<ItemStack>` | Random items of a loot table, with what its conditions look at. Mob tables ('entities/zombie') need the victim. |
+| `loot.items(table: string, location: Location, luck: double, killer: Player?, victim: Entity?, tool: ItemStack)` | `List<ItemStack>` | Random items of a loot table that also looks at the tool used, as block tables ('blocks/diamond_ore') do. Needs Minecraft 26.4. |
+
+**`loot.items(table: string, location: Location)`**
+
+```tys-body
+for item in loot.items("chests/simple_dungeon", player.location) {
+    player.give(item)
+}
+```
+
 ### `math`
 
 | Name | Type | Description |
@@ -1969,7 +3826,7 @@ let boss = mythic.spawn("SkeletonKing", player.location)
 | Name | Type | Description |
 |---|---|---|
 | `packets.available` | `bool` | Whether PacketEvents is installed (and integrations.packets is on). |
-| `packets.onReceive(types: List<string>, handler: function(PacketView): void)` | `PacketSubscription` | Runs the function for each packet of these types a client sends (PacketEvents names, e.g. ["CHAT_MESSAGE", "INTERACT_ENTITY"]). It runs on the network thread: inspect or cancel the packet, and move world changes to the player with 'after 0 ticks for view.player'. |
+| `packets.onReceive(types: List<string>, handler: function(PacketView): void)` | `PacketSubscription` | Runs the function for each packet of these types a client sends (PacketEvents names, e.g. ["CHAT_MESSAGE", "INTERACT_ENTITY", "ATTACK"]). It runs on the network thread: inspect or cancel the packet, and move world changes to the player with 'after 0 ticks for view.player'. |
 | `packets.onSend(types: List<string>, handler: function(PacketView): void)` | `PacketSubscription` | Runs the function for each packet of these types the server sends (e.g. ["SYSTEM_CHAT_MESSAGE", "SOUND_EFFECT"]), on the network thread; it may cancel the packet or rewrite its text. |
 | `packets.virtualCount` | `int` | The number of virtual entities of all scripts. |
 
@@ -2011,8 +3868,21 @@ player.send(text.legacy(papi.parse(player, "&7Rank: %vault_rank%")))
 
 | Name | Type | Description |
 |---|---|---|
+| `permissions.addGroup(player: Player, group: string)` | `bool` | Adds the player to a permission group (through Vault); false if the permission plugin refused. |
 | `permissions.group(player: Player)` | `string?` | The player's primary permission group (through Vault), or null. |
 | `permissions.groups(player: Player)` | `List<string>` | Every permission group of the player (through Vault). |
+| `permissions.inGroup(player: Player, group: string)` | `bool` | Whether the player is in a permission group (through Vault). |
+| `permissions.removeGroup(player: Player, group: string)` | `bool` | Takes the player out of a permission group (through Vault); false if the permission plugin refused. |
+
+**`permissions.addGroup(player: Player, group: string)`**
+
+```tys
+event player.join {
+    if player.level >= 30 && !permissions.inGroup(player, "veteran") {
+        permissions.addGroup(player, "veteran")
+    }
+}
+```
 
 ### `random`
 
@@ -2050,17 +3920,84 @@ let rewards = ["coal", "iron", "diamond"]
 let reward = rewards[random.weighted([70.0, 25.0, 5.0])]
 ```
 
+### `recipes`
+
+| Name | Type | Description |
+|---|---|---|
+| `recipes.cooking(kind: string, id: string, result: ItemStack, input: any, exp: double, duration: Duration)` | `void` | Adds a recipe for a furnace, blast_furnace, smoker or campfire. |
+| `recipes.exists(id: string)` | `bool` | Whether a recipe exists. |
+| `recipes.remove(id: string)` | `void` | Removes a recipe, vanilla ones included ('minecraft:tnt'). |
+| `recipes.shaped(id: string, result: ItemStack, shape: List<string>, ingredients: Map<string, any>)` | `void` | Adds a crafting recipe with a shape. |
+| `recipes.shapeless(id: string, result: ItemStack, ingredients: List<any>)` | `void` | Adds a crafting recipe without a shape, with up to nine ingredients. |
+| `recipes.smithing(id: string, result: ItemStack, template: any, base: any, addition: any)` | `void` | Adds a smithing table recipe; the result keeps the data of the base item. |
+| `recipes.stonecutting(id: string, result: ItemStack, input: any)` | `void` | Adds a stonecutter recipe. |
+
+**`recipes.cooking(kind: string, id: string, result: ItemStack, input: any, exp: double, duration: Duration)`**
+
+```tys
+on load {
+    recipes.cooking("furnace", "server:leather", ItemStack(Material.LEATHER), Material.ROTTEN_FLESH, 0.1, 10 seconds)
+}
+```
+
+**`recipes.shaped(id: string, result: ItemStack, shape: List<string>, ingredients: Map<string, any>)`** — The shape has up to three rows of up to three characters; a space is an empty slot. An ingredient is a Material, an ItemStack (matched exactly, with name and data), a tag such as "#planks", or a list of Materials or ItemStacks to choose from. The recipe belongs to the script: it goes when the script is unloaded. An id already in use is replaced.
+
+```tys
+on load {
+    let core = ItemStack(Material.HEART_OF_THE_SEA, 1, "<aqua>Core")
+    recipes.shaped("server:core", core, ["GGG", "GDG", "GGG"], {"G": Material.GOLD_INGOT, "D": Material.DIAMOND})
+}
+```
+
+### `regions`
+
+| Name | Type | Description |
+|---|---|---|
+| `regions.at(location: Location)` | `List<Region>` | The regions at a location. Empty without a region plugin. |
+| `regions.canBuild(player: Player, location: Location)` | `bool` | Whether every region plugin lets a player build at a location. True without a region plugin. |
+| `regions.isInside(location: Location, id: string)` | `bool` | Whether a location is in the region of this name ('spawn', or 'worldguard:spawn' for one plugin only). |
+| `regions.plugins()` | `List<string>` | The region plugins found on this server: worldguard, griefprevention, residence. |
+
+**`regions.at(location: Location)`**
+
+```tys
+@playerOnly
+command where {
+    let names = regions.at(player.location).map(region => region.id)
+    player.send("Regions here: {names}")
+}
+```
+
+**`regions.canBuild(player: Player, location: Location)`**
+
+```tys
+event block.place {
+    if !regions.canBuild(player, block.location) {
+        event.cancel()
+    }
+}
+```
+
 ### `server`
 
 | Name | Type | Description |
 |---|---|---|
+| `server.banIp(address: string, reason: string)` | `void` | Bans an IP address such as '203.0.113.7'. Players already online stay; see player.banIp. |
+| `server.banIp(address: string, reason: string, duration: Duration)` | `void` | Bans an IP address for a while. |
+| `server.bannedIps` | `List<string>` | The banned IP addresses. |
 | `server.bannedPlayers` | `List<OfflinePlayer>` | The banned players. |
+| `server.commands` | `List<string>` | The names of every command of the server and its plugins, without aliases. |
 | `server.console` | `CommandSender` | The server console. |
 | `server.createWorld(name: string)` | `World` | Loads a world, creating it if it does not exist. |
 | `server.createWorld(name: string, environment: Environment)` | `World` | Loads or creates a world of a kind. |
 | `server.defaultWorld` | `World` | The main world. |
 | `server.dispatch(command: string)` | `bool` | Runs a command as the console (without the leading /); false if it does not exist. |
+| `server.enforceWhitelist` (read/write) | `bool` | Whether turning the whitelist on also kicks the players who are not on it. |
 | `server.folia` | `bool` | Whether the server runs regions in parallel (Folia). |
+| `server.frozen` (read/write) | `bool` | Whether the world stands still, as after '/tick freeze'. Players still move. Not on Folia. |
+| `server.hasCommand(name: string)` | `bool` | Whether a command or alias exists (without the slash). |
+| `server.idleTimeout` (read/write) | `Duration` | How long a player may do nothing before being kicked, in whole minutes; 0 minutes for no limit. |
+| `server.isIpBanned(address: string)` | `bool` | Whether an IP address is banned. |
 | `server.isPluginEnabled(name: string)` | `bool` | Whether a plugin is installed and enabled. |
 | `server.maxMemory` | `long` | The most memory the server may use, in bytes. |
 | `server.maxPlayers` | `int` | The player limit. |
@@ -2079,12 +4016,16 @@ let reward = rewards[random.weighted([70.0, 25.0, 5.0])]
 | `server.setMaxPlayers(count: int)` | `void` | Changes the player limit. |
 | `server.shutdown()` | `void` | Stops the server. |
 | `server.software` | `string` | The server software and its version. |
+| `server.sprintTicks(ticks: int)` | `void` | Runs some ticks as fast as the server can. Not on Folia. |
+| `server.stepTicks(ticks: int)` | `bool` | Runs some ticks of a frozen server; false if it is not frozen. Not on Folia. |
+| `server.tickRate` (read/write) | `double` | The ticks per second the server aims for, 1 to 10000 (20 is normal). Not on Folia. |
 | `server.ticks` | `int` | Ticks since the server started. |
 | `server.tps` | `double` | Ticks per second over the last minute (20 is perfect). |
+| `server.unbanIp(address: string)` | `void` | Removes the ban of an IP address. |
 | `server.unloadWorld(world: World, save: bool)` | `bool` | Unloads a world; false if it cannot be unloaded (for example the main world). |
 | `server.uptime` | `Duration` | How long the server has been running. |
 | `server.usedMemory` | `long` | Memory in use, in bytes. |
-| `server.version` | `string` | The Minecraft version, e.g. '1.21.11'. |
+| `server.version` | `string` | The Minecraft version, e.g. '26.3'. |
 | `server.whitelist` (read/write) | `bool` | Whether only whitelisted players may join. |
 | `server.whitelistedPlayers` | `List<OfflinePlayer>` | The whitelisted players. |
 | `server.world(name: string)` | `World?` | The loaded world with this name, or null. |
@@ -2245,6 +4186,7 @@ Immutable text.
 | `lines()` | `List<string>` | The lines of the text. |
 | `lower()` | `string` | Lower-case copy. |
 | `matches(regex: string)` | `bool` | Whether the whole text matches a regular expression. |
+| `md5()` | `string` | The MD5 hash of the text, as 32 hexadecimal digits. Not safe for secrets. |
 | `padLeft(length: int)` | `string` | Adds spaces in front up to a length. |
 | `padLeft(length: int, fill: string)` | `string` | Adds a fill character in front up to a length: "7".padLeft(3, "0") = "007". |
 | `padRight(length: int)` | `string` | Adds spaces after up to a length. |
@@ -2254,6 +4196,8 @@ Immutable text.
 | `replaceAll(regex: string, replacement: string)` | `string` | Replaces every match of a regular expression ($1 refers to a group). |
 | `replaceFirst(regex: string, replacement: string)` | `string` | Replaces the first match of a regular expression. |
 | `reversed()` | `string` | The text backwards. |
+| `sha1()` | `string` | The SHA-1 hash of the text, as 40 hexadecimal digits. Not safe for secrets. |
+| `sha256()` | `string` | The SHA-256 hash of the text, as 64 hexadecimal digits. |
 | `split(separator: string)` | `List<string>` | The parts between the separators (the separator is plain text, not a pattern). |
 | `split(separator: string, limit: int)` | `List<string>` | At most 'limit' parts; the last part holds the rest. |
 | `startsWith(text: string)` | `bool` | Whether the text starts with a prefix. |
@@ -2277,6 +4221,12 @@ let name = player.name
 if name.length < 3 || name.length > 16 || !name.matches("[a-zA-Z0-9_]+") {
     player.send("<red>Invalid name")
 }
+```
+
+**`sha256()`**
+
+```tys-body
+let code = "{player.uuid}secret".sha256().substring(0, 8)
 ```
 
 **`split(separator: string)`**
@@ -2326,13 +4276,19 @@ A loaded world.
 
 | Member | Type | Description |
 |---|---|---|
+| `autoSave` (read/write) | `bool` | Whether the world saves itself. |
 | `blockAt(x: int, y: int, z: int)` | `Block` | The block at a position. |
+| `borderBuffer` (read/write) | `double` | How many blocks outside the border are harmless. |
 | `borderCenter` (read/write) | `Location` | The center of the world border. |
+| `borderDamage` (read/write) | `double` | Damage per second for every block a player is outside the border. |
 | `borderSize` (read/write) | `double` | The width of the world border in blocks. |
+| `borderWarningDistance` (read/write) | `int` | How many blocks before the border the screen turns red. |
+| `borderWarningTime` (read/write) | `Duration` | How long before a shrinking border reaches a player the screen turns red. |
 | `chunkAt(x: int, z: int)` | `Chunk` | The chunk at chunk coordinates (loads it if needed). |
 | `createExplosion(location: Location, power: double)` | `void` | An explosion (TNT has power 4). |
 | `createExplosion(location: Location, power: double, fire: bool, breakBlocks: bool)` | `void` | An explosion that may set fires and break blocks. |
 | `difficulty` (read/write) | `Difficulty` | The world's difficulty. |
+| `doubleTag(key: string)` | `double?` | A stored decimal number, or null. |
 | `dropItem(location: Location, item: ItemStack)` | `Item` | Drops items at a location. |
 | `dropItemNaturally(location: Location, item: ItemStack)` | `Item` | Drops items with a small random offset, like a broken block. |
 | `entities` | `List<Entity>` | Every loaded entity of the world. |
@@ -2340,15 +4296,23 @@ A loaded world.
 | `fill(from: Location, to: Location, material: Material)` | `int` | Sets every block of a box to a material (at most 32768 blocks); returns how many changed. |
 | `fullTime` (read/write) | `long` | The world's age in ticks (the day count is fullTime / 24000). |
 | `gameRule(name: string)` | `string?` | The value of a game rule such as 'keepInventory', as text; null if there is no such rule. |
+| `gameTime` | `long` | Ticks the world has been running; sleeping does not skip it. |
+| `hardcore` (read/write) | `bool` | Whether dead players become spectators. |
 | `hasMetadata(key: string)` | `bool` | Whether the world has a temporary value at this key. |
+| `hasTag(key: string)` | `bool` | Whether a value is stored under a key. |
 | `highestBlockAt(x: int, z: int)` | `Block` | The highest non-air block of a column. |
+| `intTag(key: string)` | `int?` | A stored whole number, or null. |
 | `isChunkLoaded(x: int, z: int)` | `bool` | Whether the chunk at chunk coordinates is loaded. |
 | `isDay` | `bool` | Whether it is day (the sun is up). |
+| `isInsideBorder(location: Location)` | `bool` | Whether a location is inside the world border. |
 | `isNight` | `bool` | Whether it is night. |
 | `livingEntities` | `List<LivingEntity>` | Every loaded living entity of the world. |
+| `locateBiome(origin: Location, biome: Biome, radius: int)` | `Location?` | The nearest biome within a radius in blocks, or null. Slow for large radiuses. |
+| `locateStructure(origin: Location, structure: string, radius: int)` | `Location?` | The nearest structure ('village_plains', 'stronghold', ...) within a radius in chunks, or null. Slow: it may load world data. |
 | `maxHeight` | `int` | The height above the highest block. |
 | `metadata(key: string)` | `any?` | Temporary metadata shared across scripts on this world. |
 | `minHeight` | `int` | The lowest block height. |
+| `moonPhase` | `string` | full_moon, waning_gibbous, last_quarter, waning_crescent, new_moon, waxing_crescent, first_quarter or waxing_gibbous. |
 | `name` | `string` | The world's name. |
 | `players` | `List<Player>` | A snapshot of the players currently in the world. |
 | `pvp` (read/write) | `bool` | Whether players can hurt each other in this world. |
@@ -2357,10 +4321,14 @@ A loaded world.
 | `save()` | `void` | Saves the world to disk. |
 | `seaLevel` | `int` | The sea level. |
 | `seed` | `long` | The world's seed. |
+| `setBorderSize(size: double, duration: Duration)` | `void` | Grows or shrinks the world border to a width in blocks over some time. |
 | `setClearWeather(duration: Duration)` | `void` | Stops rain and thunder for a while. |
 | `setGameRule(name: string, value: string)` | `bool` | Changes a game rule; false if the rule or the value is invalid. |
 | `setMetadata(key: string, value: any?)` | `void` | Sets a world's temporary metadata; cleared on writer retirement or world unload. |
 | `setTag(key: string, value: string)` | `void` | Stores a text tag in the world. |
+| `setTag(key: string, value: int)` | `void` | Stores a whole number that survives restarts. |
+| `setTag(key: string, value: double)` | `void` | Stores a decimal number that survives restarts. |
+| `simulationDistance` (read/write) | `int` | How many chunks around players are active, 2 to 32. |
 | `spawn(type: EntityType, location: Location)` | `Entity` | Spawns an entity. |
 | `spawnLocation` (read/write) | `Location` | The world's spawn point. |
 | `storm` (read/write) | `bool` | Whether it rains (or snows). |
@@ -2370,7 +4338,14 @@ A loaded world.
 | `thundering` (read/write) | `bool` | Whether there is a thunderstorm. |
 | `time` (read/write) | `long` | Time of day in ticks (0 to 24000). |
 | `toString()` | `string` | The world's name. |
+| `viewDistance` (read/write) | `int` | How many chunks around players are sent, 2 to 32. |
 | `weatherDuration` (read/write) | `Duration` | How long the current weather lasts. |
+
+**`setBorderSize(size: double, duration: Duration)`**
+
+```tys-body
+player.world.setBorderSize(100, 5 minutes)
+```
 
 **`setGameRule(name: string, value: string)`**
 
@@ -2393,6 +4368,7 @@ A position (x, y, z, yaw, pitch) in a world.
 | `blockY` | `int` | The y coordinate of the block. |
 | `blockZ` | `int` | The z coordinate of the block. |
 | `blocksInRadius(radius: int)` | `List<Block>` | Blocks within a distance (a sphere; the radius is at most 16). |
+| `blocksTo(corner: Location)` | `List<Block>` | Every block of the box between two corners (up to 32768 blocks). |
 | `center` | `Location` | The center of the block at this location. |
 | `chunk` | `Chunk` | The chunk of the location (loads it if needed). |
 | `createExplosion(power: double)` | `void` | An explosion at the location. |
@@ -2401,20 +4377,31 @@ A position (x, y, z, yaw, pitch) in a world.
 | `distanceSquared(other: Location)` | `double` | The squared distance (faster than distance, for comparisons). |
 | `dropItem(item: ItemStack)` | `Item` | Drops items at the location. |
 | `forward(distance: double)` | `Location` | A new location moved forward along its direction. |
+| `growTree(kind: string)` | `bool` | Grows a tree ('tree', 'birch', 'cherry', 'mangrove', 'crimson_fungus', ...); false if there is no room. |
 | `highestBlock` | `Block` | The highest non-air block above or below this location. |
+| `hitBlock(direction: Vector, maxDistance: double)` | `Block?` | The first solid block in a direction, or null. |
+| `hitEntity(direction: Vector, maxDistance: double, size: double)` | `Entity?` | The first entity in a direction, or null; size makes the ray thicker. |
 | `isChunkLoaded` | `bool` | Whether the chunk of the location is loaded. |
 | `isSafe` | `bool` | Whether a player can stand here: two free blocks and solid ground below. |
+| `launchFirework(effects: List<FireworkEffect>, power: int)` | `Entity` | Launches a firework rocket. |
 | `lightLevel` | `int` | The light level at the location, 0 to 15. |
+| `lineTo(target: Location, step: double)` | `List<Location>` | Places on the straight line to a target, one every step blocks. |
 | `lookAt(target: Location)` | `Location` | A copy turned to face another location. |
 | `nearbyEntities(radius: double)` | `List<Entity>` | Entities within a distance of the location. |
 | `nearbyPlayers(radius: double)` | `List<Player>` | Players within a distance of the location. |
 | `pitch` | `float` | Vertical rotation in degrees. |
 | `playSound(sound: Sound)` | `void` | Plays a sound at the location for everyone nearby. |
 | `playSound(sound: Sound, volume: double, pitch: double)` | `void` | Plays a sound at the location (pitch 0.5 to 2). |
+| `playSound(sound: Sound, category: SoundCategory, volume: double, pitch: double)` | `void` | Plays a sound on one of the clients' volume sliders for everyone nearby. |
+| `playSound(key: string, volume: double, pitch: double)` | `void` | Plays a sound by key for everyone nearby. |
+| `playSound(key: string, category: SoundCategory, volume: double, pitch: double)` | `void` | Plays a sound by key on one of the clients' volume sliders for everyone nearby. |
 | `spawn(type: EntityType)` | `Entity` | Spawns an entity at the location. |
+| `spawn(type: EntityType, setup: function(Entity): void)` | `Entity` | Spawns an entity after a function prepared it, so players and other plugins never see it unfinished. |
 | `spawnDust(color: Color, size: double, count: int)` | `void` | Shows colored dust particles. |
 | `spawnParticle(particle: Particle, count: int)` | `void` | Shows particles at the location. |
 | `spawnParticle(particle: Particle, count: int, offsetX: double, offsetY: double, offsetZ: double, speed: double)` | `void` | Shows particles spread around the location. |
+| `spawnParticle(particle: Particle, count: int, data: any)` | `void` | Shows particles that need data to everyone nearby. |
+| `spawnParticle(particle: Particle, count: int, offsetX: double, offsetY: double, offsetZ: double, speed: double, data: any)` | `void` | Shows spread-out particles that need data to everyone nearby. |
 | `spawnText(text: Component)` | `TextDisplay` | A floating text (hologram) at the location. |
 | `strikeLightning()` | `void` | Strikes lightning at the location. |
 | `subtract(x: double, y: double, z: double)` | `Location` | A new location moved back by some amounts. |
@@ -2433,6 +4420,30 @@ A position (x, y, z, yaw, pitch) in a world.
 | `yaw` | `float` | Horizontal rotation in degrees. |
 | `z` | `double` | The z coordinate. |
 
+**`blocksTo(corner: Location)`**
+
+```tys-body
+for b in player.location.blocksTo(player.location.add(3, 2, 3)) {
+    if b.type == Material.COBWEB {
+        b.type = Material.AIR
+    }
+}
+```
+
+**`launchFirework(effects: List<FireworkEffect>, power: int)`**
+
+```tys-body
+player.location.launchFirework([FireworkEffect("ball_large", [Color(255, 215, 0)])], 1)
+```
+
+**`lineTo(target: Location, step: double)`**
+
+```tys-body
+for spot in player.eyeLocation.lineTo(player.eyeLocation.forward(10), 0.5) {
+    spot.spawnParticle(Particle.FLAME, 1)
+}
+```
+
 **`spawn(type: EntityType)`**
 
 ```tys-body
@@ -2440,10 +4451,31 @@ let zombie = player.location.spawn(EntityType.ZOMBIE) as Mob
 zombie.target = player
 ```
 
+**`spawn(type: EntityType, setup: function(Entity): void)`**
+
+```tys-body
+player.location.spawn(EntityType.ZOMBIE, entity => {
+    entity.customName = "<red>Guard"
+    entity.silent = true
+})
+```
+
 **`spawnParticle(particle: Particle, count: int)`**
 
 ```tys-body
 player.location.add(0, 2, 0).spawnParticle(Particle.HEART, 5)
+```
+
+**`spawnParticle(particle: Particle, count: int, data: any)`** — What data is depends on the particle: a Material or BlockData for BLOCK, FALLING_DUST, BLOCK_MARKER, DUST_PILLAR and BLOCK_CRUMBLE; a Material or ItemStack for ITEM; a Color for DUST, ENTITY_EFFECT, FLASH, EFFECT and TINTED_LEAVES; a list of two Colors for DUST_COLOR_TRANSITION; a number for SCULK_CHARGE, SHRIEK and DRAGON_BREATH; a target Location for TRAIL and VIBRATION.
+
+```tys-body
+player.location.center.spawnParticle(Particle.BLOCK, 30, Material.DIAMOND_BLOCK)
+```
+
+**`spawnParticle(particle: Particle, count: int, offsetX: double, offsetY: double, offsetZ: double, speed: double, data: any)`**
+
+```tys-body
+player.location.spawnParticle(Particle.ITEM, 20, 0.3, 0.3, 0.3, 0.1, ItemStack(Material.APPLE))
 ```
 
 **`spawnText(text: Component)`**
@@ -2462,6 +4494,7 @@ Any entity in a world.
 | `addScoreboardTag(tag: string)` | `bool` | Adds a scoreboard tag; false if it was already there. |
 | `boundingBox` | `BoundingBox` | A copy of the entity's current collision box. |
 | `chunk` | `Chunk` | The chunk the entity is in. |
+| `copy(location: Location)` | `Entity` | Spawns an identical entity at a location (not for players). |
 | `customName` (read/write) | `Component?` | The name shown above the entity; null for none. |
 | `customNameVisible` (read/write) | `bool` | Whether the custom name is always shown (not only when looked at). |
 | `dead` | `bool` | Whether the entity died or was removed. |
@@ -2470,10 +4503,13 @@ Any entity in a world.
 | `distance(location: Location)` | `double` | The distance to a location; very large if it is in another world. |
 | `doubleTag(key: string)` | `double?` | A number tag of the entity, or null. |
 | `eject()` | `void` | Makes every passenger get off. |
+| `emitSound(sound: Sound, volume: double, pitch: double)` | `void` | Plays a sound that follows the entity, for everyone nearby. |
+| `emitSound(key: string, volume: double, pitch: double)` | `void` | Plays a sound by key that follows the entity, for everyone nearby. |
 | `facing` | `BlockFace` | The horizontal direction the entity faces. |
 | `fallDistance` (read/write) | `double` | How far the entity has fallen, in blocks. |
 | `fireTicks` (read/write) | `int` | Ticks the entity keeps burning (20 ticks = 1 second). |
 | `freezeTicks` (read/write) | `int` | Ticks the entity has been freezing in powder snow. |
+| `fromSpawner` | `bool` | Whether a mob spawner created the entity. |
 | `frozen` | `bool` | Whether the entity is fully frozen. |
 | `furnitureId` | `string?` | The qualified furniture id of this entity, or null. |
 | `glowing` (read/write) | `bool` | Whether the entity has a glowing outline. |
@@ -2484,20 +4520,27 @@ Any entity in a world.
 | `height` | `double` | The entity's height in blocks. |
 | `id` | `int` | The entity's number in this server session (not saved; use uuid to remember entities). |
 | `inLava` | `bool` | Whether the entity is in lava. |
+| `inRain` | `bool` | Whether rain falls on the entity. |
 | `inWater` | `bool` | Whether the entity is in water. |
 | `intTag(key: string)` | `int?` | A whole-number tag of the entity, or null. |
 | `invulnerable` (read/write) | `bool` | Whether the entity ignores damage (except from creative players and the void). |
+| `lastDamageCause` | `DamageCause?` | What last hurt the entity, or null. |
 | `leaveVehicle()` | `void` | Gets off the entity's vehicle. |
 | `location` | `Location` | A copy of the entity's current location. |
+| `maxFreezeTicks` | `int` | Ticks in powder snow until the entity is fully frozen. |
 | `metadata(key: string)` | `any?` | A shared temporary value, or null; cleared on writer reload/disable or entity removal. |
 | `mythicType` | `string?` | The MythicMobs type of this entity, or null. |
 | `name` | `string` | The entity's name. |
 | `nearbyEntities(radius: double)` | `List<Entity>` | Entities within a distance (a sphere), excluding this one. |
 | `nearbyPlayers(radius: double)` | `List<Player>` | Players within a distance, excluding this entity. |
 | `onGround` | `bool` | Whether the entity stands on a block. |
+| `origin` | `Location?` | Where the entity first appeared, or null if unknown. |
 | `passengers` | `List<Entity>` | The entities riding this one. |
 | `persistent` (read/write) | `bool` | Whether the entity is saved with its chunk (false: removed when the chunk unloads). |
+| `playHurtAnimation()` | `void` | Makes the entity flash red for everyone who sees it, without damage. |
+| `playTotemEffect()` | `void` | Shows the totem of undying effect on a living entity. |
 | `portalCooldown` (read/write) | `int` | Ticks before the entity can use a portal again. |
+| `pose` | `Pose` | The entity's current pose. |
 | `remove()` | `void` | Removes the entity from the world (players cannot be removed; kick them instead). |
 | `removeMetadata(key: string)` | `void` | Removes a temporary TachyonScript value. |
 | `removePassenger(passenger: Entity)` | `void` | Makes a passenger get off. |
@@ -2510,6 +4553,8 @@ Any entity in a world.
 | `setTag(key: string, value: int)` | `void` | Stores a whole-number tag in the entity. |
 | `setTag(key: string, value: double)` | `void` | Stores a number tag in the entity. |
 | `silent` (read/write) | `bool` | Whether the entity makes no sounds. |
+| `sitting` (read/write) | `bool` | Whether a pet, fox, panda, camel or parrot sits; false for other entities. |
+| `spawnReason` | `SpawnReason` | Why the entity spawned. |
 | `tag(key: string)` | `string?` | A text tag of the entity, or null. |
 | `tags` | `List<string>` | The keys of the entity's tags. |
 | `teleport(destination: Location)` | `void` | Teleports the entity to a location. |
@@ -2517,12 +4562,26 @@ Any entity in a world.
 | `ticksLived` | `int` | Ticks since the entity spawned. |
 | `toString()` | `string` | The entity's name. |
 | `type` | `EntityType` | The kind of entity. |
+| `underWater` | `bool` | Whether the entity is completely under water. |
 | `uuid` | `UUID` | The entity's unique id. |
 | `valid` | `bool` | Whether the entity still exists (false after it died, despawned or the player left). |
+| `variant` (read/write) | `string?` | The breed or look of a mob in lower case ('ashen' for a wolf, 'chestnut' for a horse, 'lucy' for an axolotl), or null for entities without variants. |
+| `variants()` | `List<string>` | The names the variant property accepts for this entity (empty when it has none). |
 | `vehicle` | `Entity?` | The entity this one rides, or null. |
 | `velocity` (read/write) | `Vector` | The current velocity in blocks per tick. |
+| `visibleByDefault` (read/write) | `bool` | Whether players see the entity unless showEntity is used for them. |
+| `visualFire` (read/write) | `bool` | Whether the entity looks like it burns, without taking damage. |
 | `width` | `double` | The entity's width in blocks. |
 | `world` | `World` | The world the entity is in. |
+
+**`copy(location: Location)`**
+
+```tys-body
+let mob = player.targetEntity(5)
+if mob != null && mob !is Player {
+    mob.copy(player.location)
+}
+```
 
 **`nearbyEntities(radius: double)`**
 
@@ -2544,6 +4603,15 @@ event entity.spawn {
 }
 ```
 
+**`variant`** — Works for axolotls, cats, chickens, cows, foxes, frogs, horses, llamas, mooshrooms, parrots, pigs, rabbits, tropical fish, villagers and wolves. A name the mob does not have is an error listing the valid ones.
+
+```tys-body
+let mob = player.targetEntity(5)
+if mob is Wolf {
+    mob.variant = "ashen"
+}
+```
+
 **`velocity`**
 
 ```tys-body
@@ -2559,12 +4627,17 @@ Has all members of [`Entity`](#entity).
 | Member | Type | Description |
 |---|---|---|
 | `absorption` (read/write) | `double` | Extra hearts from absorption. |
+| `activeItem` | `ItemStack?` | The item being used (eaten, drawn, raised, ...), or null. |
+| `activeItemTicks` | `int` | Ticks the entity has been using the item. |
 | `addPotionEffect(effect: PotionEffect)` | `void` | Gives a potion effect. |
 | `addPotionEffect(type: PotionEffectType, duration: Duration, level: int)` | `void` | Gives a potion effect for a duration; level 1 is the normal strength. |
 | `ai` (read/write) | `bool` | Whether the entity moves and acts on its own. |
 | `arrowsInBody` (read/write) | `int` | Arrows stuck in the entity. |
 | `attribute(attribute: Attribute)` | `double` | The current value of an attribute (0 if the entity does not have it). |
 | `attributeBase(attribute: Attribute)` | `double` | The base value of an attribute (0 if the entity does not have it). |
+| `beeStingers` (read/write) | `int` | Bee stingers stuck in the entity. |
+| `blocking` | `bool` | Whether the entity blocks with a shield or another blocking item. |
+| `bodyYaw` (read/write) | `double` | The rotation of the body in degrees (the head can point elsewhere). |
 | `boots` (read/write) | `ItemStack?` | The item on the feet. |
 | `canPickupItems` (read/write) | `bool` | Whether the entity picks up items. |
 | `chestplate` (read/write) | `ItemStack?` | The item on the chest. |
@@ -2573,22 +4646,33 @@ Has all members of [`Entity`](#entity).
 | `collidable` (read/write) | `bool` | Whether other entities push this one. |
 | `damage(amount: double)` | `void` | Hurts the entity (armor and effects apply). |
 | `damage(amount: double, source: Entity)` | `void` | Hurts the entity as if another entity attacked it. |
+| `damage(amount: double, type: DamageType)` | `void` | Hurts the entity with a kind of damage, which decides whether armor helps and what the death message says. |
+| `damage(amount: double, type: DamageType, attacker: Entity?)` | `void` | Hurts the entity with a kind of damage, caused by an attacker. |
+| `damageItem(slot: EquipmentSlot, amount: int)` | `void` | Wears down the item in a slot; it breaks when nothing is left. |
+| `deathSound` | `Sound?` | The sound the entity makes when it dies. |
 | `equipment(slot: EquipmentSlot)` | `ItemStack?` | The item in an equipment slot. |
 | `eyeLocation` | `Location` | The location of the entity's eyes, looking where it looks. |
+| `finishUsingItem()` | `void` | Uses the item up at once: the food is eaten, the potion is drunk. |
 | `gliding` (read/write) | `bool` | Whether the entity glides with an elytra. |
 | `hasLineOfSight(other: Entity)` | `bool` | Whether the entity can see another entity (no blocks in between). |
 | `hasPotionEffect(type: PotionEffectType)` | `bool` | Whether the entity has a potion effect. |
 | `heal(amount: double)` | `void` | Adds health, up to the maximum. |
 | `health` (read/write) | `double` | Current health, between 0 and maxHealth. |
 | `helmet` (read/write) | `ItemStack?` | The item on the head. |
+| `hurtSound` | `Sound?` | The sound the entity makes when hurt. |
 | `invisible` (read/write) | `bool` | Whether the entity is invisible. |
+| `jumping` | `bool` | Whether the entity is trying to jump. |
 | `kill()` | `void` | Kills the entity. |
 | `killer` | `Player?` | The player who killed the entity (set when it dies), or null. |
+| `knockback(strength: double, from: Location)` | `void` | Pushes the entity away from a location (0.4 is a normal hit). Knockback resistance applies. |
 | `lastDamage` | `double` | The damage of the last hit. |
 | `launchProjectile(type: EntityType)` | `Projectile` | Shoots a projectile (arrow, snowball, fireball, ...) where the entity looks. |
+| `leashHolder` (read/write) | `Entity?` | Who holds the entity's leash (a player or a leash knot); null for none. |
+| `leashed` | `bool` | Whether the entity is on a leash. |
 | `leggings` (read/write) | `ItemStack?` | The item on the legs. |
 | `mainHand` (read/write) | `ItemStack?` | The item in the main hand (the tool). |
 | `maxHealth` (read/write) | `double` | Maximum health (the MAX_HEALTH attribute). |
+| `maxNoDamageTicks` (read/write) | `int` | How long the entity cannot be hurt again after a hit, in ticks (20 is normal). |
 | `maximumAir` (read/write) | `int` | Ticks of air when fully refilled. |
 | `noDamageTicks` (read/write) | `int` | Ticks of invulnerability left after being hurt. |
 | `offHand` (read/write) | `ItemStack?` | The item in the off hand. |
@@ -2597,18 +4681,45 @@ Has all members of [`Entity`](#entity).
 | `remainingAir` (read/write) | `int` | Ticks of air left under water. |
 | `removePotionEffect(type: PotionEffectType)` | `void` | Removes a potion effect. |
 | `removeWhenFarAway` (read/write) | `bool` | Whether the entity despawns when no player is near. |
+| `riptiding` (read/write) | `bool` | Whether the entity spins with a riptide trident. |
 | `setAttributeBase(attribute: Attribute, value: double)` | `void` | Changes the base value of an attribute. |
 | `setEquipment(slot: EquipmentSlot, item: ItemStack?)` | `void` | Puts an item in an equipment slot. |
 | `sleeping` | `bool` | Whether the entity sleeps. |
-| `swimming` | `bool` | Whether the entity swims. |
+| `stopUsingItem()` | `void` | Makes the entity stop using its item, without its effect. |
+| `swimming` (read/write) | `bool` | Whether the entity swims. |
 | `swingMainHand()` | `void` | Plays the main hand swing animation. |
 | `targetBlock(maxDistance: int)` | `Block?` | The block the entity looks at, up to a distance. |
 | `targetEntity(maxDistance: int)` | `Entity?` | The entity the entity looks at, up to a distance. |
+| `usingItem` | `bool` | Whether the entity is using an item: eating, drinking, blocking, drawing a bow. |
 
 **`addPotionEffect(type: PotionEffectType, duration: Duration, level: int)`**
 
 ```tys-body
 player.addPotionEffect(PotionEffectType.SPEED, 30 seconds, 2)
+```
+
+**`damage(amount: double, type: DamageType)`**
+
+```tys-body
+player.damage(4, DamageType.LAVA)
+```
+
+**`knockback(strength: double, from: Location)`**
+
+```tys-body
+let mob = player.targetEntity(5)
+if mob is LivingEntity {
+    mob.knockback(1.5, player.location)
+}
+```
+
+**`leashHolder`**
+
+```tys-body
+let mob = player.targetEntity(5)
+if mob is Mob {
+    mob.leashHolder = player
+}
 ```
 
 **`mainHand`**
@@ -2637,6 +4748,7 @@ A player who may be offline: everything known about a player without them being 
 | `banned` | `bool` | Whether the player is banned. |
 | `firstPlayed` | `Instant` | When the player first joined (0 if never). |
 | `isOp()` | `bool` | Whether the player is a server operator. |
+| `lastDeathLocation` | `Location?` | Where the player last died, or null. |
 | `lastLocation` | `Location?` | Where the player was when they last left (read from their saved data). |
 | `lastLogin` | `Instant` | When the player last joined (0 if never). |
 | `lastSeen` | `Instant` | When the player was last online (0 if never). |
@@ -2646,6 +4758,9 @@ A player who may be offline: everything known about a player without them being 
 | `playedBefore` | `bool` | Whether the player has joined this server before. |
 | `player` | `Player?` | The online player, or null if they are offline. |
 | `setOp(value: bool)` | `void` | Makes the player a server operator, or not. |
+| `statistic(statistic: Statistic)` | `int` | A statistic of a player who may be offline. Reads the player's file, so avoid calling it in a loop. |
+| `statistic(statistic: Statistic, material: Material)` | `int` | A statistic of an item or block for a player who may be offline. |
+| `statistic(statistic: Statistic, entity: EntityType)` | `int` | A statistic of a mob for a player who may be offline. |
 | `toString()` | `string` | The player's name (or UUID if unknown). |
 | `uuid` | `UUID` | The player's unique id. |
 | `whitelisted` (read/write) | `bool` | Whether the player is on the whitelist. |
@@ -2655,6 +4770,12 @@ A player who may be offline: everything known about a player without them being 
 ```tys-body
 let target = server.offlinePlayer("Griefer")
 target.ban("Griefing", 3 days)
+```
+
+**`statistic(statistic: Statistic)`**
+
+```tys-body
+let deaths = server.offlinePlayer("Notch").statistic(Statistic.DEATHS)
 ```
 
 ### Player
@@ -2669,35 +4790,54 @@ Has all members of [`LivingEntity`](#livingentity) and [`CommandSender`](#comman
 | `addPermission(permission: string)` | `void` | Gives a permission until the player leaves (or the scripts reload). |
 | `address` | `string?` | The player's IP address. |
 | `allowFlight` (read/write) | `bool` | Whether the player may fly (like in creative mode). |
+| `attackCooldown` | `double` | How charged the next attack is, from 0 to 1. |
+| `banIp(reason: string)` | `void` | Bans the address the player joined from and kicks them. Everyone behind the same connection is banned too. |
+| `banIp(reason: string, duration: Duration)` | `void` | Bans the address the player joined from for a while and kicks them. |
+| `boostElytra(rocket: ItemStack)` | `void` | Boosts a gliding player as a firework rocket does. |
+| `breakBlock(block: Block)` | `bool` | Breaks a block as the player would, with the tool in hand, drops, experience and protection plugins; false if something stopped it. |
 | `canSee(other: Player)` | `bool` | Whether the player can see another player. |
+| `canSee(target: Entity)` | `bool` | Whether the player can see an entity. |
+| `canSeeInTab(other: Player)` | `bool` | Whether another player is in this player's tab list. |
 | `chat(message: string)` | `void` | Makes the player send a chat message (or a command, if it starts with /). |
 | `clearTitle()` | `void` | Removes the title. |
 | `clientBrand` | `string?` | The client brand ('vanilla', 'fabric', ...), when the client sent it. |
-| `clientVersion` | `string?` | The player's Minecraft version as PacketEvents sees it (e.g. "1.21.4", also through ViaVersion), or null. |
+| `clientVersion` | `string?` | The player's Minecraft version as PacketEvents sees it (e.g. "26.3", also through ViaVersion), or null. |
+| `clientViewDistance` | `int` | The view distance in the player's settings, in chunks. |
 | `closeInventory()` | `void` | Closes the open inventory. |
 | `compassTarget` (read/write) | `Location` | Where the player's compass points. |
+| `connect(serverName: string)` | `void` | Moves the player to another server of the BungeeCord or Velocity network, by its name in the proxy's config. |
 | `cooldown(material: Material)` | `Duration` | The cooldown left for a material. |
+| `cooldown(item: ItemStack)` | `Duration` | The cooldown left on an item or its cooldown group. |
+| `currentInput` | `Input` | The movement keys the player holds down. |
 | `cursor` (read/write) | `ItemStack?` | The item held by the mouse cursor in an open inventory. |
 | `decrementStatistic(statistic: Statistic, amount: int)` | `void` | Decreases a statistic by a positive amount. |
 | `decrementStatistic(statistic: Statistic, material: Material, amount: int)` | `void` | Decreases a material statistic. |
 | `decrementStatistic(statistic: Statistic, entity: EntityType, amount: int)` | `void` | Decreases an entity statistic. |
+| `discoverRecipe(id: string)` | `bool` | Unlocks a recipe in the recipe book; false if the player had it. |
 | `displayName` (read/write) | `Component` | The name shown in chat. |
+| `dropHeldItem(all: bool)` | `void` | Makes the player drop the item in their main hand, or the whole stack. |
 | `enderChest` | `Inventory` | The player's ender chest. |
 | `exhaustion` (read/write) | `double` | Exhaustion: when it reaches 4, saturation or food goes down. |
 | `exp` (read/write) | `double` | Progress towards the next level, from 0 to 1. |
 | `expToLevel` | `int` | Experience points needed to reach the next level. |
+| `fishHook` | `FishHook?` | The player's fishing hook in the world, or null. |
 | `flySpeed` (read/write) | `double` | Flying speed, from -1 to 1 (0.1 is normal). |
 | `flying` (read/write) | `bool` | Whether the player is flying; setting it to true also allows flight. |
 | `food` (read/write) | `int` | Food level, from 0 to 20. |
+| `forgetRecipe(id: string)` | `bool` | Locks a recipe in the recipe book; false if the player did not have it. |
 | `gameMode` (read/write) | `GameMode` | The player's game mode. |
 | `give(item: ItemStack)` | `void` | Gives items; what does not fit drops at the player's feet. |
 | `give(material: Material, amount: int)` | `void` | Gives items of a material; what does not fit drops at the player's feet. |
 | `giveExp(amount: int)` | `void` | Gives experience points (like picking up orbs). |
 | `giveLevels(amount: int)` | `void` | Gives (or takes, if negative) experience levels. |
 | `hasCooldown(material: Material)` | `bool` | Whether a material is on cooldown. |
+| `hasRecipe(id: string)` | `bool` | Whether the player has unlocked a recipe. |
 | `healthScale` (read/write) | `double` | Health the client draws as hearts: it shows health / maxHealth * healthScale (20 is ten hearts, 40 two rows; absorption hearts are not scaled). Setting it also sets healthScaled. |
 | `healthScaled` (read/write) | `bool` | Whether the client draws hearts with healthScale instead of maxHealth. |
+| `hideEntity(target: Entity)` | `void` | Hides an entity from this player. |
+| `hideFromTab(other: Player)` | `void` | Removes another player from this player's tab list; the player stays visible in the world. |
 | `hidePlayer(other: Player)` | `void` | Hides another player from this player. |
+| `idleTime` | `Duration` | How long the player has not moved, clicked or typed. |
 | `incrementStatistic(statistic: Statistic, amount: int)` | `void` | Increases a statistic by a positive amount. |
 | `incrementStatistic(statistic: Statistic, material: Material, amount: int)` | `void` | Increases a material statistic. |
 | `incrementStatistic(statistic: Statistic, entity: EntityType, amount: int)` | `void` | Increases an entity statistic. |
@@ -2705,36 +4845,73 @@ Has all members of [`LivingEntity`](#livingentity) and [`CommandSender`](#comman
 | `kick(reason: Component)` | `void` | Disconnects the player with a reason. |
 | `level` (read/write) | `int` | Experience level. |
 | `locale` | `string` | The language of the player's client, e.g. 'en_us' or 'vi_vn'. |
+| `mod(id: string)` | `Map<string, string>?` | What a client tells about one of its mods, for example its version, or null without that mod. Needs Minecraft 26.4. |
+| `mods` | `List<string>` | The mods a client reports, e.g. 'fabric:sodium'. Many clients report none, and a cheater can hide mods. Needs Minecraft 26.4. |
+| `openAnvil()` | `void` | Opens an anvil anywhere. |
+| `openBook(book: ItemStack)` | `void` | Shows a written book without giving it. |
+| `openCartographyTable()` | `void` | Opens a cartography table anywhere. |
+| `openEnchanting()` | `void` | Opens an enchanting table anywhere. |
 | `openEnderChest()` | `void` | Opens the player's ender chest. |
+| `openGrindstone()` | `void` | Opens a grindstone anywhere. |
 | `openInventory(inventory: Inventory)` | `void` | Opens an inventory (a chest, another player's inventory, ...). |
+| `openLoom()` | `void` | Opens a loom anywhere. |
+| `openSign(block: Block, side: SignSide)` | `void` | Opens a placed sign for editing. |
+| `openSmithingTable()` | `void` | Opens a smithing table anywhere. |
+| `openStonecutter()` | `void` | Opens a stonecutter anywhere. |
+| `openTrades(title: Component, trades: List<Trade>)` | `void` | Opens a trading window with these offers, without a villager. |
 | `openWorkbench()` | `void` | Opens a crafting table anywhere. |
 | `openedInventory` | `Inventory` | The inventory the player looks at (their own when nothing is open). |
 | `performCommand(command: string)` | `bool` | Makes the player run a command (without the leading /); false if it failed. |
+| `permissions` | `List<string>` | Every permission the player has now, from all plugins. |
 | `ping` | `int` | The player's latency in milliseconds. |
 | `playSound(sound: Sound)` | `void` | Plays a sound only this player hears. |
 | `playSound(sound: Sound, volume: double, pitch: double)` | `void` | Plays a sound only this player hears (pitch 0.5 to 2). |
 | `playSound(sound: Sound, location: Location, volume: double, pitch: double)` | `void` | Plays a sound at a location that only this player hears. |
+| `playSound(sound: Sound, category: SoundCategory, volume: double, pitch: double)` | `void` | Plays a sound on one of the client's volume sliders. |
+| `playSound(key: string, volume: double, pitch: double)` | `void` | Plays a sound by key, such as one of your resource pack: "mypack:horn". |
+| `playSound(key: string, category: SoundCategory, volume: double, pitch: double)` | `void` | Plays a sound by key on one of the client's volume sliders. |
+| `playSound(key: string, location: Location, volume: double, pitch: double)` | `void` | Plays a sound by key at a location that only this player hears. |
 | `playerListName` (read/write) | `Component` | The name shown in the tab list. |
+| `playerListOrder` (read/write) | `int` | Where the player is in the tab list: higher numbers come first. |
 | `protocolVersion` | `int` | The protocol number of the player's client, or -1 without PacketEvents. |
+| `regions` | `List<Region>` | The regions the player stands in. |
 | `removePermission(permission: string)` | `void` | Removes a permission given with addPermission. |
+| `removeResourcePack(id: string)` | `void` | Unloads a pack sent with sendResourcePack. |
+| `removeResourcePacks()` | `void` | Unloads every pack the server sent. |
 | `resetPlayerTime()` | `void` | Shows the world's real time again. |
 | `resetPlayerWeather()` | `void` | Shows the world's real weather again. |
 | `resetViewGlowing(target: Entity)` | `void` | Shows the target's real outline to this player again. |
 | `resetViewName(target: Entity)` | `void` | Shows the target's real name to this player again. |
+| `resourcePackStatus` | `string?` | What the player did with the last pack: accepted, declined, successfully_loaded, failed_download, ...; null before any. |
+| `respawn()` | `void` | Respawns a dead player, as if they clicked the button. |
 | `respawnLocation` (read/write) | `Location?` | Where the player respawns (bed or anchor), or null for the world spawn. |
 | `saturation` (read/write) | `double` | Saturation: extra food that is used before the food level drops. |
 | `sendBlockChange(location: Location, material: Material)` | `void` | Makes a block look different for this player only (until it updates). |
+| `sendBlockChange(location: Location, data: BlockData)` | `void` | Makes a block look different for this player only (until it updates). |
+| `sendBlockDamage(location: Location, progress: double)` | `void` | Shows breaking cracks on a block, from 0 (none) to 1. |
+| `sendEquipment(target: LivingEntity, slot: EquipmentSlot, item: ItemStack?)` | `void` | Makes an entity's equipment look different for this player only. |
+| `sendProxyMessage(arguments: List<string>)` | `void` | Sends a message on the BungeeCord channel, e.g. ["Message", "ALL", "Hello"]. |
+| `sendResourcePack(url: string)` | `void` | Asks the player to load a resource pack; its address is its id. The player may refuse. |
+| `sendResourcePack(id: string, url: string, sha1: string, required: bool, prompt: Component?)` | `void` | Asks the player to load a resource pack in addition to the ones loaded. |
+| `setChatSuggestions(words: List<string>)` | `void` | Adds words the client suggests with Tab while writing in chat. |
 | `setCooldown(material: Material, duration: Duration)` | `void` | Puts every item of a material on cooldown (like ender pearls). |
+| `setCooldown(item: ItemStack, duration: Duration)` | `void` | Puts an item, or its cooldown group, on cooldown. |
 | `setPlayerTime(time: long, relative: bool)` | `void` | Changes the time of day this player sees (relative: keeps moving with the world). |
 | `setPlayerWeather(raining: bool)` | `void` | Changes the weather this player sees. |
 | `setStatistic(statistic: Statistic, value: int)` | `void` | Sets an unparameterized statistic to a nonnegative value. |
 | `setStatistic(statistic: Statistic, material: Material, value: int)` | `void` | Sets a material statistic. |
 | `setStatistic(statistic: Statistic, entity: EntityType, value: int)` | `void` | Sets an entity statistic. |
+| `showEntity(target: Entity)` | `void` | Shows an entity hidden with hideEntity, or not visible by default. |
+| `showInTab(other: Player)` | `void` | Puts another player back into this player's tab list. |
 | `showPlayer(other: Player)` | `void` | Shows a hidden player again. |
+| `simulationDistance` (read/write) | `int` | How many chunks around the player are active, 2 to 32. |
+| `sleep(location: Location, force: bool)` | `bool` | Puts the player into the bed at a location; force skips the vanilla rules. False if it did not work. |
 | `sleepingIgnored` (read/write) | `bool` | Whether the player is ignored when counting sleeping players. |
 | `sneaking` | `bool` | Whether the player is sneaking. |
 | `spawnParticle(particle: Particle, location: Location, count: int)` | `void` | Shows particles only this player sees. |
 | `spawnParticle(particle: Particle, location: Location, count: int, offsetX: double, offsetY: double, offsetZ: double, speed: double)` | `void` | Shows spread-out particles only this player sees. |
+| `spawnParticle(particle: Particle, location: Location, count: int, data: any)` | `void` | Shows particles that need data only to this player. |
+| `spawnParticle(particle: Particle, location: Location, count: int, offsetX: double, offsetY: double, offsetZ: double, speed: double, data: any)` | `void` | Shows spread-out particles that need data only to this player. |
 | `spectatorTarget` (read/write) | `Entity?` | The entity a spectator is looking through, or null. |
 | `sprinting` (read/write) | `bool` | Whether the player is sprinting. |
 | `statistic(statistic: Statistic)` | `int` | A statistic that does not require an extra parameter. |
@@ -2742,16 +4919,24 @@ Has all members of [`LivingEntity`](#livingentity) and [`CommandSender`](#comman
 | `statistic(statistic: Statistic, entity: EntityType)` | `int` | A statistic for an entity type. |
 | `stopAllSounds()` | `void` | Stops every sound for this player. |
 | `stopSound(sound: Sound)` | `void` | Stops a sound for this player. |
+| `stopSound(key: string)` | `void` | Stops a sound by key for this player. |
+| `stopSounds(category: SoundCategory)` | `void` | Stops every sound of a volume slider for this player. |
 | `tabFooter` (read/write) | `Component?` | The text below the tab list. |
 | `tabHeader` (read/write) | `Component?` | The text above the tab list. |
+| `takesFlyingFallDamage` (read/write) | `bool` | Whether a player who may fly takes fall damage. |
 | `title(title: Component, subtitle: Component)` | `void` | Shows a title and a subtitle. |
 | `title(title: Component, subtitle: Component, fadeIn: Duration, stay: Duration, fadeOut: Duration)` | `void` | Shows a title with custom timing. |
 | `toString()` | `string` | The player's name; used when a player is inserted into text. |
 | `totalExperience` (read/write) | `int` | All experience points of the player; setting it recomputes level and progress. |
+| `transfer(host: string, port: int)` | `void` | Sends the player to another server by address, without a proxy. That server must have accepts-transfers=true. |
+| `transferred` | `bool` | Whether another server sent the player here with transfer. |
 | `updateInventory()` | `void` | Sends the whole inventory to the client again. |
+| `viewDistance` (read/write) | `int` | How many chunks around the player are sent, 2 to 32. |
 | `viewGlowing(target: Entity, glowing: bool)` | `void` | This player alone sees the target with (or without) a glowing outline, whatever others see. Reset when the script reloads. |
 | `viewName(target: Entity, name: Component?)` | `void` | This player alone sees this name above the target (null: no name). Reset when the script reloads. |
+| `wakeUp()` | `void` | Wakes a sleeping player. |
 | `walkSpeed` (read/write) | `double` | Walking speed, from -1 to 1 (0.2 is normal). |
+| `worldBorder` (read/write) | `WorldBorder?` | A border only this player sees and feels, or null for the world's own. |
 
 **`actionBar(message: Component)`**
 
@@ -2763,16 +4948,85 @@ every 1 second {
 }
 ```
 
+**`banIp(reason: string, duration: Duration)`**
+
+```tys
+event player.chat {
+    if message.contains("free-items.example") {
+        event.cancel()
+        player.banIp("Advertising", 7 days)
+    }
+}
+```
+
+**`connect(serverName: string)`** — Velocity needs bungee-plugin-message-channel = true in velocity.toml (the default).
+
+```tys-body
+player.connect("lobby")
+```
+
+**`currentInput`**
+
+```tys-body
+if player.currentInput.jump {
+    player.actionBar("<aqua>Boing!")
+}
+```
+
 **`give(item: ItemStack)`**
 
 ```tys-body
 player.give(ItemStack(Material.BREAD, 16))
 ```
 
+**`mods`**
+
+```tys
+event player.clientLoaded {
+    if player.mods.size > 0 {
+        log("{player.name} uses {player.mods}")
+    }
+}
+```
+
+**`openTrades(title: Component, trades: List<Trade>)`**
+
+```tys-body
+player.openTrades("<gold>Shop", [Trade(ItemStack(Material.BREAD, 4), [ItemStack(Material.EMERALD)], 99)])
+```
+
 **`playSound(sound: Sound)`**
 
 ```tys-body
 player.playSound(Sound.ENTITY_EXPERIENCE_ORB_PICKUP)
+```
+
+**`playSound(sound: Sound, category: SoundCategory, volume: double, pitch: double)`**
+
+```tys-body
+player.playSound(Sound.MUSIC_DISC_CAT, SoundCategory.MUSIC, 1, 1)
+```
+
+**`playSound(key: string, volume: double, pitch: double)`**
+
+```tys-body
+player.playSound("mypack:horn", 1, 1)
+```
+
+**`respawn()`** — Do it within a second of the death: after that Folia runs nothing for a dead player.
+
+```tys
+event player.death {
+    after 5 ticks for victim {
+        victim.respawn()
+    }
+}
+```
+
+**`sendResourcePack(id: string, url: string, sha1: string, required: bool, prompt: Component?)`** — The id is any name you choose; sending the same id again replaces that pack, and removeResourcePack takes it. The url must be a direct https download. sha1 is the file's SHA-1 hash (40 characters): the client then downloads the file only when it changed. Players who refuse a required pack are kicked. The event player.resourcePack tells what the player did.
+
+```tys-body
+player.sendResourcePack("main", "https://example.com/pack.zip", "da39a3ee5e6b4b0d3255bfef95601890afd80709", false, "<yellow>Our pack adds new items.")
 ```
 
 **`statistic(statistic: Statistic)`**
@@ -2797,21 +5051,51 @@ for mate in player.world.players {
 }
 ```
 
+**`worldBorder`**
+
+```tys-body
+let border = WorldBorder(player.location, 50)
+border.warningDistance = 5
+player.worldBorder = border
+border.changeSize(10, 30 seconds)
+```
+
 ### Block
 
 A block at a position in a world.
 
 | Member | Type | Description |
 |---|---|---|
+| `age` (read/write) | `int?` | The growth of a crop or similar block, or null for blocks that do not grow. |
+| `bannerColor` (read/write) | `DyeColor?` | The base color of a placed banner. |
+| `bannerPatterns` (read/write) | `List<BannerPattern>` | The patterns of a placed banner (empty for other blocks). |
+| `beaconPrimary` (read/write) | `PotionEffectType?` | The first effect of a beacon. |
+| `beaconRange` (read/write) | `double?` | How far a beacon reaches in blocks. Assign a negative number to follow the pyramid again. |
+| `beaconSecondary` (read/write) | `PotionEffectType?` | The second effect of a beacon. |
+| `beaconTier` | `int?` | The levels of the pyramid under a beacon, 0 to 4. |
+| `beeCount` | `int?` | How many bees are inside a hive. |
 | `biome` (read/write) | `Biome` | The biome at the block. |
 | `blockData` (read/write) | `string` | The full block state, e.g. 'minecraft:oak_stairs[facing=north,half=bottom]'. |
+| `blockLight` | `int` | The light from torches and other blocks, 0 to 15. |
+| `blockName` (read/write) | `Component?` | The name of a chest, furnace or similar block, shown as the title of its screen. |
+| `boneMeal()` | `bool` | Uses bone meal on the block; false if it had no effect. |
 | `boundingBox` | `BoundingBox` | A copy of the block's bounding box in world coordinates. |
 | `breakNaturally()` | `bool` | Breaks the block and drops its items; false if it was air. |
 | `breakNaturally(tool: ItemStack)` | `bool` | Breaks the block as if with a tool. |
+| `breakSound` | `Sound` | The sound of breaking the block. |
+| `breakSpeed(player: Player)` | `double` | How much of the block the player breaks per tick: 1 or more breaks it at once. |
+| `brewFuel` (read/write) | `int?` | Potions a brewing stand can still brew with its blaze powder. |
+| `brewTicks` (read/write) | `int?` | Ticks until a brewing stand finishes. |
+| `burnTicks` (read/write) | `int?` | Ticks the fire of a furnace, smoker or blast furnace still burns. |
+| `campfireItem(slot: int)` | `ItemStack?` | The item cooking in a slot (0 to 3) of a campfire, or null. |
 | `center` | `Location` | The center of the block. |
 | `chunk` | `Chunk` | The block's chunk. |
 | `clearTags()` | `void` | Removes every tag of the block (for example when it is broken). |
+| `command` (read/write) | `string?` | The command of a command block. |
 | `contentId` | `string?` | The qualified id of this custom block, or null. |
+| `cookSpeed` (read/write) | `double?` | How fast a furnace cooks; 2 is twice as fast. |
+| `cookTicks` (read/write) | `int?` | Ticks a furnace has been cooking its item. |
+| `cookTicksTotal` (read/write) | `int?` | Ticks a furnace needs for its item. |
 | `data` (read/write) | `BlockData` | The typed block state (a copy); assignment applies it to the block. blockData remains the string API. |
 | `doubleTag(key: string)` | `double?` | A number tag of the block, or null. |
 | `drops` | `List<ItemStack>` | The items the block drops when broken by hand. |
@@ -2819,22 +5103,38 @@ A block at a position in a world.
 | `hardness` | `double` | How long the block takes to break. |
 | `hasMetadata(key: string)` | `bool` | Whether temporary metadata exists. |
 | `hasTag(key: string)` | `bool` | Whether the block has a tag. |
+| `hiddenItem` (read/write) | `ItemStack?` | The item hidden in suspicious sand or gravel. |
+| `humidity` | `double` | The humidity of the biome at the block. |
 | `intTag(key: string)` | `int?` | A whole-number tag of the block, or null. |
 | `inventory` | `Inventory?` | The inventory of a container (chest, barrel, furnace, ...), or null. |
 | `isEmpty` | `bool` | Whether the block is air. |
 | `isLiquid` | `bool` | Whether the block is water or lava. |
 | `isPassable` | `bool` | Whether entities can walk through the block. |
 | `isPowered` | `bool` | Whether the block receives redstone power. |
+| `isPreferredTool(tool: ItemStack)` | `bool` | Whether a tool makes the block drop its items. |
+| `isReplaceable` | `bool` | Whether placing a block here replaces this one (grass, water, ...). |
 | `isSolid` | `bool` | Whether the block is solid. |
+| `jukeboxDisc` (read/write) | `ItemStack?` | The disc in a jukebox. |
+| `jukeboxPlaylist` (read/write) | `bool` | Whether a jukebox plays one disc after the other. Needs Minecraft 26.4. |
+| `lecternPage` (read/write) | `int?` | The open page of the book on a lectern, from 0. |
+| `lidOpen` (read/write) | `bool` | Whether the lid of a chest, barrel, ender chest or shulker box is shown open. |
 | `lightLevel` | `int` | The light level at the block, 0 to 15. |
 | `location` | `Location` | The block's location. |
+| `lootTable` (read/write) | `string?` | The loot table that fills a chest, barrel, pot or similar block when a player opens it. |
+| `maxAge` | `int?` | The age of the fully grown block, or null. |
 | `metadata(key: string)` | `any?` | Temporary metadata of a block, or null; cleared on writer retirement or chunk unload. |
+| `placeSound` | `Sound` | The sound of placing the block. |
+| `playDisc()` | `bool` | Plays the disc in a jukebox from the start; false without a disc. |
 | `redstonePower` | `int` | The redstone power the block receives, 0 to 15. |
 | `relative(face: BlockFace)` | `Block` | The neighbouring block in a direction. |
 | `relative(x: int, y: int, z: int)` | `Block` | The block at an offset. |
+| `releaseBees()` | `int` | Lets the bees out of a hive; returns how many came out. |
 | `removeMetadata(key: string)` | `void` | Removes a block's temporary metadata. |
 | `removeTag(key: string)` | `void` | Removes a tag of the block. |
+| `ringBell()` | `bool` | Rings a bell; false if another plugin prevented it. |
 | `setBlockData(data: BlockData, physics: bool)` | `void` | Applies a typed state with optional physics updates. |
+| `setCampfireItem(slot: int, item: ItemStack?, duration: Duration)` | `void` | Puts an item into a slot (0 to 3) of a campfire, done after some time. |
+| `setLock(key: ItemStack?)` | `void` | Locks a chest, furnace or similar block: only players holding an item like the key open it. Null unlocks. |
 | `setMetadata(key: string, value: any?)` | `void` | Sets a block's temporary metadata; null removes it. |
 | `setSignColor(side: SignSide, color: DyeColor)` | `void` | Changes the text dye color of a sign side. |
 | `setSignGlowing(side: SignSide, value: bool)` | `void` | Changes glowing text on one side. |
@@ -2848,14 +5148,65 @@ A block at a position in a world.
 | `signLine(index: int)` | `Component?` | A line (0 to 3) of the front of a sign, or null if the block is not a sign. |
 | `signLine(side: SignSide, index: int)` | `Component` | A sign line on either side; index is 0 to 3. Errors if not a sign. |
 | `signWaxed` (read/write) | `bool` | Whether the sign is waxed; an error for a non-sign block. |
+| `skullOwner` (read/write) | `OfflinePlayer?` | The player whose head is placed. |
+| `skullTexture` (read/write) | `string?` | The skin texture of a placed player head: a base64 value; setting also takes a texture address or hash. |
 | `skyLight` | `int` | The light from the sky at the block, 0 to 15. |
+| `spawnerCount` (read/write) | `int?` | How many mobs a spawner tries to spawn each time (4 is normal). |
+| `spawnerDelay` (read/write) | `int?` | Ticks until a mob spawner spawns again. |
+| `spawnerMaxDelay` (read/write) | `int?` | The longest pause between spawns in ticks (800 is normal). |
+| `spawnerMaxNearby` (read/write) | `int?` | A spawner pauses while this many of its mobs are near (6 is normal). |
+| `spawnerMinDelay` (read/write) | `int?` | The shortest pause between spawns in ticks (200 is normal). |
+| `spawnerPlayerRange` (read/write) | `int?` | How close a player must be for the spawner to work (16 is normal). |
+| `spawnerRange` (read/write) | `int?` | How far from the spawner mobs appear, in blocks (4 is normal). |
+| `spawnerType` (read/write) | `EntityType?` | What a mob spawner spawns. |
+| `stepSound` | `Sound` | The sound of walking on the block. |
+| `stopDisc()` | `void` | Stops a jukebox. |
 | `tag(key: string)` | `string?` | A text tag of the block, or null (any block can have tags; they are kept in its chunk). |
+| `temperature` | `double` | The temperature of the biome at the block. |
 | `toString()` | `string` | Text such as 'stone at world 10, 64, -3'. |
 | `type` (read/write) | `Material` | The block's material. |
 | `world` | `World` | The block's world. |
 | `x` | `int` | The block's x coordinate. |
 | `y` | `int` | The block's y coordinate. |
 | `z` | `int` | The block's z coordinate. |
+
+**`age`**
+
+```tys
+event block.break {
+    if block.age != null && block.age != block.maxAge {
+        event.cancel()
+        player.actionBar("<red>Not ripe yet.")
+    }
+}
+```
+
+**`cookSpeed`**
+
+```tys-body
+let target = player.targetBlock(5)
+if target != null && target.type == Material.FURNACE {
+    target.cookSpeed = 2.0
+}
+```
+
+**`lootTable`**
+
+```tys-body
+let target = player.targetBlock(5)
+if target != null && target.type == Material.CHEST {
+    target.lootTable = "chests/simple_dungeon"
+}
+```
+
+**`spawnerType`**
+
+```tys-body
+let target = player.targetBlock(5)
+if target != null && target.type == Material.SPAWNER {
+    target.spawnerType = EntityType.BLAZE
+}
+```
 
 **`tag(key: string)`**
 
@@ -2926,6 +5277,7 @@ An event that handlers can cancel.
 | Member | Type | Description |
 |---|---|---|
 | `quitMessage` (read/write) | `Component?` | The broadcast quit message; null for none. |
+| `reason` | `string` | Why the player left: disconnected, kicked, timed_out or erroneous_state. |
 
 ### EntityDeathEvent
 
@@ -2934,7 +5286,9 @@ Has all members of [`Cancellable`](#cancellable).
 | Member | Type | Description |
 |---|---|---|
 | `addDrop(item: ItemStack)` | `void` | Adds an item to the drops. |
+| `causingEntity` | `Entity?` | Who killed the entity (mobs included), or null. |
 | `clearDrops()` | `void` | Drops nothing. |
+| `damageType` | `DamageType` | The kind of damage that killed the entity. |
 | `droppedExp` (read/write) | `int` | The experience that will drop. |
 | `drops` | `List<ItemStack>` | The items that will drop. |
 
@@ -2945,9 +5299,11 @@ Has all members of [`EntityDeathEvent`](#entitydeathevent).
 | Member | Type | Description |
 |---|---|---|
 | `deathMessage` (read/write) | `Component?` | The broadcast death message; null for none. |
+| `itemsToKeep` (read/write) | `List<ItemStack>` | Items the player keeps although the rest drops. |
 | `keepInventory` (read/write) | `bool` | Whether the player keeps their inventory. |
 | `keepLevel` (read/write) | `bool` | Whether the player keeps their experience level. |
 | `newLevel` (read/write) | `int` | The level the player has after respawning. |
+| `showDeathMessages` (read/write) | `bool` | Whether the death message appears in chat. |
 
 ### PlayerChatEvent
 
@@ -2956,6 +5312,26 @@ Has all members of [`Cancellable`](#cancellable).
 | Member | Type | Description |
 |---|---|---|
 | `message` (read/write) | `Component` | The message; changing it changes what everyone sees. |
+| `setLine(line: Component)` | `void` | Replaces the whole chat line (name and message) everyone sees. |
+| `viewers` (read/write) | `List<Player>` | The players who will see the message. Assign a list to choose them. |
+
+**`setLine(line: Component)`**
+
+```tys
+event player.chat {
+    event.setLine("<gold>{player.name}</gold> <gray>»</gray> {event.message}")
+}
+```
+
+**`viewers`**
+
+```tys
+event player.chat {
+    // local chat: only players of the same world
+    let world = player.world
+    event.viewers = event.viewers.filter(other => other.world == world)
+}
+```
 
 ### PlayerMoveEvent
 
@@ -2982,8 +5358,12 @@ Has all members of [`Cancellable`](#cancellable).
 
 | Member | Type | Description |
 |---|---|---|
+| `causingEntity` | `Entity?` | Who is responsible: the archer, not the arrow. Null for damage without an entity. |
 | `damage` (read/write) | `double` | The amount of damage. |
 | `damageCause` | `DamageCause` | Why the entity takes damage. |
+| `damageLocation` | `Location?` | Where the damage came from, or null. |
+| `damageType` | `DamageType` | The exact kind of damage. |
+| `directEntity` | `Entity?` | What touched the entity: the arrow, not the archer. Null for damage without an entity. |
 | `finalDamage` | `double` | The damage after armor and effects. |
 
 ### Material
@@ -3003,11 +5383,24 @@ A block or item type: Material.DIAMOND, Material.OAK_LOG, ...
 | `isFuel` | `bool` | Whether the item burns in a furnace. |
 | `isItem` | `bool` | Whether the material exists as an item. |
 | `isSolid` | `bool` | Whether the block is solid. |
+| `isTagged(tag: string)` | `bool` | Whether a Minecraft item or block tag holds the material: isTagged("logs"), isTagged("minecraft:mineable/pickaxe"). |
 | `key` | `string` | The material's key, e.g. 'minecraft:diamond'. |
 | `maxDurability` | `int` | The durability of tools and armor of this material (0 if none). |
 | `maxStackSize` | `int` | The largest stack of this material. |
 | `prettyName` | `string` | A readable name, e.g. 'Diamond Sword'. |
+| `tags` | `List<string>` | The keys of the Minecraft item and block tags holding the material. |
 | `toString()` | `string` | The material's key without 'minecraft:', e.g. 'diamond_sword'. |
+| `translationKey` | `string` | The key the client translates into the material's name. |
+
+**`isTagged(tag: string)`** — Data packs can add tags of their own. An unknown tag is false.
+
+```tys
+event block.break {
+    if block.type.isTagged("logs") {
+        player.actionBar("<green>Timber!")
+    }
+}
+```
 
 ### EntityType
 
@@ -3017,8 +5410,10 @@ A kind of entity: EntityType.ZOMBIE, EntityType.ARMOR_STAND, ...
 |---|---|---|
 | `isAlive` | `bool` | Whether entities of this type are living entities. |
 | `isSpawnable` | `bool` | Whether entities of this type can be spawned. |
+| `isTagged(tag: string)` | `bool` | Whether a Minecraft entity tag holds the type, e.g. isTagged("undead"). |
 | `key` | `string` | The entity type's key, e.g. 'minecraft:zombie'. |
 | `toString()` | `string` | The key without 'minecraft:', e.g. 'zombie'. |
+| `translationKey` | `string` | The key the client translates into the entity's name. |
 
 ### Sound
 
@@ -3035,6 +5430,7 @@ A particle effect: Particle.FLAME, Particle.HEART, ...
 
 | Member | Type | Description |
 |---|---|---|
+| `dataType` | `string` | The data the particle needs: none, block, item, color, dust, dust_transition, float, int, spell, trail or another type. |
 | `key` | `string` | The particle's key, e.g. 'minecraft:flame'. |
 | `toString()` | `string` | The key without 'minecraft:'. |
 
@@ -3055,6 +5451,7 @@ An enchantment: Enchantment.SHARPNESS, Enchantment.MENDING, ...
 | Member | Type | Description |
 |---|---|---|
 | `canEnchantItem(item: ItemStack)` | `bool` | Whether the enchantment normally applies to an item. |
+| `conflictsWith(other: Enchantment)` | `bool` | Whether the two cannot be on one item in survival. |
 | `isCursed` | `bool` | Whether the enchantment is a curse. |
 | `key` | `string` | The enchantment's key, e.g. 'minecraft:sharpness'. |
 | `maxLevel` | `int` | The highest normal level. |
@@ -3197,8 +5594,12 @@ A 3D vector (a direction or a velocity). Operations return new vectors.
 | `isZero` | `bool` | Whether every component is 0. |
 | `length` | `double` | The vector's length. |
 | `lengthSquared` | `double` | The squared length (faster than length, for comparisons). |
+| `midpoint(other: Vector)` | `Vector` | The point halfway to another one. |
 | `multiply(factor: double)` | `Vector` | The vector scaled by a factor. |
 | `normalize()` | `Vector` | The vector with length 1 (same direction). |
+| `pitch` | `double` | The pitch of a player looking along the vector, in degrees. |
+| `project(onto: Vector)` | `Vector` | The part of the vector that points along another one. |
+| `rotateAround(axis: Vector, angle: double)` | `Vector` | The vector rotated around any axis (radians). |
 | `rotateAroundX(angle: double)` | `Vector` | The vector rotated around the x axis (radians). |
 | `rotateAroundY(angle: double)` | `Vector` | The vector rotated around the y (vertical) axis (radians). |
 | `rotateAroundZ(angle: double)` | `Vector` | The vector rotated around the z axis (radians). |
@@ -3207,6 +5608,7 @@ A 3D vector (a direction or a velocity). Operations return new vectors.
 | `toString()` | `string` | Text such as '(1, 0.5, -2)'. |
 | `x` | `double` | The x component. |
 | `y` | `double` | The y component. |
+| `yaw` | `double` | The yaw of a player looking along the vector, in degrees (0 for a vertical one). |
 | `z` | `double` | The z component. |
 
 ### Color
@@ -3227,12 +5629,17 @@ A stack of items (type, amount, name, lore, enchantments...).
 
 | Member | Type | Description |
 |---|---|---|
+| `addAttribute(id: string, attribute: Attribute, amount: double, operation: string, slot: string)` | `void` | Adds an attribute modifier to the item. |
 | `addFlags(flag: ItemFlag)` | `void` | Hides part of the tooltip. |
 | `addLore(line: Component)` | `void` | Adds a line below the existing lore. |
 | `amount` (read/write) | `int` | How many items the stack holds. |
+| `bookAuthor` (read/write) | `string?` | The author of a written book, or null. |
+| `bookTitle` (read/write) | `string?` | The title of a written book, or null. |
+| `clearAttributes()` | `void` | Removes the item's own modifiers, giving the material's attributes back. |
 | `clone()` | `ItemStack` | An independent copy of the stack. |
 | `color` (read/write) | `Color?` | The color of leather armor or a potion, or null if the item cannot be dyed. |
 | `contentId` | `string?` | The qualified id of this custom item, or null. |
+| `contents` (read/write) | `List<ItemStack>` | The items inside a bundle or a shulker box item, or loaded in a crossbow. |
 | `customModelData` (read/write) | `int` | A number resource packs use to change the model (0 for none). |
 | `damage` (read/write) | `int` | How much durability the item has lost. |
 | `displayName` | `Component` | The name shown for the item: its custom name, or the translated material name. |
@@ -3240,6 +5647,10 @@ A stack of items (type, amount, name, lore, enchantments...).
 | `enchant(enchantment: Enchantment, level: int)` | `void` | Adds an enchantment at any level (levels above the normal maximum are allowed). |
 | `enchantLevel(enchantment: Enchantment)` | `int` | The level of an enchantment, or 0. |
 | `enchantments` | `Map<Enchantment, int>` | The item's enchantments and their levels. |
+| `fireResistant` (read/write) | `bool` | Whether fire and lava do not destroy the dropped item. |
+| `fireworkEffects` (read/write) | `List<FireworkEffect>` | The explosions of a firework rocket or star. |
+| `fireworkPower` (read/write) | `int` | How long a firework rocket flies, 0 to 255 (1 to 3 in survival). |
+| `glider` (read/write) | `bool` | Whether the item lets its wearer glide like with elytra (it must also be equippable). |
 | `glowing` (read/write) | `bool` | Whether the item shines like an enchanted item. |
 | `hasEnchant(enchantment: Enchantment)` | `bool` | Whether the item has an enchantment. |
 | `hasFlag(flag: ItemFlag)` | `bool` | Whether part of the tooltip is hidden. |
@@ -3250,23 +5661,50 @@ A stack of items (type, amount, name, lore, enchantments...).
 | `isEmpty` | `bool` | Whether the stack is air or has no items. |
 | `isSimilar(other: ItemStack)` | `bool` | Whether two stacks are the same item, ignoring the amount. |
 | `itemModel` (read/write) | `string?` | The model key from a resource pack (e.g. 'myserver:ruby'), or null. |
+| `itemName` (read/write) | `Component?` | The base name: it is not italic, anvils cannot remove it, and a custom name covers it. Null for the material's own name. |
+| `lodestone` (read/write) | `Location?` | Where a compass points, or null. No lodestone block is needed there. |
 | `lore` (read/write) | `List<Component>` | The lines below the name. |
-| `maxDamage` | `int` | The durability of a new item of this material (0 if it has none). |
-| `maxStackSize` | `int` | The largest amount a stack of this item can hold. |
+| `maxDamage` (read/write) | `int` | The durability of a new item (0 if it has none). Assign 0 to go back to the material's own durability. |
+| `maxStackSize` (read/write) | `int` | The largest amount a stack of this item can hold. |
 | `name` (read/write) | `Component?` | The custom name, or null if the item has none. |
+| `pages` (read/write) | `List<Component>` | The pages of a written book or a book and quill (empty for other items). |
+| `patterns` (read/write) | `List<BannerPattern>` | The patterns of a banner or shield, from the bottom up. |
+| `potionEffects` (read/write) | `List<PotionEffect>` | The custom effects of a potion, tipped arrow or suspicious stew. |
+| `potionType` (read/write) | `PotionType?` | The vanilla potion in a bottle or tipped arrow, or null. |
+| `rarity` (read/write) | `ItemRarity?` | The rarity, which colors the name; null for the material's own rarity. |
+| `removeAttribute(attribute: Attribute)` | `void` | Removes the item's own modifiers of an attribute. |
 | `removeEnchant(enchantment: Enchantment)` | `void` | Removes an enchantment. |
 | `removeFlags(flag: ItemFlag)` | `void` | Shows a hidden part of the tooltip again. |
 | `removeTag(key: string)` | `void` | Removes a tag from the item. |
+| `removeTrim()` | `void` | Removes the armor trim. |
+| `repairCost` (read/write) | `int` | The extra levels an anvil asks for. |
+| `setEquippable(slot: EquipmentSlot, model: string?)` | `void` | Lets players wear the item in a slot, showing an equipment model of the resource pack. |
+| `setFood(nutrition: int, saturation: double, alwaysEdible: bool)` | `void` | Makes the item food. Nutrition counts half drumsticks. |
 | `setTag(key: string, value: string)` | `void` | Stores a text tag in the item (it stays when the item is moved, dropped or saved). |
 | `setTag(key: string, value: int)` | `void` | Stores a whole-number tag in the item. |
 | `setTag(key: string, value: double)` | `void` | Stores a number tag in the item. |
+| `setTrim(pattern: string, material: string)` | `void` | Gives armor a trim, e.g. setTrim("sentry", "gold"). |
+| `setUseCooldown(duration: Duration, group: string?)` | `void` | Gives the item a cooldown after use; items of the same group ('server:wand') share it. |
 | `skullOwner` (read/write) | `OfflinePlayer?` | The player whose head this is (player heads only). |
+| `skullTexture` (read/write) | `string?` | The base64 skin texture of a player head, or null. Setting also takes a texture address or hash. |
 | `tag(key: string)` | `string?` | A text tag of the item, or null. |
 | `tags` | `List<string>` | The keys of the item's tags. |
+| `toBase64()` | `string` | The item with all its data as text, for databases and other servers. |
 | `toString()` | `string` | Text such as '3x diamond' or '1x Excalibur'. |
+| `tooltipStyle` (read/write) | `string?` | The resource pack's tooltip style, e.g. 'mypack:gold'; null for the normal one. |
+| `trimMaterial` | `string?` | The key of the armor trim's material, e.g. 'minecraft:gold', or null. |
+| `trimPattern` | `string?` | The key of the armor trim's pattern, e.g. 'minecraft:sentry', or null. |
 | `type` (read/write) | `Material` | The item's material. |
 | `unbreakable` (read/write) | `bool` | Whether the item never loses durability. |
 | `withAmount(amount: int)` | `ItemStack` | A copy with another amount. |
+
+**`addAttribute(id: string, attribute: Attribute, amount: double, operation: string, slot: string)`** — The id ('server:boots_speed') names the modifier; adding the same id for the same attribute again replaces it. Operations: add_number, add_scalar (percent of the base, 0.1 is +10%), multiply_scalar_1 (multiplies the result by 1 + amount). Slots: any, hand, mainhand, offhand, armor, head, chest, legs, feet, body, saddle. A modifier hides the material's own attributes (such as a sword's damage), so add those back when needed.
+
+```tys-body
+let boots = ItemStack(Material.LEATHER_BOOTS)
+boots.addAttribute("server:boots_speed", Attribute.MOVEMENT_SPEED, 0.1, "add_scalar", "feet")
+player.give(boots)
+```
 
 **`enchant(enchantment: Enchantment, level: int)`**
 
@@ -3276,6 +5714,15 @@ sword.enchant(Enchantment.SHARPNESS, 10)
 player.give(sword)
 ```
 
+**`fireworkEffects`**
+
+```tys-body
+let rocket = ItemStack(Material.FIREWORK_ROCKET)
+rocket.fireworkEffects = [FireworkEffect("star", [Color(255, 80, 80)])]
+rocket.fireworkPower = 2
+player.give(rocket)
+```
+
 **`isContent(id: string)`**
 
 ```tys-body
@@ -3283,6 +5730,55 @@ let tool = player.mainHand
 if tool != null && tool.isContent("ruby_pickaxe") {
     player.send("<red>A legendary pickaxe!")
 }
+```
+
+**`patterns`**
+
+```tys-body
+let flag = ItemStack(Material.WHITE_BANNER)
+flag.patterns = [BannerPattern(DyeColor.RED, PatternType.BORDER), BannerPattern(DyeColor.BLACK, PatternType.CREEPER)]
+player.give(flag)
+```
+
+**`potionEffects`**
+
+```tys-body
+let potion = ItemStack(Material.SPLASH_POTION)
+potion.potionEffects = [PotionEffect(PotionEffectType.SPEED, 30 seconds, 2)]
+potion.color = Color(0, 200, 255)
+player.give(potion)
+```
+
+**`rarity`**
+
+```tys-body
+let key = ItemStack(Material.TRIPWIRE_HOOK)
+key.rarity = ItemRarity.EPIC
+player.give(key)
+```
+
+**`setEquippable(slot: EquipmentSlot, model: string?)`**
+
+```tys-body
+let hat = ItemStack(Material.CARVED_PUMPKIN)
+hat.setEquippable(EquipmentSlot.HEAD, null)
+player.give(hat)
+```
+
+**`setFood(nutrition: int, saturation: double, alwaysEdible: bool)`**
+
+```tys-body
+let candy = ItemStack(Material.SUGAR)
+candy.setFood(4, 2.0, true)
+player.give(candy)
+```
+
+**`setTrim(pattern: string, material: string)`**
+
+```tys-body
+let chest = ItemStack(Material.IRON_CHESTPLATE)
+chest.setTrim("sentry", "gold")
+player.give(chest)
 ```
 
 **`tag(key: string)`**
@@ -3313,13 +5809,23 @@ A 16x16 column of blocks.
 
 | Member | Type | Description |
 |---|---|---|
+| `blockAt(x: int, y: int, z: int)` | `Block` | A block of the chunk; x and z go from 0 to 15. |
+| `blockEntities` | `List<Block>` | The chests, furnaces, signs and other blocks with data in the chunk. |
+| `doubleTag(key: string)` | `double?` | A stored decimal number, or null. |
 | `entities` | `List<Entity>` | The entities in the chunk. |
 | `forceLoaded` (read/write) | `bool` | Whether the chunk stays loaded without players. |
+| `hasTag(key: string)` | `bool` | Whether a value is stored under a key. |
+| `inhabitedTime` (read/write) | `Duration` | How long players have been near the chunk; it makes local mobs stronger. |
+| `intTag(key: string)` | `int?` | A stored whole number, or null. |
 | `isLoaded` | `bool` | Whether the chunk is loaded. |
+| `isSlimeChunk` | `bool` | Whether slimes spawn deep in this chunk. |
 | `removeTag(key: string)` | `void` | Removes a tag from the chunk. |
 | `setTag(key: string, value: string)` | `void` | Stores a text tag in the chunk. |
+| `setTag(key: string, value: int)` | `void` | Stores a whole number that survives restarts. |
+| `setTag(key: string, value: double)` | `void` | Stores a decimal number that survives restarts. |
 | `tag(key: string)` | `string?` | A text tag of the chunk, or null. |
 | `toString()` | `string` | Text such as 'world 3, -7'. |
+| `viewers` | `List<Player>` | The players who have the chunk loaded. |
 | `world` | `World` | The chunk's world. |
 | `x` | `int` | The chunk's x coordinate (block x / 16). |
 | `z` | `int` | The chunk's z coordinate (block z / 16). |
@@ -3390,10 +5896,15 @@ Has all members of [`LivingEntity`](#livingentity).
 
 | Member | Type | Description |
 |---|---|---|
+| `aggressive` (read/write) | `bool` | Whether the mob holds its arms or weapon ready to attack. |
 | `aware` (read/write) | `bool` | Whether the mob reacts to the world (false: it stands still but is pushed). |
+| `leftHanded` (read/write) | `bool` | Whether the mob uses its left hand. |
 | `lookAt(location: Location)` | `void` | Turns the mob's head towards a location. |
+| `lookAt(target: Entity)` | `void` | Turns the mob's head towards an entity. |
+| `lootTable` (read/write) | `string?` | The loot table a mob drops from; null for its normal one. |
 | `moveTo(destination: Location)` | `bool` | Makes the mob walk to a location; false if there is no path. |
 | `moveTo(destination: Location, speed: double)` | `bool` | Makes the mob walk to a location at a speed (1 = normal). |
+| `pathDestination` | `Location?` | Where the mob is walking to, or null when it has no path. |
 | `stopMoving()` | `void` | Stops the mob's current path. |
 | `target` (read/write) | `LivingEntity?` | The entity the mob attacks or follows; null for none. |
 
@@ -3406,7 +5917,9 @@ Has all members of [`Mob`](#mob).
 | Member | Type | Description |
 |---|---|---|
 | `age` (read/write) | `int` | The age in ticks; negative for babies (they grow up at 0). |
+| `ageLocked` (read/write) | `bool` | Whether the mob stays a baby or an adult for good. |
 | `baby` (read/write) | `bool` | Whether the mob is a baby. |
+| `canBreed` (read/write) | `bool` | Whether the mob can breed. |
 
 ### Animals
 
@@ -3416,6 +5929,7 @@ Has all members of [`Ageable`](#ageable).
 
 | Member | Type | Description |
 |---|---|---|
+| `breedCause` | `UUID?` | The UUID of the player who fed the animal, or null. |
 | `loveMode` | `bool` | Whether the animal is ready to breed. |
 | `setLoveModeTicks(ticks: int)` | `void` | Makes the animal ready to breed for some ticks. |
 
@@ -3458,6 +5972,7 @@ Has all members of [`Entity`](#entity).
 
 | Member | Type | Description |
 |---|---|---|
+| `setShooter(shooter: LivingEntity?)` | `void` | Changes who counts as the shooter. |
 | `shooter` | `Entity?` | The entity that shot the projectile, or null (for example a dispenser). |
 
 ### ExperienceOrb
@@ -3617,6 +6132,7 @@ The event object of player.respawn handlers.
 |---|---|---|
 | `isAnchorSpawn` | `bool` | Whether the player respawns at a respawn anchor. |
 | `isBedSpawn` | `bool` | Whether the player respawns at their bed. |
+| `reason` | `string` | Why the player respawns: death, end_portal or plugin. |
 | `respawnLocation` (read/write) | `Location` | Where the player respawns. |
 
 ### PlayerTeleportEvent
@@ -3650,6 +6166,8 @@ Has all members of [`Cancellable`](#cancellable).
 | `leftClick` | `bool` | Whether it is a left click. |
 | `mainHand` | `bool` | Whether the main hand was used (the event fires once per hand). |
 | `rightClick` | `bool` | Whether it is a right click. |
+| `useBlock` (read/write) | `bool` | Whether the clicked block does its normal work (a door opens, a button is pressed). |
+| `useItem` (read/write) | `bool` | Whether the item in the hand does its normal work (a bow is drawn, food is eaten). |
 
 ### PlayerInteractEntityEvent
 
@@ -3746,6 +6264,7 @@ Has all members of [`Cancellable`](#cancellable).
 | Member | Type | Description |
 |---|---|---|
 | `exp` (read/write) | `int` | The experience dropped. |
+| `hook` | `FishHook` | The fishing hook. |
 
 ### PlayerBucketFillEvent
 
@@ -3865,6 +6384,7 @@ Has all members of [`Cancellable`](#cancellable).
 | Member | Type | Description |
 |---|---|---|
 | `currentItem` (read/write) | `ItemStack?` | The item in the clicked slot. |
+| `inventoryAction` | `string` | What the click does: pickup_all, place_one, move_to_other_inventory, hotbar_swap, nothing, ... |
 
 ### InventoryDragEvent
 
@@ -3881,6 +6401,10 @@ Has all members of [`Cancellable`](#cancellable).
 ### InventoryCloseEvent
 
 The event object of player.inventoryClose handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `reason` | `string` | Why the inventory closed: player, open_new, plugin, teleport, disconnect, death, ... |
 
 ### PlayerShearEntityEvent
 
@@ -4628,7 +7152,7 @@ A packet passing through, seen by a packet handler on the network thread.
 | `channel` | `string?` | The channel of PLUGIN_MESSAGE, or null. |
 | `chatMessage` | `string?` | The chat text of CHAT_MESSAGE, or null. |
 | `command` | `string?` | The command without '/' of CHAT_COMMAND and CHAT_COMMAND_UNSIGNED, or null. |
-| `entityId` | `int` | The entity id of entity packets (INTERACT_ENTITY, ENTITY_METADATA, SPAWN_ENTITY, ...), or -1. |
+| `entityId` | `int` | The entity id of entity packets (INTERACT_ENTITY, ATTACK, ENTITY_METADATA, SPAWN_ENTITY, ...), or -1. |
 | `locale` | `string?` | The language of CLIENT_SETTINGS (e.g. vi_vn), or null. |
 | `name` | `string` | The packet type, e.g. INTERACT_ENTITY. |
 | `outgoing` | `bool` | Whether the server sends it (false: the client sent it). |
@@ -4648,6 +7172,2044 @@ A packet handler registered by a script.
 | `outgoing` | `bool` | Whether it listens to packets the server sends. |
 | `types` | `List<string>` | The packet types it listens to. |
 | `unregister()` | `void` | Stops the handler (reloading the script does too). |
+
+### VillagerProfession
+
+A villager's job: VillagerProfession.FARMER, VillagerProfession.LIBRARIAN, ...
+
+| Member | Type | Description |
+|---|---|---|
+| `key` | `string` | The profession's key, e.g. 'minecraft:farmer'. |
+| `toString()` | `string` | The key without 'minecraft:'. |
+
+### Pose
+
+A body pose: Pose.STANDING, Pose.SLEEPING, Pose.SITTING, ...
+
+| Member | Type | Description |
+|---|---|---|
+| `toString()` | `string` | The pose in lower case, e.g. 'sleeping'. |
+
+### WaterMob
+
+A mob living in water.
+
+Has all members of [`Mob`](#mob).
+
+### AbstractVillager
+
+A villager or a wandering trader.
+
+Has all members of [`Ageable`](#ageable).
+
+| Member | Type | Description |
+|---|---|---|
+| `trader` | `Player?` | The player trading right now, or null. |
+| `trades` (read/write) | `List<Trade>` | The offers of the villager or trader. Reading gives a copy; assign the list to change them. |
+
+**`trades`**
+
+```tys-body
+let mob = player.targetEntity(5)
+if mob is Villager {
+    mob.trades = [Trade(ItemStack(Material.DIAMOND), [ItemStack(Material.EMERALD, 5)], 10)]
+}
+```
+
+### Villager
+
+A villager with a job, a level and trades.
+
+Has all members of [`AbstractVillager`](#abstractvillager).
+
+| Member | Type | Description |
+|---|---|---|
+| `experience` (read/write) | `int` | The villager's trading experience. |
+| `level` (read/write) | `int` | The villager's trading level, 1 to 5. |
+| `profession` (read/write) | `VillagerProfession` | The villager's job. |
+| `restock()` | `void` | Refills the villager's trades. |
+| `shakeHead()` | `void` | Plays the 'no' animation. |
+| `zombify()` | `ZombieVillager?` | Turns the villager into a zombie villager; null if another plugin prevented it. |
+
+**`profession`**
+
+```tys-body
+let mob = player.targetEntity(5)
+if mob is Villager {
+    mob.profession = VillagerProfession.LIBRARIAN
+    mob.level = 5
+}
+```
+
+### WanderingTrader
+
+A wandering trader.
+
+Has all members of [`AbstractVillager`](#abstractvillager).
+
+| Member | Type | Description |
+|---|---|---|
+| `despawnDelay` (read/write) | `int` | Ticks before the trader leaves (0: never). |
+
+### Creeper
+
+A creeper.
+
+Has all members of [`Monster`](#monster).
+
+| Member | Type | Description |
+|---|---|---|
+| `explode()` | `void` | Makes the creeper explode now. |
+| `explosionRadius` (read/write) | `int` | The explosion radius in blocks (3 is normal). |
+| `fuseTicks` (read/write) | `int` | Ticks the fuse has been burning. |
+| `ignited` (read/write) | `bool` | Whether the creeper is about to explode and cannot be calmed down. |
+| `maxFuseTicks` (read/write) | `int` | Ticks a lit creeper takes to explode (30 is normal). |
+| `powered` (read/write) | `bool` | Whether the creeper is charged. |
+
+### Enderman
+
+An enderman.
+
+Has all members of [`Monster`](#monster).
+
+| Member | Type | Description |
+|---|---|---|
+| `carriedBlock` (read/write) | `BlockData?` | The block the enderman carries, or null. |
+| `screaming` (read/write) | `bool` | Whether the enderman's mouth is open. |
+| `staredAt` (read/write) | `bool` | Whether a player has looked the enderman in the eyes. |
+| `teleportRandomly()` | `bool` | Teleports the enderman nearby; false if it found no place. |
+| `teleportTowards(target: Entity)` | `bool` | Teleports the enderman closer to an entity; false if it found no place. |
+
+### Warden
+
+A warden.
+
+Has all members of [`Monster`](#monster).
+
+| Member | Type | Description |
+|---|---|---|
+| `anger` | `int` | How angry the warden is at its target, 0 to 150. |
+| `angryAt` | `LivingEntity?` | Who the warden is angriest at, or null. |
+| `disturb(location: Location)` | `void` | Makes the warden investigate a location. |
+| `setAnger(target: Entity, anger: int)` | `void` | Sets how angry the warden is at an entity, 0 to 150. |
+
+### Zombie
+
+A zombie, husk, drowned, zombie villager or zombified piglin.
+
+Has all members of [`Monster`](#monster) and [`Ageable`](#ageable).
+
+| Member | Type | Description |
+|---|---|---|
+| `burnsInDay` (read/write) | `bool` | Whether daylight sets the zombie on fire. |
+| `canBreakDoors` (read/write) | `bool` | Whether the zombie breaks doors. |
+| `converting` | `bool` | Whether the zombie is turning into another mob. |
+
+### ZombieVillager
+
+A zombie villager.
+
+Has all members of [`Zombie`](#zombie).
+
+| Member | Type | Description |
+|---|---|---|
+| `cure(ticks: int, player: Player?)` | `void` | Starts curing the zombie villager; it becomes a villager after some ticks, and the player gets the discounts. |
+| `profession` (read/write) | `VillagerProfession` | The job the villager had. |
+
+### PigZombie
+
+A zombified piglin.
+
+Has all members of [`Zombie`](#zombie).
+
+| Member | Type | Description |
+|---|---|---|
+| `anger` (read/write) | `int` | Ticks the zombified piglin stays angry. |
+
+### AbstractSkeleton
+
+A skeleton, stray, bogged or wither skeleton.
+
+Has all members of [`Monster`](#monster).
+
+| Member | Type | Description |
+|---|---|---|
+| `burnsInDay` (read/write) | `bool` | Whether daylight sets the skeleton on fire. |
+
+### Spider
+
+A spider or cave spider.
+
+Has all members of [`Monster`](#monster).
+
+### Piglin
+
+A piglin.
+
+Has all members of [`Monster`](#monster) and [`Ageable`](#ageable).
+
+| Member | Type | Description |
+|---|---|---|
+| `canHunt` (read/write) | `bool` | Whether the piglin hunts hoglins. |
+| `dancing` (read/write) | `bool` | Whether the piglin dances. |
+| `immuneToZombification` (read/write) | `bool` | Whether the piglin stays a piglin in the overworld. |
+
+### Guardian
+
+A guardian or elder guardian.
+
+Has all members of [`Monster`](#monster).
+
+| Member | Type | Description |
+|---|---|---|
+| `laser` (read/write) | `bool` | Whether the guardian aims its laser (it needs a target). |
+
+### Raider
+
+A mob that takes part in raids (pillager, witch, ravager, ...).
+
+Has all members of [`Monster`](#monster).
+
+| Member | Type | Description |
+|---|---|---|
+| `canJoinRaid` (read/write) | `bool` | Whether the mob joins raids. |
+| `celebrating` (read/write) | `bool` | Whether the mob celebrates a won raid. |
+| `patrolLeader` (read/write) | `bool` | Whether the mob leads a patrol and wears the banner. |
+
+### Vex
+
+A vex.
+
+Has all members of [`Monster`](#monster).
+
+| Member | Type | Description |
+|---|---|---|
+| `charging` (read/write) | `bool` | Whether the vex charges at its target. |
+| `lifeTicks` (read/write) | `int` | Ticks the vex has left to live; -1 when it lives on. |
+
+### Wither
+
+The wither.
+
+Has all members of [`Monster`](#monster).
+
+| Member | Type | Description |
+|---|---|---|
+| `invulnerableTicks` (read/write) | `int` | Ticks the wither still charges up and cannot be hurt. |
+
+### EnderDragon
+
+The ender dragon.
+
+Has all members of [`Mob`](#mob).
+
+| Member | Type | Description |
+|---|---|---|
+| `phase` (read/write) | `string` | What the dragon does, e.g. circling, strafing, charge_player, hover. |
+
+### Ghast
+
+A ghast.
+
+Has all members of [`Mob`](#mob).
+
+| Member | Type | Description |
+|---|---|---|
+| `charging` (read/write) | `bool` | Whether the ghast is about to shoot. |
+| `explosionPower` (read/write) | `int` | The power of its fireballs, 0 to 127 (1 is normal). |
+
+### Phantom
+
+A phantom.
+
+Has all members of [`Mob`](#mob).
+
+| Member | Type | Description |
+|---|---|---|
+| `size` (read/write) | `int` | The phantom's size, 0 to 64. |
+
+### Slime
+
+A slime, a magma cube or another cube mob.
+
+Has all members of [`Mob`](#mob).
+
+| Member | Type | Description |
+|---|---|---|
+| `canWander` (read/write) | `bool` | Whether the slime hops around on its own. |
+| `size` (read/write) | `int` | The size, 1 (small) to 127. Health and damage follow it. |
+
+### Shulker
+
+A shulker.
+
+Has all members of [`Mob`](#mob).
+
+| Member | Type | Description |
+|---|---|---|
+| `color` (read/write) | `DyeColor?` | The shell color, or null for the undyed one. |
+| `peek` (read/write) | `double` | How far the shell is open, from 0 to 1. |
+
+### IronGolem
+
+An iron golem.
+
+Has all members of [`Mob`](#mob).
+
+| Member | Type | Description |
+|---|---|---|
+| `playerCreated` (read/write) | `bool` | Whether a player built the golem (it never attacks players then). |
+
+### Snowman
+
+A snow golem.
+
+Has all members of [`Mob`](#mob).
+
+| Member | Type | Description |
+|---|---|---|
+| `pumpkin` (read/write) | `bool` | Whether the snow golem wears its pumpkin. |
+
+### Allay
+
+An allay.
+
+Has all members of [`Mob`](#mob).
+
+| Member | Type | Description |
+|---|---|---|
+| `canDuplicate` (read/write) | `bool` | Whether the allay can be duplicated. |
+| `dancing` (read/write) | `bool` | Whether the allay dances. |
+| `duplicate()` | `Allay?` | Duplicates the allay; null if another plugin prevented it. |
+
+### Bat
+
+A bat.
+
+Has all members of [`Mob`](#mob).
+
+| Member | Type | Description |
+|---|---|---|
+| `awake` (read/write) | `bool` | Whether the bat flies (false: it hangs). |
+
+### Dolphin
+
+A dolphin.
+
+Has all members of [`Ageable`](#ageable).
+
+| Member | Type | Description |
+|---|---|---|
+| `hasFish` (read/write) | `bool` | Whether the dolphin was fed a fish. |
+
+### PufferFish
+
+A pufferfish.
+
+Has all members of [`WaterMob`](#watermob).
+
+| Member | Type | Description |
+|---|---|---|
+| `puffState` (read/write) | `int` | How inflated the pufferfish is, 0 to 2. |
+
+### TropicalFish
+
+A tropical fish.
+
+Has all members of [`WaterMob`](#watermob).
+
+| Member | Type | Description |
+|---|---|---|
+| `bodyColor` (read/write) | `DyeColor` | The body color. The variant property is the pattern. |
+| `patternColor` (read/write) | `DyeColor` | The color of the pattern. |
+
+### AbstractHorse
+
+A horse, donkey, mule, llama, camel or skeleton horse.
+
+Has all members of [`Tameable`](#tameable).
+
+| Member | Type | Description |
+|---|---|---|
+| `domestication` (read/write) | `int` | How close it is to being tamed. |
+| `eating` (read/write) | `bool` | Whether it eats grass. |
+| `inventory` | `Inventory` | The horse's inventory. |
+| `jumpStrength` (read/write) | `double` | How high it jumps, from 0 to 2 (0.7 is normal). |
+| `maxDomestication` (read/write) | `int` | The domestication needed to tame it. |
+| `rearing` (read/write) | `bool` | Whether it stands on its hind legs. |
+| `saddle` (read/write) | `ItemStack?` | The saddle, or null. |
+
+### Horse
+
+A horse.
+
+Has all members of [`AbstractHorse`](#abstracthorse).
+
+| Member | Type | Description |
+|---|---|---|
+| `style` (read/write) | `string` | The markings: none, white, whitefield, white_dots or black_dots. The variant property is the color. |
+
+**`style`**
+
+```tys-body
+let mob = player.targetEntity(5)
+if mob is Horse {
+    mob.variant = "black"
+    mob.style = "white_dots"
+}
+```
+
+### ChestedHorse
+
+A donkey, mule or llama, which can carry a chest.
+
+Has all members of [`AbstractHorse`](#abstracthorse).
+
+| Member | Type | Description |
+|---|---|---|
+| `hasChest` (read/write) | `bool` | Whether it carries a chest. |
+
+### Llama
+
+A llama.
+
+Has all members of [`ChestedHorse`](#chestedhorse).
+
+| Member | Type | Description |
+|---|---|---|
+| `strength` (read/write) | `int` | The llama's strength, 1 to 5 (more chest slots). |
+
+### Wolf
+
+A wolf.
+
+Has all members of [`Tameable`](#tameable).
+
+| Member | Type | Description |
+|---|---|---|
+| `angry` (read/write) | `bool` | Whether the wolf is angry. |
+| `collarColor` (read/write) | `DyeColor` | The collar color of a tamed wolf. |
+
+### Cat
+
+A cat.
+
+Has all members of [`Tameable`](#tameable).
+
+| Member | Type | Description |
+|---|---|---|
+| `collarColor` (read/write) | `DyeColor` | The collar color of a tamed cat. |
+| `lyingDown` (read/write) | `bool` | Whether the cat lies down. |
+
+### Parrot
+
+A parrot.
+
+Has all members of [`Tameable`](#tameable).
+
+| Member | Type | Description |
+|---|---|---|
+| `dancing` | `bool` | Whether the parrot dances to a jukebox. |
+
+### Sheep
+
+A sheep.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `color` (read/write) | `DyeColor` | The wool color. |
+| `sheared` (read/write) | `bool` | Whether the sheep has no wool. |
+
+**`color`**
+
+```tys-body
+let mob = player.targetEntity(5)
+if mob is Sheep {
+    mob.color = DyeColor.PINK
+}
+```
+
+### Pig
+
+A pig.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `saddled` (read/write) | `bool` | Whether the pig wears a saddle. |
+
+### Cow
+
+A cow or a mooshroom.
+
+Has all members of [`Animals`](#animals).
+
+### Chicken
+
+A chicken.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `eggLayTicks` (read/write) | `int` | Ticks before the chicken lays its next egg. |
+
+### Rabbit
+
+A rabbit.
+
+Has all members of [`Animals`](#animals).
+
+### Fox
+
+A fox.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `crouching` (read/write) | `bool` | Whether the fox crouches. |
+| `sleeping` (read/write) | `bool` | Whether the fox sleeps. |
+
+### Panda
+
+A panda.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `gene` (read/write) | `string` | The main gene: normal, lazy, worried, playful, brown, weak or aggressive. |
+| `hiddenGene` (read/write) | `string` | The hidden gene. |
+| `onBack` (read/write) | `bool` | Whether the panda lies on its back. |
+| `rolling` (read/write) | `bool` | Whether the panda rolls. |
+| `sneezing` (read/write) | `bool` | Whether the panda sneezes. |
+
+### Goat
+
+A goat.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `leftHorn` (read/write) | `bool` | Whether the goat has its left horn. |
+| `ram(target: LivingEntity)` | `void` | Makes the goat ram an entity. |
+| `rightHorn` (read/write) | `bool` | Whether the goat has its right horn. |
+| `screaming` (read/write) | `bool` | Whether it is a screaming goat. |
+
+### Bee
+
+A bee.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `anger` (read/write) | `int` | Ticks the bee stays angry. |
+| `hasNectar` (read/write) | `bool` | Whether the bee carries pollen. |
+| `hasStung` (read/write) | `bool` | Whether the bee has used its stinger. |
+| `hive` (read/write) | `Location?` | The bee's hive, or null. |
+
+### Axolotl
+
+An axolotl.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `playingDead` (read/write) | `bool` | Whether the axolotl plays dead. |
+
+### Frog
+
+A frog.
+
+Has all members of [`Animals`](#animals).
+
+### Turtle
+
+A turtle.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `hasEgg` (read/write) | `bool` | Whether the turtle carries eggs. |
+| `home` (read/write) | `Location` | The beach the turtle returns to. |
+
+### Strider
+
+A strider.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `saddled` (read/write) | `bool` | Whether the strider wears a saddle. |
+| `shivering` (read/write) | `bool` | Whether the strider is cold. |
+
+### Hoglin
+
+A hoglin.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `canBeHunted` (read/write) | `bool` | Whether piglins hunt it. |
+| `immuneToZombification` (read/write) | `bool` | Whether the hoglin stays a hoglin in the overworld. |
+
+### Armadillo
+
+An armadillo.
+
+Has all members of [`Animals`](#animals).
+
+| Member | Type | Description |
+|---|---|---|
+| `rollOut()` | `void` | Makes the armadillo come out. |
+| `rollUp()` | `void` | Makes the armadillo roll up. |
+
+### Mannequin
+
+A player-shaped statue.
+
+Has all members of [`LivingEntity`](#livingentity).
+
+| Member | Type | Description |
+|---|---|---|
+| `description` (read/write) | `Component?` | The line below the mannequin's name. |
+| `immovable` (read/write) | `bool` | Whether nothing can push the mannequin. |
+| `setSkin(player: OfflinePlayer)` | `void` | Gives the mannequin a player's skin. |
+
+**`setSkin(player: OfflinePlayer)`**
+
+```tys-body
+let statue = player.location.spawn(EntityType.MANNEQUIN)
+if statue is Mannequin {
+    statue.setSkin(player)
+    statue.immovable = true
+}
+```
+
+### AbstractArrow
+
+An arrow, spectral arrow or trident.
+
+Has all members of [`Projectile`](#projectile).
+
+| Member | Type | Description |
+|---|---|---|
+| `critical` (read/write) | `bool` | Whether the arrow does critical damage and leaves a trail. |
+| `damage` (read/write) | `double` | The base damage of the arrow (2 is normal; speed multiplies it). |
+| `inBlock` | `bool` | Whether the arrow is stuck in a block. |
+| `item` (read/write) | `ItemStack` | The item picked up from the arrow. |
+| `pickup` (read/write) | `string` | Who can pick the arrow up: allowed, disallowed or creative_only. |
+| `pierceLevel` (read/write) | `int` | How many entities the arrow goes through, 0 to 127. |
+| `weapon` | `ItemStack?` | The bow, crossbow or trident used, or null. |
+
+### Arrow
+
+An arrow, with potion effects if it is tipped.
+
+Has all members of [`AbstractArrow`](#abstractarrow).
+
+| Member | Type | Description |
+|---|---|---|
+| `addEffect(effect: PotionEffect)` | `void` | Adds a potion effect given to whoever is hit. |
+| `color` (read/write) | `Color?` | The color of a tipped arrow's particles, or null. |
+
+### Trident
+
+A thrown trident.
+
+Has all members of [`AbstractArrow`](#abstractarrow).
+
+| Member | Type | Description |
+|---|---|---|
+| `loyalty` (read/write) | `int` | The loyalty level, 0 to 127. |
+
+### Fireball
+
+A fireball, dragon fireball or wither skull.
+
+Has all members of [`Projectile`](#projectile).
+
+| Member | Type | Description |
+|---|---|---|
+| `flight` (read/write) | `Vector` | Where the fireball flies. |
+| `incendiary` (read/write) | `bool` | Whether the explosion starts fires. |
+| `yield` (read/write) | `double` | The explosion power (1 is a ghast fireball). |
+
+### WitherSkull
+
+A wither skull.
+
+Has all members of [`Fireball`](#fireball).
+
+| Member | Type | Description |
+|---|---|---|
+| `charged` (read/write) | `bool` | Whether it is a blue skull. |
+
+### Firework
+
+A firework rocket in flight.
+
+Has all members of [`Projectile`](#projectile).
+
+| Member | Type | Description |
+|---|---|---|
+| `attachedTo` (read/write) | `LivingEntity?` | The entity the rocket boosts, or null. |
+| `detonate()` | `void` | Makes the firework explode on the next tick. |
+| `detonateTicks` (read/write) | `int` | Ticks from launch to explosion. |
+| `item` (read/write) | `ItemStack` | The firework rocket item, with its effects and flight power. |
+
+### FishHook
+
+The hook of a fishing rod.
+
+Has all members of [`Projectile`](#projectile).
+
+| Member | Type | Description |
+|---|---|---|
+| `applyLure` (read/write) | `bool` | Whether the lure enchantment shortens the wait. |
+| `biteTicks` (read/write) | `int` | Ticks until a fish bites, 0 while none approaches. |
+| `hookedEntity` (read/write) | `Entity?` | The entity on the hook, or null. |
+| `inOpenWater` | `bool` | Whether the hook can catch treasure. |
+| `pullEntity()` | `bool` | Pulls the hooked entity towards the player; false if there is none. |
+| `setWaitTicks(min: int, max: int)` | `void` | How long fish take to appear, in ticks (100 to 600 is normal). |
+| `state` | `string` | unhooked, hooked_entity or bobbing. |
+
+### ThrownPotion
+
+A thrown splash or lingering potion.
+
+Has all members of [`Projectile`](#projectile).
+
+| Member | Type | Description |
+|---|---|---|
+| `effects` | `List<PotionEffect>` | The effects of the potion. |
+| `item` (read/write) | `ItemStack` | The potion item. |
+| `splash()` | `void` | Breaks the potion now. |
+
+### Vehicle
+
+An entity that can be ridden (minecart, boat, horse, pig, ...).
+
+Has all members of [`Entity`](#entity).
+
+### Minecart
+
+A minecart of any kind.
+
+Has all members of [`Vehicle`](#vehicle).
+
+| Member | Type | Description |
+|---|---|---|
+| `derailedVelocity` (read/write) | `Vector` | How the speed is multiplied every tick on the ground without rails. |
+| `displayBlock` (read/write) | `BlockData` | The block shown inside the minecart. |
+| `flyingVelocity` (read/write) | `Vector` | How the speed is multiplied every tick in the air. |
+| `maxSpeed` (read/write) | `double` | The top speed in blocks per tick (0.4 is normal). |
+| `slowWhenEmpty` (read/write) | `bool` | Whether the minecart slows down without a rider. |
+
+### Boat
+
+A boat or raft.
+
+Has all members of [`Vehicle`](#vehicle).
+
+| Member | Type | Description |
+|---|---|---|
+| `material` | `Material` | The boat's item, e.g. Material.OAK_BOAT. |
+
+### Hanging
+
+A painting, item frame or leash knot.
+
+Has all members of [`Entity`](#entity).
+
+| Member | Type | Description |
+|---|---|---|
+| `attachedFace` | `BlockFace` | The side of the entity that touches the block it hangs on. |
+| `setFacing(face: BlockFace)` | `bool` | Turns the entity to face a direction; false if there is no room. |
+
+### ItemFrame
+
+An item frame.
+
+Has all members of [`Hanging`](#hanging).
+
+| Member | Type | Description |
+|---|---|---|
+| `fixed` (read/write) | `bool` | Whether nothing can break the frame or take its item. |
+| `frameVisible` (read/write) | `bool` | Whether the frame itself is shown (the item always is). |
+| `item` (read/write) | `ItemStack?` | The framed item, or null. |
+| `rotation` (read/write) | `int` | How far the item is turned, 0 to 7 (eighths of a turn). |
+
+### Painting
+
+A painting.
+
+Has all members of [`Hanging`](#hanging).
+
+### Interaction
+
+An invisible box that reports clicks.
+
+Has all members of [`Entity`](#entity).
+
+| Member | Type | Description |
+|---|---|---|
+| `boxHeight` (read/write) | `double` | The height of the clickable box in blocks. |
+| `boxWidth` (read/write) | `double` | The width of the clickable box in blocks. |
+| `lastAttacker` | `OfflinePlayer?` | The last player who hit the box, or null. |
+| `lastClicker` | `OfflinePlayer?` | The last player who right-clicked the box, or null. |
+| `responsive` (read/write) | `bool` | Whether clicks play a sound and swing the arm. |
+
+### AreaEffectCloud
+
+A lingering cloud of particles and potion effects.
+
+Has all members of [`Entity`](#entity).
+
+| Member | Type | Description |
+|---|---|---|
+| `addEffect(effect: PotionEffect)` | `void` | Adds a potion effect given to entities inside. |
+| `clearEffects()` | `void` | Removes the custom effects. |
+| `color` (read/write) | `Color?` | The color of the cloud, or null for the color of its effects. |
+| `duration` (read/write) | `int` | Ticks the cloud exists. |
+| `effects` | `List<PotionEffect>` | The custom effects of the cloud. |
+| `radius` (read/write) | `double` | The radius in blocks. |
+| `radiusPerTick` (read/write) | `double` | How much the radius changes every tick. |
+| `waitTicks` (read/write) | `int` | Ticks before the cloud starts working. |
+
+### LightningStrike
+
+A lightning bolt.
+
+Has all members of [`Entity`](#entity).
+
+| Member | Type | Description |
+|---|---|---|
+| `causingPlayer` (read/write) | `Player?` | The player who summoned the bolt, or null. |
+| `isEffect` | `bool` | Whether the bolt only looks like lightning. |
+
+### EnderCrystal
+
+An end crystal.
+
+Has all members of [`Entity`](#entity).
+
+| Member | Type | Description |
+|---|---|---|
+| `beamTarget` (read/write) | `Location?` | Where the crystal's beam points, or null. |
+| `showingBottom` (read/write) | `bool` | Whether the crystal has its bedrock base. |
+
+### EvokerFangs
+
+Fangs summoned by an evoker.
+
+Has all members of [`Entity`](#entity).
+
+| Member | Type | Description |
+|---|---|---|
+| `owner` (read/write) | `LivingEntity?` | Who summoned the fangs, or null. |
+
+### Trade
+
+An offer of a villager or trader.
+
+| Member | Type | Description |
+|---|---|---|
+| `ingredients` | `List<ItemStack>` | What the player pays. |
+| `maxUses` (read/write) | `int` | How often the offer can be used before a restock. |
+| `priceMultiplier` (read/write) | `double` | How much demand and reputation change the price. |
+| `result` | `ItemStack` | What the player gets. |
+| `rewardsExperience` (read/write) | `bool` | Whether the player gets experience. |
+| `uses` (read/write) | `int` | How often the offer was used since the last restock. |
+| `villagerExperience` (read/write) | `int` | The experience the villager gains. |
+
+### ItemRarity
+
+An item's rarity: ItemRarity.COMMON, ItemRarity.UNCOMMON, ItemRarity.RARE or ItemRarity.EPIC.
+
+| Member | Type | Description |
+|---|---|---|
+| `toString()` | `string` | The rarity in lower case. |
+
+### PotionType
+
+A vanilla potion: PotionType.HEALING, PotionType.LONG_SWIFTNESS, ...
+
+| Member | Type | Description |
+|---|---|---|
+| `effects` | `List<PotionEffect>` | The effects of the vanilla potion. |
+| `key` | `string` | The potion's key. |
+| `toString()` | `string` | The key without 'minecraft:'. |
+
+### PatternType
+
+A banner pattern: PatternType.CREEPER, PatternType.BORDER, ...
+
+| Member | Type | Description |
+|---|---|---|
+| `key` | `string` | The pattern's key. |
+| `toString()` | `string` | The key without 'minecraft:'. |
+
+### BannerPattern
+
+A pattern in a color, as painted on a banner or shield.
+
+| Member | Type | Description |
+|---|---|---|
+| `color` | `DyeColor` | The color. |
+| `type` | `PatternType` | The pattern. |
+
+### FireworkEffect
+
+One explosion of a firework.
+
+| Member | Type | Description |
+|---|---|---|
+| `colors` | `List<Color>` | The colors. |
+| `fades` | `List<Color>` | The colors it fades into. |
+| `flicker` | `bool` | Whether it twinkles. |
+| `shape` | `string` | ball, ball_large, star, burst or creeper. |
+| `trail` | `bool` | Whether it leaves a trail. |
+
+### SoundCategory
+
+A volume slider of the client: SoundCategory.MUSIC, SoundCategory.PLAYERS, ...
+
+| Member | Type | Description |
+|---|---|---|
+| `toString()` | `string` | The slider in lower case. |
+
+### DamageType
+
+A kind of damage: DamageType.LAVA, DamageType.PLAYER_ATTACK, ...
+
+| Member | Type | Description |
+|---|---|---|
+| `key` | `string` | The damage type's key. |
+| `toString()` | `string` | The key without 'minecraft:'. |
+
+### Input
+
+The movement keys a player holds down.
+
+| Member | Type | Description |
+|---|---|---|
+| `backward` | `bool` | The backward key. |
+| `forward` | `bool` | The forward key. |
+| `jump` | `bool` | The jump key. |
+| `left` | `bool` | The left key. |
+| `right` | `bool` | The right key. |
+| `sneak` | `bool` | The sneak key. |
+| `sprint` | `bool` | The sprint key. |
+
+### WorldBorder
+
+A border shown to one player only.
+
+| Member | Type | Description |
+|---|---|---|
+| `center` (read/write) | `Location` | The center. |
+| `changeSize(size: double, duration: Duration)` | `void` | Grows or shrinks to a width over some time. |
+| `isInside(location: Location)` | `bool` | Whether a location is inside. |
+| `size` (read/write) | `double` | The width in blocks. |
+| `warningDistance` (read/write) | `int` | How many blocks before the border the screen turns red. |
+| `warningTime` (read/write) | `Duration` | How long before a shrinking border arrives the screen turns red. |
+
+### Region
+
+A protected area: a WorldGuard region, a GriefPrevention claim or a residence.
+
+| Member | Type | Description |
+|---|---|---|
+| `id` | `string` | The region's name; a GriefPrevention claim has its number. |
+| `isMember(player: OfflinePlayer)` | `bool` | Whether a player owns the region or was added to it. |
+| `isOwner(player: OfflinePlayer)` | `bool` | Whether a player owns the region. |
+| `members` | `List<UUID>` | The players who may build without being owners. |
+| `owners` | `List<UUID>` | The owners. Empty for an admin claim. |
+| `plugin` | `string` | worldguard, griefprevention or residence. |
+| `world` | `World` | The world. |
+
+### PlayerInputEvent
+
+The event object of player.input handlers.
+
+### PlayerChunkChangeEvent
+
+The event object of player.chunkChange handlers.
+
+### PlayerArmSwingEvent
+
+The event object of player.armSwing handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerRiptideEvent
+
+The event object of player.riptide handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerVelocityEvent
+
+The event object of player.velocity handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `velocity` (read/write) | `Vector` | The new speed. |
+
+### PlayerElytraBoostEvent
+
+The event object of player.elytraBoost handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `consume` (read/write) | `bool` | Whether the rocket is used up. |
+
+### PlayerStartSpectatingEntityEvent
+
+The event object of player.spectateStart handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerStopSpectatingEntityEvent
+
+The event object of player.spectateStop handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerTrackEntityEvent
+
+The event object of player.trackEntity handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerUntrackEntityEvent
+
+The event object of player.untrackEntity handlers.
+
+### PlayerClientLoadedWorldEvent
+
+The event object of player.clientLoaded handlers.
+
+### PlayerPostRespawnEvent
+
+The event object of player.postRespawn handlers.
+
+### PlayerSetSpawnEvent
+
+The event object of player.spawnChange handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `location` (read/write) | `Location?` | The new respawn place, or null when it is removed. |
+
+### PlayerLocaleChangeEvent
+
+The event object of player.localeChange handlers.
+
+### PlayerDeepSleepEvent
+
+The event object of player.deepSleep handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerBedFailEnterEvent
+
+The event object of player.bedFail handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `message` (read/write) | `Component?` | The message shown to the player. |
+| `willExplode` (read/write) | `bool` | Whether the bed explodes, as in the nether. |
+
+### PlayerStatisticIncrementEvent
+
+The event object of player.statistic handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `entityType` | `EntityType?` | The mob counted, or null. |
+| `material` | `Material?` | The item or block counted, or null. |
+
+### PlayerRecipeDiscoverEvent
+
+The event object of player.recipeDiscover handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerCustomClickEvent
+
+The event object of player.customClick handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `data` | `string?` | The data sent with the click, as SNBT, or null. |
+
+### PlayerPickupArrowEvent
+
+The event object of player.pickupArrow handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerPickupExperienceEvent
+
+The event object of player.pickupExperience handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerItemMendEvent
+
+The event object of player.mend handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `repair` (read/write) | `int` | The durability repaired. |
+
+### PlayerStopUsingItemEvent
+
+The event object of player.stopUsingItem handlers.
+
+### PlayerItemGroupCooldownEvent
+
+The event object of player.itemCooldown handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `duration` (read/write) | `Duration` | How long the cooldown lasts. |
+
+### PlayerReadyArrowEvent
+
+The event object of player.readyArrow handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerShieldDisableEvent
+
+The event object of player.shieldDisable handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `duration` (read/write) | `Duration` | How long the shield is disabled. |
+
+### PlayerPickBlockEvent
+
+The event object of player.pickBlock handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerEditBookEvent
+
+The event object of player.editBook handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `pages` (read/write) | `List<Component>` | The pages written. |
+| `signing` (read/write) | `bool` | Whether the book is signed. |
+| `title` | `string?` | The title of a signed book, or null. |
+
+### PrePlayerAttackEntityEvent
+
+The event object of player.attack handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `willHurt` | `bool` | Whether the entity can be attacked at all. |
+
+### PlayerInteractAtEntityEvent
+
+The event object of player.interactAtEntity handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `position` | `Vector` | The clicked point, measured from the entity's feet. |
+
+### PlayerArmorStandManipulateEvent
+
+The event object of player.armorStand handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `playerItem` | `ItemStack?` | The item in the player's hand, or null. |
+| `standItem` | `ItemStack?` | The item on the stand, or null. |
+
+### PlayerItemFrameChangeEvent
+
+The event object of player.itemFrame handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `item` (read/write) | `ItemStack?` | The item. |
+
+### PlayerNameEntityEvent
+
+The event object of player.nameEntity handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `name` (read/write) | `Component?` | The name. |
+
+### PlayerBucketEntityEvent
+
+The event object of player.bucketEntity handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerOpenSignEvent
+
+The event object of player.openSign handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerFlowerPotManipulateEvent
+
+The event object of player.flowerPot handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerInsertLecternBookEvent
+
+The event object of player.lecternInsert handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerTakeLecternBookEvent
+
+The event object of player.lecternTake handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PlayerLecternPageChangeEvent
+
+The event object of player.lecternPage handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `newPage` (read/write) | `int` | The page after. |
+
+### PlayerChangeBeaconEffectEvent
+
+The event object of player.beaconEffect handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `primary` (read/write) | `PotionEffectType?` | The first effect. |
+| `secondary` (read/write) | `PotionEffectType?` | The second effect. |
+
+### PrepareAnvilEvent
+
+The event object of inventory.prepareAnvil handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `cost` (read/write) | `int` | The levels the anvil asks for. |
+| `maximumCost` (read/write) | `int` | From this cost on the anvil says "Too expensive!" (40 is normal). |
+| `renameText` | `string?` | The text in the name field. |
+| `result` (read/write) | `ItemStack?` | The item shown as the result; null shows nothing. |
+
+### PrepareItemCraftEvent
+
+The event object of inventory.prepareCraft handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `ingredients` | `List<ItemStack>` | The items in the grid, without empty slots. |
+| `recipe` | `string?` | The recipe's id, or null when nothing matches. |
+| `result` (read/write) | `ItemStack?` | The item shown as the result; null shows nothing. |
+
+### PrepareSmithingEvent
+
+The event object of inventory.prepareSmithing handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `result` (read/write) | `ItemStack?` | The item shown as the result. |
+
+### PrepareGrindstoneEvent
+
+The event object of inventory.prepareGrindstone handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `result` (read/write) | `ItemStack?` | The item shown as the result. |
+
+### PrepareItemEnchantEvent
+
+The event object of inventory.prepareEnchant handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `removeOffer(slot: int)` | `void` | Takes an offer (slot 0 to 2) away. |
+| `setOffer(slot: int, enchantment: Enchantment, level: int, cost: int)` | `void` | Changes an offer (slot 0 to 2) and the levels it needs. |
+
+### SmithItemEvent
+
+The event object of player.smith handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### FurnaceExtractEvent
+
+The event object of furnace.extract handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `exp` (read/write) | `int` | The experience the player gets. |
+
+### FurnaceStartSmeltEvent
+
+The event object of furnace.start handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `duration` (read/write) | `Duration` | How long it takes. |
+
+### BrewEvent
+
+The event object of brewing.finish handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `ingredient` | `ItemStack?` | The ingredient used. |
+| `results` (read/write) | `List<ItemStack>` | The potions brewed. |
+
+### BrewingStandFuelEvent
+
+The event object of brewing.fuel handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `consume` (read/write) | `bool` | Whether the item is used up. |
+| `power` (read/write) | `int` | How many potions the fuel is good for (20 is normal). |
+
+### PlayerPurchaseEvent
+
+The event object of player.trade handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `countUse` (read/write) | `bool` | Whether the offer counts as used once more. |
+| `rewardExp` (read/write) | `bool` | Whether the player gets experience. |
+| `trade` (read/write) | `Trade` | The offer. |
+
+### TradeSelectEvent
+
+The event object of player.tradeSelect handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityToggleSwimEvent
+
+The event object of entity.toggleSwim handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityMoveEvent
+
+The event object of entity.move handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `changedBlock` | `bool` | Whether it enters another block. |
+
+### EntityJumpEvent
+
+The event object of entity.jump handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityKnockbackEvent
+
+The event object of entity.knockback handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `knockback` (read/write) | `Vector` | The speed added. |
+
+### PlayerLeashEntityEvent
+
+The event object of entity.leash handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityUnleashEvent
+
+The event object of entity.unleash handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `dropLeash` (read/write) | `bool` | Whether the leash drops as an item. |
+
+### EntityAirChangeEvent
+
+The event object of entity.airChange handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `amount` (read/write) | `int` | The ticks of air left. |
+
+### EntityBreakDoorEvent
+
+The event object of entity.breakDoor handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityDropItemEvent
+
+The event object of entity.dropItem handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityEnterLoveModeEvent
+
+The event object of entity.love handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityFertilizeEggEvent
+
+The event object of entity.fertilizeEgg handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityPlaceEvent
+
+The event object of entity.place handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityPortalEnterEvent
+
+The event object of entity.portalEnter handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityPortalEvent
+
+The event object of entity.portal handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `to` (read/write) | `Location?` | Where it arrives, or null if there is no such place. |
+
+### EntityPoseChangeEvent
+
+The event object of entity.poseChange handlers.
+
+### EntityToggleSitEvent
+
+The event object of entity.sit handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntitySpellCastEvent
+
+The event object of entity.spellCast handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityRemoveEvent
+
+The event object of entity.remove handlers.
+
+### EntityLoadCrossbowEvent
+
+The event object of entity.loadCrossbow handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityDamageItemEvent
+
+The event object of entity.itemDamage handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `damage` (read/write) | `int` | The durability lost. |
+
+### EntityZapEvent
+
+The event object of entity.zap handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityEnterBlockEvent
+
+The event object of entity.enterBlock handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EntityDyeEvent
+
+The event object of entity.dye handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `color` (read/write) | `DyeColor` | The color. |
+
+### TameableDeathMessageEvent
+
+The event object of pet.deathMessage handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `message` (read/write) | `Component` | The message. |
+
+### CreeperPowerEvent
+
+The event object of creeper.power handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EnderDragonChangePhaseEvent
+
+The event object of dragon.phaseChange handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `newPhase` (read/write) | `string` | What it does next. |
+
+### EndermanEscapeEvent
+
+The event object of enderman.escape handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### EndermanAttackPlayerEvent
+
+The event object of enderman.stare handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### HorseJumpEvent
+
+The event object of horse.jump handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PiglinBarterEvent
+
+The event object of piglin.barter handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `outcome` (read/write) | `List<ItemStack>` | What it gives. |
+
+### SheepRegrowWoolEvent
+
+The event object of sheep.regrow handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### SlimeSplitEvent
+
+The event object of slime.split handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `count` (read/write) | `int` | How many small ones appear. |
+
+### TurtleLayEggEvent
+
+The event object of turtle.layEgg handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `count` (read/write) | `int` | How many eggs, 1 to 4. |
+
+### VillagerCareerChangeEvent
+
+The event object of villager.career handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `profession` (read/write) | `VillagerProfession` | The new job. |
+
+### VillagerAcquireTradeEvent
+
+The event object of villager.acquireTrade handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `trade` (read/write) | `Trade` | The offer. |
+
+### VillagerReplenishTradeEvent
+
+The event object of villager.replenish handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### WardenAngerChangeEvent
+
+The event object of warden.anger handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `anger` (read/write) | `int` | The new anger, 0 to 150. |
+
+### WitchThrowPotionEvent
+
+The event object of witch.throwPotion handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `potion` (read/write) | `ItemStack?` | The potion. |
+
+### FireworkExplodeEvent
+
+The event object of firework.explode handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### PotionSplashEvent
+
+The event object of potion.splash handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `intensity(entity: LivingEntity)` | `double` | How strong the potion works on an entity, 0 to 1. |
+| `setIntensity(entity: LivingEntity, value: double)` | `void` | Changes how strong the potion works on an entity; 0 spares it. |
+
+### LingeringPotionSplashEvent
+
+The event object of potion.linger handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### AreaEffectCloudApplyEvent
+
+The event object of cloud.apply handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `entities` (read/write) | `List<LivingEntity>` | Who it works on. |
+
+### ExpBottleEvent
+
+The event object of exp.bottle handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `exp` (read/write) | `int` | The experience. |
+
+### ExperienceOrbMergeEvent
+
+The event object of exp.merge handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### SpawnerSpawnEvent
+
+The event object of entity.spawnerSpawn handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### VehicleCreateEvent
+
+The event object of vehicle.create handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### VehicleDamageEvent
+
+The event object of vehicle.damage handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `damage` (read/write) | `double` | The damage. |
+
+### VehicleMoveEvent
+
+The event object of vehicle.move handlers.
+
+### VehicleEntityCollisionEvent
+
+The event object of vehicle.hitEntity handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### VehicleBlockCollisionEvent
+
+The event object of vehicle.hitBlock handlers.
+
+### BlockDropItemEvent
+
+The event object of block.dropItems handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `setDrops(items: List<ItemStack>)` | `void` | Replaces what drops. |
+
+### BlockCookEvent
+
+The event object of block.cook handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `result` (read/write) | `ItemStack` | The cooked item. |
+
+### BlockPhysicsEvent
+
+The event object of block.physics handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### BlockCanBuildEvent
+
+The event object of block.canBuild handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `allowed` (read/write) | `bool` | Whether the block may be placed. |
+
+### BlockDestroyEvent
+
+The event object of block.destroy handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `dropItems` (read/write) | `bool` | Whether it drops its items. |
+
+### BlockDamageAbortEvent
+
+The event object of block.damageAbort handlers.
+
+### BlockBreakProgressUpdateEvent
+
+The event object of block.breakProgress handlers.
+
+### PlayerShearBlockEvent
+
+The event object of block.shear handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `drops` (read/write) | `List<ItemStack>` | What drops. |
+
+### TargetHitEvent
+
+The event object of block.targetHit handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `signal` (read/write) | `int` | The redstone signal, 0 to 15. |
+
+### CauldronLevelChangeEvent
+
+The event object of block.cauldron handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### NotePlayEvent
+
+The event object of block.note handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `instrument` | `string` | The instrument, e.g. piano, bass_drum, flute. |
+| `note` (read/write) | `int` | The note, 0 to 24 (as many clicks). |
+
+### TNTPrimeEvent
+
+The event object of block.primeTnt handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### BellRingEvent
+
+The event object of block.bell handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### SpongeAbsorbEvent
+
+The event object of block.sponge handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### MoistureChangeEvent
+
+The event object of block.moisture handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### CompostItemEvent
+
+The event object of block.compost handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `raiseLevel` (read/write) | `bool` | Whether the composter gets fuller. |
+
+### CrafterCraftEvent
+
+The event object of block.crafter handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `result` (read/write) | `ItemStack` | The result. |
+
+### AnvilDamagedEvent
+
+The event object of block.anvilDamage handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### BeaconEffectEvent
+
+The event object of block.beaconEffect handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `effect` (read/write) | `PotionEffect` | The effect. |
+
+### BeaconActivatedEvent
+
+The event object of block.beaconOn handlers.
+
+### BeaconDeactivatedEvent
+
+The event object of block.beaconOff handlers.
+
+### InventoryPickupItemEvent
+
+The event object of inventory.hopperPickup handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### LootGenerateEvent
+
+The event object of loot.generate handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `location` | `Location?` | The place, or null. |
+| `loot` (read/write) | `List<ItemStack>` | The items. |
+
+### ChunkPopulateEvent
+
+The event object of chunk.populate handlers.
+
+### EntitiesLoadEvent
+
+The event object of chunk.entitiesLoad handlers.
+
+### WorldSaveEvent
+
+The event object of world.save handlers.
+
+### SpawnChangeEvent
+
+The event object of world.spawnChange handlers.
+
+### WorldGameRuleChangeEvent
+
+The event object of world.gameRuleChange handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `value` (read/write) | `string` | The new value. |
+
+### WorldDifficultyChangeEvent
+
+The event object of world.difficultyChange handlers.
+
+### WorldBorderBoundsChangeEvent
+
+The event object of world.borderChange handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `duration` (read/write) | `Duration` | How long it takes; 0 for at once. |
+| `newSize` (read/write) | `double` | The size after. |
+
+### WorldBorderBoundsChangeFinishEvent
+
+The event object of world.borderChanged handlers.
+
+### GenericGameEvent
+
+The event object of world.gameEvent handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### RaidTriggerEvent
+
+The event object of raid.trigger handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### RaidSpawnWaveEvent
+
+The event object of raid.wave handlers.
+
+### RaidFinishEvent
+
+The event object of raid.finish handlers.
+
+### RaidStopEvent
+
+The event object of raid.stop handlers.
+
+### RegionEnterEvent
+
+The event object of region.enter handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### RegionLeaveEvent
+
+The event object of region.leave handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+### UnknownCommandEvent
+
+The event object of server.unknownCommand handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `message` (read/write) | `Component?` | The answer; null for none. |
+
+### ServerLoadEvent
+
+The event object of server.load handlers.
+
+### BroadcastMessageEvent
+
+The event object of server.broadcast handlers.
+
+Has all members of [`Cancellable`](#cancellable).
+
+| Member | Type | Description |
+|---|---|---|
+| `message` (read/write) | `Component` | The message. |
+
+### WhitelistToggleEvent
+
+The event object of server.whitelistToggle handlers.
+
+### ServerResourcesReloadedEvent
+
+The event object of server.resourcesReload handlers.
+
+### TradeResultEvent
+
+The event object of player.tradeResult handlers.
+
+| Member | Type | Description |
+|---|---|---|
+| `trade` | `Trade?` | The offer matching the items put in, or null. |
 
 ### Sql
 

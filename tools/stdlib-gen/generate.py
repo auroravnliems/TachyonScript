@@ -1118,7 +1118,9 @@ def remove_stale(directory, keep):
 
 def main():
     parser = argparse.ArgumentParser(description='Generates the TachyonScript standard library from its specifications.')
-    parser.add_argument('--paper-sources', help='folder with the Paper API sources (org/bukkit/...), for constant tables')
+    parser.add_argument('--paper-sources', action='append', default=[],
+                        help='folder with the Paper API sources (org/bukkit/...), for constant tables; '
+                             'repeat it for a newer version to add the constants only that one has')
     arguments = parser.parse_args()
     try:
         areas, imports = read_specs()
@@ -1137,7 +1139,10 @@ def main():
             resource = info.name.lower() + '.txt'
             key_tables[info.name] = resource
             if arguments.paper_sources:
-                pairs = extract_keys(info.keyed, arguments.paper_sources)
+                pairs = []
+                for sources in arguments.paper_sources:
+                    known = {name for name, _ in pairs}
+                    pairs += [pair for pair in extract_keys(info.keyed, sources) if pair[0] not in known]
                 if not pairs:
                     fail(info.where, 'no constants found for ' + info.keyed)
                 write(os.path.join(KEYS_OUT, resource), ''.join(n + ' ' + k + '\n' for n, k in pairs))

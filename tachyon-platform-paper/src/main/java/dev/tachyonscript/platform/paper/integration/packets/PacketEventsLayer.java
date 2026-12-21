@@ -131,7 +131,7 @@ public final class PacketEventsLayer implements PacketLayer, Listener {
     public void start() {
         index = MetadataIndex.detect();
         plugin.getLogger().info("Packet metadata layout: " + index.calibratedCount() + "/" + index.size()
-                + " indices read from the server" + (index.calibratedCount() == index.size() ? "." : " (others use the 1.21.x table)."));
+                + " indices read from the server" + (index.calibratedCount() == index.size() ? "." : " (others use the 26.3 table)."));
         listener = PacketEvents.getAPI().getEventManager().registerListener(new Packets(), PacketListenerPriority.NORMAL);
         Bukkit.getPluginManager().registerEvents(this, plugin);
         tracker = Bukkit.getAsyncScheduler().runAtFixedRate(plugin, task -> track(), TRACKER_PERIOD_MS, TRACKER_PERIOD_MS,
@@ -181,8 +181,8 @@ public final class PacketEventsLayer implements PacketLayer, Listener {
 
     @Override
     @SuppressWarnings("deprecation") // UnsafeValues is the only API that hands out server entity ids.
-    public int nextEntityId() {
-        return Bukkit.getUnsafe().nextEntityId();
+    public int nextEntityId(World world) {
+        return Bukkit.getUnsafe().nextEntityId(world);
     }
 
     @Override
@@ -657,14 +657,9 @@ public final class PacketEventsLayer implements PacketLayer, Listener {
                 VirtualEntity entity = entities.get(interact.getEntityId());
                 if (entity != null) {
                     event.setCancelled(true);
-                    WrapperPlayClientInteractEntity.InteractAction action = interact.getAction();
-                    boolean secondHand = interact.getHand() == InteractionHand.OFF_HAND;
-                    // Right clicks arrive as INTERACT_AT + INTERACT, for each hand: report one.
-                    if (action != WrapperPlayClientInteractEntity.InteractAction.INTERACT_AT
-                            && !(action == WrapperPlayClientInteractEntity.InteractAction.INTERACT && secondHand)) {
-                        click(event.getPlayer(), entity, action == WrapperPlayClientInteractEntity.InteractAction.ATTACK,
-                                interact.isSneaking().orElse(false), secondHand);
-                    }
+                    // Since 26.1 each hand sends a single interaction. Attacks use a separate packet.
+                    click(event.getPlayer(), entity, false, interact.isSneaking().orElse(false),
+                            interact.getHand() == InteractionHand.OFF_HAND);
                 }
             } else if (type == PacketType.Play.Client.ATTACK && !entities.isEmpty()) {
                 VirtualEntity entity = entities.get(new WrapperPlayClientAttack(event).getEntityId());

@@ -1,0 +1,504 @@
+# More entity, block, vehicle, raid, world and server events.
+area WorldEventsMore
+
+# ------------------------------------------------------------------ entities
+
+event entity.toggleSwim = org.bukkit.event.entity.EntityToggleSwimEvent cancellable entity : A player or mob starts or stops swimming.
+  var entity: Entity = $.getEntity() : The entity.
+  var swimming: bool = $.isSwimming() : Whether it starts swimming.
+
+event entity.move = io.papermc.paper.event.entity.EntityMoveEvent cancellable entity : A mob moves or turns (players have player.move). Fires for every mob every tick, so keep handlers short.
+  var entity: LivingEntity = $.getEntity() : The mob.
+  var from: Location = $.getFrom() : Where it was.
+  var to: Location = $.getTo() : Where it goes.
+  prop changedBlock: bool : Whether it enters another block.
+    get: $.hasChangedBlock()
+
+event entity.jump = com.destroystokyo.paper.event.entity.EntityJumpEvent cancellable entity : A mob jumps (players have player.jump).
+  var entity: LivingEntity = $.getEntity() : The mob.
+
+event entity.knockback = io.papermc.paper.event.entity.EntityKnockbackEvent cancellable entity : An entity is pushed by a hit, an explosion or something else.
+  var entity: Entity = $.getEntity() : The entity.
+  var cause: string = Texts.enumText($.getCause()) : damage, entity_attack, explosion, shield_block, sweep_attack, push or unknown.
+  prop knockback: Vector rw : The speed added.
+    get: $.getKnockback()
+    set: $.setKnockback(v)
+  ex: event entity.knockback {\n    event.knockback = event.knockback.multiply(0.5)\n}
+
+event entity.leash = org.bukkit.event.entity.PlayerLeashEntityEvent cancellable entity : A player puts a mob on a leash or ties it to a fence.
+  var player: Player = $.getPlayer() : The player.
+  var entity: Entity = $.getEntity() : The mob.
+  var holder: Entity = $.getLeashHolder() : Who holds the leash: the player or a leash knot.
+
+event entity.unleash = org.bukkit.event.entity.EntityUnleashEvent cancellable entity : A leash comes off or breaks. Only cancellable for reasons a player causes.
+  var entity: Entity = $.getEntity() : The mob.
+  var reason: string = Texts.enumText($.getReason()) : holder_gone, player_unleash, distance, shear, snip, firework or unknown.
+  prop dropLeash: bool rw : Whether the leash drops as an item.
+    get: $.isDropLeash()
+    set: $.setDropLeash(v)
+
+event entity.airChange = org.bukkit.event.entity.EntityAirChangeEvent cancellable entity : The air an entity has left changes.
+  var entity: Entity = $.getEntity() : The entity.
+  prop amount: int rw : The ticks of air left.
+    get: $.getAmount()
+    set: $.setAmount(v)
+
+event entity.breakDoor = org.bukkit.event.entity.EntityBreakDoorEvent cancellable entity : A zombie breaks a door.
+  var entity: LivingEntity = $.getEntity() : The mob.
+  var block: Block = $.getBlock() : The door.
+
+event entity.dropItem = org.bukkit.event.entity.EntityDropItemEvent cancellable entity : A mob drops an item while alive, such as an egg.
+  var entity: Entity = $.getEntity() : The mob.
+  var itemEntity: Item = $.getItemDrop() : The dropped item.
+
+event entity.love = org.bukkit.event.entity.EntityEnterLoveModeEvent cancellable entity : An animal is ready to breed.
+  var entity: Animals = $.getEntity() : The animal.
+  var player: Player? = Entities.player($.getHumanEntity()) : Who fed it, or null.
+
+event entity.fertilizeEgg = io.papermc.paper.event.entity.EntityFertilizeEggEvent cancellable entity : Two animals breed and one will lay an egg or frogspawn.
+  var entity: LivingEntity = $.getEntity() : The animal carrying the egg.
+  var father: LivingEntity = $.getFather() : The other animal.
+  var player: Player? = $.getBreeder() : Who fed them, or null.
+
+event entity.place = org.bukkit.event.entity.EntityPlaceEvent cancellable entity : An armor stand, boat, minecart or end crystal is placed.
+  var entity: Entity = $.getEntity() : The entity.
+  var player: Player? = $.getPlayer() : Who placed it, or null.
+  var block: Block = $.getBlock() : The block it is placed on.
+
+event entity.portalEnter = org.bukkit.event.entity.EntityPortalEnterEvent cancellable entity : An entity touches a portal.
+  var entity: Entity = $.getEntity() : The entity.
+  var location: Location = $.getLocation() : The portal block.
+
+event entity.portal = org.bukkit.event.entity.EntityPortalEvent cancellable entity : A mob or item goes through a portal (players have player.portal).
+  var entity: Entity = $.getEntity() : The entity.
+  var from: Location = $.getFrom() : Where it leaves.
+  prop to: Location? rw : Where it arrives, or null if there is no such place.
+    get: $.getTo()
+    set: $.setTo(v)
+
+event entity.poseChange = org.bukkit.event.entity.EntityPoseChangeEvent entity : An entity changes its pose.
+  var entity: Entity = $.getEntity() : The entity.
+  var pose: Pose = $.getPose() : The new pose.
+
+event entity.sit = io.papermc.paper.event.entity.EntityToggleSitEvent cancellable entity : A pet, fox, panda or camel sits down or stands up.
+  var entity: Entity = $.getEntity() : The animal.
+  var sitting: bool = $.getSittingState() : Whether it sits down.
+
+event entity.spellCast = org.bukkit.event.entity.EntitySpellCastEvent cancellable entity : An evoker or illusioner casts a spell.
+  var entity: Mob = $.getEntity() : The mob.
+  var spell: string = Texts.enumText($.getSpell()) : summon_vex, fangs, wololo, disappear, blindness or none.
+
+event entity.remove = org.bukkit.event.entity.EntityRemoveEvent entity : An entity leaves the world for any reason, chunks unloading included.
+  var entity: Entity = $.getEntity() : The entity.
+  var cause: string = Texts.enumText($.getCause()) : death, despawn, unload, pickup, plugin, merge, player_quit, ...
+
+event entity.loadCrossbow = io.papermc.paper.event.entity.EntityLoadCrossbowEvent cancellable entity : A player or mob loads a crossbow.
+  var entity: LivingEntity = $.getEntity() : Who loads it.
+  var item: ItemStack? = Items.orNull($.getCrossbow()) : The crossbow.
+
+event entity.itemDamage = io.papermc.paper.event.entity.EntityDamageItemEvent cancellable entity : A mob's equipment loses durability (players have player.itemDamage).
+  var entity: Entity = $.getEntity() : The mob.
+  var item: ItemStack = $.getItem() : The item.
+  prop damage: int rw : The durability lost.
+    get: $.getDamage()
+    set: $.setDamage(Math.max(0, v))
+
+event entity.zap = com.destroystokyo.paper.event.entity.EntityZapEvent cancellable entity : Lightning turns a mob into another one.
+  var entity: Entity = $.getEntity() : The mob struck.
+  var bolt: LightningStrike = $.getBolt() : The lightning.
+  var replacement: Entity = $.getReplacementEntity() : The new mob.
+
+event entity.enterBlock = org.bukkit.event.entity.EntityEnterBlockEvent cancellable entity : An entity goes into a block and stays there, such as a bee into a hive.
+  var entity: Entity = $.getEntity() : The entity.
+  var block: Block = $.getBlock() : The block.
+
+event entity.dye = io.papermc.paper.event.entity.EntityDyeEvent cancellable entity : A sheep, or the collar of a pet, is dyed.
+  var entity: Entity = $.getEntity() : The animal.
+  var player: Player? = $.getPlayer() : Who dyes it, or null.
+  prop color: DyeColor rw : The color.
+    get: $.getColor()
+    set: $.setColor(v)
+
+event pet.deathMessage = io.papermc.paper.event.entity.TameableDeathMessageEvent cancellable entity : The owner of a tamed animal is told that it died.
+  var entity: Tameable = $.getEntity() : The animal.
+  prop message: Component rw : The message.
+    get: $.deathMessage()
+    set: $.deathMessage(v)
+
+# ------------------------------------------------------------------ particular mobs
+
+event creeper.power = org.bukkit.event.entity.CreeperPowerEvent cancellable entity : A creeper becomes charged, or loses its charge.
+  var entity: Creeper = $.getEntity() : The creeper.
+  var cause: string = Texts.enumText($.getCause()) : lightning, set_on or set_off.
+
+event dragon.phaseChange = org.bukkit.event.entity.EnderDragonChangePhaseEvent cancellable entity : The ender dragon starts doing something else.
+  var entity: EnderDragon = $.getEntity() : The dragon.
+  var oldPhase: string? = $.getCurrentPhase() == null ? null: Texts.enumText($.getCurrentPhase()) : What it did, or null.
+  prop newPhase: string rw : What it does next.
+    get: Texts.enumText($.getNewPhase())
+    set: $.setNewPhase(Mobs.constant(org.bukkit.entity.EnderDragon.Phase.class, v, "dragon phase"))
+
+event enderman.escape = com.destroystokyo.paper.event.entity.EndermanEscapeEvent cancellable entity : An enderman is about to teleport away.
+  var entity: Enderman = $.getEntity() : The enderman.
+  var reason: string = Texts.enumText($.getReason()) : runaway, indirect, critical_hit, drown or stare.
+
+event enderman.stare = com.destroystokyo.paper.event.entity.EndermanAttackPlayerEvent cancellable entity : An enderman gets angry because a player looked at it.
+  var entity: Enderman = $.getEntity() : The enderman.
+  var player: Player = $.getPlayer() : The player.
+
+event horse.jump = org.bukkit.event.entity.HorseJumpEvent cancellable entity : A horse jumps with its rider.
+  var entity: AbstractHorse = $.getEntity() : The horse.
+  var power: double = $.getPower() : How far the jump was charged, 0 to 1.
+
+event piglin.barter = org.bukkit.event.entity.PiglinBarterEvent cancellable entity : A piglin gives something for gold.
+  var entity: Piglin = $.getEntity() : The piglin.
+  var input: ItemStack = $.getInput() : What it got.
+  prop outcome: List<ItemStack> rw : What it gives.
+    get: new ArrayList<Object>($.getOutcome())
+    set: MoreEvents.replace($.getOutcome(), v)
+
+event sheep.regrow = org.bukkit.event.entity.SheepRegrowWoolEvent cancellable entity : A sheep's wool grows back.
+  var entity: Sheep = $.getEntity() : The sheep.
+
+event slime.split = org.bukkit.event.entity.SlimeSplitEvent cancellable entity : A slime splits as it dies.
+  var entity: Slime = $.getEntity() : The slime.
+  prop count: int rw : How many small ones appear.
+    get: $.getCount()
+    set: $.setCount(Math.max(0, v))
+
+event turtle.layEgg = com.destroystokyo.paper.event.entity.TurtleLayEggEvent cancellable entity : A turtle lays eggs.
+  var entity: Turtle = $.getEntity() : The turtle.
+  var location: Location = $.getLocation() : The place.
+  prop count: int rw : How many eggs, 1 to 4.
+    get: $.getEggCount()
+    set: $.setEggCount(Math.clamp(v, 1, 4))
+
+event villager.career = org.bukkit.event.entity.VillagerCareerChangeEvent cancellable entity : A villager gets or loses a job.
+  var entity: Villager = $.getEntity() : The villager.
+  var reason: string = Texts.enumText($.getReason()) : employed or losing_job.
+  prop profession: VillagerProfession rw : The new job.
+    get: $.getProfession()
+    set: $.setProfession(v)
+
+event villager.acquireTrade = org.bukkit.event.entity.VillagerAcquireTradeEvent cancellable entity : A villager or trader learns an offer.
+  var entity: AbstractVillager = $.getEntity() : The villager.
+  prop trade: Trade rw : The offer.
+    get: $.getRecipe()
+    set: $.setRecipe(v)
+  ex: event villager.acquireTrade {\n    if event.trade.result.type == Material.ENCHANTED_BOOK {\n        event.cancel()\n    }\n}
+
+event villager.replenish = org.bukkit.event.entity.VillagerReplenishTradeEvent cancellable entity : A villager refills an offer.
+  var entity: AbstractVillager = $.getEntity() : The villager.
+  var trade: Trade = $.getRecipe() : The offer.
+
+event warden.anger = io.papermc.paper.event.entity.WardenAngerChangeEvent cancellable entity : A warden gets angrier at someone, or calms down.
+  var entity: Warden = $.getEntity() : The warden.
+  var target: Entity = $.getTarget() : Who it is angry at.
+  prop anger: int rw : The new anger, 0 to 150.
+    get: $.getNewAnger()
+    set: $.setNewAnger(Math.clamp(v, 0, 150))
+
+event witch.throwPotion = com.destroystokyo.paper.event.entity.WitchThrowPotionEvent cancellable entity : A witch throws a potion.
+  var entity: Monster = $.getEntity() : The witch.
+  var target: LivingEntity = $.getTarget() : The target.
+  prop potion: ItemStack? rw : The potion.
+    get: Items.orNull($.getPotion())
+    set: $.setPotion(v)
+
+# ------------------------------------------------------------------ projectiles, potions, fireworks, experience
+
+event firework.explode = org.bukkit.event.entity.FireworkExplodeEvent cancellable entity : A firework explodes.
+  var firework: Firework = $.getEntity() : The rocket.
+
+event potion.splash = org.bukkit.event.entity.PotionSplashEvent cancellable entity : A splash potion breaks.
+  var potion: ThrownPotion = $.getPotion() : The potion.
+  var entities: List<LivingEntity> = new ArrayList<Object>($.getAffectedEntities()) : Who it reaches.
+  fn intensity(entity: LivingEntity): double : How strong the potion works on an entity, 0 to 1.
+    do: $.getIntensity(entity)
+  fn setIntensity(entity: LivingEntity, value: double) : Changes how strong the potion works on an entity; 0 spares it.
+    do: $.setIntensity(entity, Math.clamp(value, 0.0, 1.0))
+
+event potion.linger = org.bukkit.event.entity.LingeringPotionSplashEvent cancellable entity : A lingering potion breaks and leaves a cloud.
+  var potion: ThrownPotion = $.getEntity() : The potion.
+  var cloud: AreaEffectCloud = $.getAreaEffectCloud() : The cloud.
+
+event cloud.apply = org.bukkit.event.entity.AreaEffectCloudApplyEvent cancellable entity : A lingering cloud works on the entities inside.
+  var cloud: AreaEffectCloud = $.getEntity() : The cloud.
+  prop entities: List<LivingEntity> rw : Who it works on.
+    get: new ArrayList<Object>($.getAffectedEntities())
+    set: MoreEvents.replace($.getAffectedEntities(), v)
+
+event exp.bottle = org.bukkit.event.entity.ExpBottleEvent cancellable entity : A bottle o' enchanting breaks.
+  var bottle: Projectile = $.getEntity() : The bottle.
+  prop exp: int rw : The experience.
+    get: $.getExperience()
+    set: $.setExperience(Math.max(0, v))
+
+event exp.merge = com.destroystokyo.paper.event.entity.ExperienceOrbMergeEvent cancellable entity : Two experience orbs become one.
+  var orb: ExperienceOrb = $.getMergeTarget() : The orb that stays.
+  var source: ExperienceOrb = $.getMergeSource() : The orb that disappears.
+
+event entity.spawnerSpawn = org.bukkit.event.entity.SpawnerSpawnEvent cancellable entity : A mob spawner spawns something.
+  var entity: Entity = $.getEntity() : The mob.
+  var spawner: Block? = $.getSpawner() == null ? null: $.getSpawner().getBlock() : The spawner, or null for a spawner minecart.
+
+# ------------------------------------------------------------------ vehicles
+
+event vehicle.create = org.bukkit.event.vehicle.VehicleCreateEvent cancellable entity : A vehicle appears.
+  var vehicle: Entity = $.getVehicle() : The vehicle.
+
+event vehicle.damage = org.bukkit.event.vehicle.VehicleDamageEvent cancellable entity : A boat or minecart is hit.
+  var vehicle: Entity = $.getVehicle() : The vehicle.
+  var attacker: Entity? = $.getAttacker() : Who hit it, or null.
+  prop damage: double rw : The damage.
+    get: $.getDamage()
+    set: $.setDamage(Math.max(0, v))
+
+event vehicle.move = org.bukkit.event.vehicle.VehicleMoveEvent entity : A vehicle moves. Fires every tick, so keep handlers short.
+  var vehicle: Entity = $.getVehicle() : The vehicle.
+  var from: Location = $.getFrom() : Where it was.
+  var to: Location = $.getTo() : Where it is.
+
+event vehicle.hitEntity = org.bukkit.event.vehicle.VehicleEntityCollisionEvent cancellable entity : A vehicle runs into an entity.
+  var vehicle: Entity = $.getVehicle() : The vehicle.
+  var entity: Entity = $.getEntity() : The entity.
+
+event vehicle.hitBlock = org.bukkit.event.vehicle.VehicleBlockCollisionEvent entity : A vehicle runs into a block.
+  var vehicle: Entity = $.getVehicle() : The vehicle.
+  var block: Block = $.getBlock() : The block.
+
+# ------------------------------------------------------------------ blocks
+
+event block.dropItems = org.bukkit.event.block.BlockDropItemEvent cancellable region : A broken block drops items.
+  var player: Player = $.getPlayer() : Who broke the block.
+  var block: Block = $.getBlock() : The block, already empty.
+  var type: Material = $.getBlockState().getType() : What the block was.
+  var items: List<Item> = new ArrayList<Object>($.getItems()) : The dropped items.
+  fn setDrops(items: List<ItemStack>) : Replaces what drops.
+    do: MoreEvents.setDrops($, items)
+  ex: event block.dropItems {\n    if type == Material.IRON_ORE {\n        event.setDrops([ItemStack(Material.IRON_INGOT)])\n    }\n}
+
+event block.cook = org.bukkit.event.block.BlockCookEvent cancellable region : A furnace or campfire finishes an item.
+  var block: Block = $.getBlock() : The furnace or campfire.
+  var source: ItemStack = $.getSource() : The raw item.
+  prop result: ItemStack rw : The cooked item.
+    get: $.getResult()
+    set: $.setResult(v)
+
+event block.physics = org.bukkit.event.block.BlockPhysicsEvent cancellable region : A block checks its surroundings after a change nearby. Fires very often.
+  var block: Block = $.getBlock() : The block.
+  var source: Block = $.getSourceBlock() : The block that changed.
+
+event block.canBuild = org.bukkit.event.block.BlockCanBuildEvent region : The server checks whether a block fits somewhere.
+  var player: Player? = $.getPlayer() : Who builds, or null.
+  var block: Block = $.getBlock() : The place.
+  var material: Material = $.getMaterial() : The new block.
+  prop allowed: bool rw : Whether the block may be placed.
+    get: $.isBuildable()
+    set: $.setBuildable(v)
+
+event block.destroy = com.destroystokyo.paper.event.block.BlockDestroyEvent cancellable region : A block breaks without a player, for example a torch losing its wall.
+  var block: Block = $.getBlock() : The block.
+  prop dropItems: bool rw : Whether it drops its items.
+    get: $.willDrop()
+    set: $.setWillDrop(v)
+
+event block.damageAbort = org.bukkit.event.block.BlockDamageAbortEvent region : A player stops breaking a block.
+  var player: Player = $.getPlayer() : The player.
+  var block: Block = $.getBlock() : The block.
+
+event block.breakProgress = io.papermc.paper.event.block.BlockBreakProgressUpdateEvent region : The cracks on a block change while it is being broken.
+  var block: Block = $.getBlock() : The block.
+  var entity: Entity = $.getEntity() : Who breaks it.
+  var progress: double = $.getProgress() : How far, 0 to 1.
+
+event block.shear = io.papermc.paper.event.block.PlayerShearBlockEvent cancellable region : A player uses shears on a block (a beehive, a pumpkin, ...).
+  var player: Player = $.getPlayer() : The player.
+  var block: Block = $.getBlock() : The block.
+  prop drops: List<ItemStack> rw : What drops.
+    get: new ArrayList<Object>($.getDrops())
+    set: MoreEvents.replace($.getDrops(), v)
+
+event block.targetHit = io.papermc.paper.event.block.TargetHitEvent cancellable entity : A projectile hits a target block.
+  var projectile: Projectile = $.getEntity() : The projectile.
+  var block: Block = $.getHitBlock() : The target block.
+  prop signal: int rw : The redstone signal, 0 to 15.
+    get: $.getSignalStrength()
+    set: $.setSignalStrength(Math.clamp(v, 0, 15))
+
+event block.cauldron = org.bukkit.event.block.CauldronLevelChangeEvent cancellable region : A cauldron fills or empties.
+  var block: Block = $.getBlock() : The cauldron.
+  var entity: Entity? = $.getEntity() : Who did it, or null.
+  var reason: string = Texts.enumText($.getReason()) : bucket_fill, bucket_empty, bottle_fill, extinguish, armor_wash, natural_fill, ...
+
+event block.note = org.bukkit.event.block.NotePlayEvent cancellable region : A note block plays.
+  var block: Block = $.getBlock() : The note block.
+  prop note: int rw : The note, 0 to 24 (as many clicks).
+    get: $.getNote().getId()
+    set: $.setNote(new org.bukkit.Note(Math.clamp(v, 0, 24)))
+  prop instrument: string : The instrument, e.g. piano, bass_drum, flute.
+    get: Texts.enumText($.getInstrument())
+
+event block.primeTnt = org.bukkit.event.block.TNTPrimeEvent cancellable region : A TNT block is lit.
+  var block: Block = $.getBlock() : The TNT.
+  var cause: string = Texts.enumText($.getCause()) : fire, redstone, player, explosion, projectile, dispenser or block_break.
+  var entity: Entity? = $.getPrimingEntity() : Who lit it, or null.
+
+event block.bell = org.bukkit.event.block.BellRingEvent cancellable region : A bell rings.
+  var block: Block = $.getBlock() : The bell.
+  var entity: Entity? = $.getEntity() : Who rang it, or null.
+
+event block.sponge = org.bukkit.event.block.SpongeAbsorbEvent cancellable region : A sponge soaks up water.
+  var block: Block = $.getBlock() : The sponge.
+
+event block.moisture = org.bukkit.event.block.MoistureChangeEvent cancellable region : Farmland gets wet or dries out.
+  var block: Block = $.getBlock() : The farmland.
+
+event block.compost = io.papermc.paper.event.block.CompostItemEvent region : An item goes into a composter.
+  var block: Block = $.getBlock() : The composter.
+  var item: ItemStack = $.getItem() : The item.
+  prop raiseLevel: bool rw : Whether the composter gets fuller.
+    get: $.willRaiseLevel()
+    set: $.setWillRaiseLevel(v)
+
+event block.crafter = org.bukkit.event.block.CrafterCraftEvent cancellable region : A crafter block crafts.
+  var block: Block = $.getBlock() : The crafter.
+  prop result: ItemStack rw : The result.
+    get: $.getResult()
+    set: $.setResult(v)
+
+event block.anvilDamage = com.destroystokyo.paper.event.block.AnvilDamagedEvent cancellable region : An anvil wears down after use.
+  var inventory: Inventory = $.getInventory() : The anvil.
+  var breaking: bool = $.isBreaking() : Whether it breaks.
+
+event block.beaconEffect = com.destroystokyo.paper.event.block.BeaconEffectEvent cancellable region : A beacon gives a player an effect.
+  var block: Block = $.getBlock() : The beacon.
+  var player: Player = $.getPlayer() : The player.
+  prop effect: PotionEffect rw : The effect.
+    get: $.getEffect()
+    set: $.setEffect(v)
+
+event block.beaconOn = io.papermc.paper.event.block.BeaconActivatedEvent region : A beacon starts to work.
+  var block: Block = $.getBlock() : The beacon.
+
+event block.beaconOff = io.papermc.paper.event.block.BeaconDeactivatedEvent region : A beacon stops working.
+  var block: Block = $.getBlock() : The beacon.
+
+event inventory.hopperPickup = org.bukkit.event.inventory.InventoryPickupItemEvent cancellable region : A hopper takes an item off the ground.
+  var inventory: Inventory = $.getInventory() : The hopper.
+  var itemEntity: Item = $.getItem() : The item.
+
+# ------------------------------------------------------------------ loot, chunks, worlds
+
+event loot.generate = org.bukkit.event.world.LootGenerateEvent cancellable region : A loot table fills a chest, or gives a fishing catch or similar.
+  var world: World = $.getWorld() : The world.
+  var table: string = $.getLootTable().getKey().asString() : The loot table's key.
+  var entity: Entity? = $.getEntity() : Who opened the chest, or null.
+  prop loot: List<ItemStack> rw : The items.
+    get: new ArrayList<Object>($.getLoot())
+    set: MoreEvents.setLoot($, v)
+  prop location: Location? : The place, or null.
+    get: $.getLootContext().getLocation()
+  ex: event loot.generate {\n    if table == "minecraft:chests/simple_dungeon" {\n        let loot = event.loot\n        loot.add(ItemStack(Material.DIAMOND))\n        event.loot = loot\n    }\n}
+
+event chunk.populate = org.bukkit.event.world.ChunkPopulateEvent region : A new chunk got its trees, ores and structures.
+  var chunk: Chunk = $.getChunk() : The chunk.
+
+event chunk.entitiesLoad = org.bukkit.event.world.EntitiesLoadEvent region : The entities of a chunk are loaded (a little after the chunk).
+  var chunk: Chunk = $.getChunk() : The chunk.
+  var entities: List<Entity> = new ArrayList<Object>($.getEntities()) : The entities.
+
+event world.save = org.bukkit.event.world.WorldSaveEvent global : A world is saved.
+  var world: World = $.getWorld() : The world.
+
+event world.spawnChange = org.bukkit.event.world.SpawnChangeEvent global : A world's spawn moves.
+  var world: World = $.getWorld() : The world.
+  var from: Location = $.getPreviousLocation() : The old spawn.
+
+event world.gameRuleChange = io.papermc.paper.event.world.WorldGameRuleChangeEvent cancellable global : A game rule changes.
+  var world: World = $.getWorld() : The world.
+  var sender: CommandSender? = $.getCommandSender() : Who changed it, or null.
+  var rule: string = $.getGameRule().getKey().asString() : The rule's key.
+  prop value: string rw : The new value.
+    get: $.getValue()
+    set: $.setValue(v)
+
+event world.difficultyChange = io.papermc.paper.event.world.WorldDifficultyChangeEvent global : A world's difficulty changes.
+  var world: World = $.getWorld() : The world.
+  var difficulty: Difficulty = $.getDifficulty() : The new difficulty.
+
+event world.borderChange = io.papermc.paper.event.world.border.WorldBorderBoundsChangeEvent cancellable global : A world border starts to change its size.
+  var world: World = $.getWorld() : The world.
+  var oldSize: double = $.getOldSize() : The size before.
+  prop newSize: double rw : The size after.
+    get: $.getNewSize()
+    set: $.setNewSize(Math.max(1, v))
+  prop duration: Duration rw : How long it takes; 0 for at once.
+    get: $.getDurationTicks() * 50L
+    set: $.setDurationTicks(Ticks.of(v))
+
+event world.borderChanged = io.papermc.paper.event.world.border.WorldBorderBoundsChangeFinishEvent global : A world border reached its new size.
+  var world: World = $.getWorld() : The world.
+  var size: double = $.getNewSize() : The size.
+
+event world.gameEvent = org.bukkit.event.world.GenericGameEvent cancellable region : Something happens that sculk sensors can notice. Fires very often.
+  var location: Location = $.getLocation() : The place.
+  var entity: Entity? = $.getEntity() : Who did it, or null.
+  var type: string = $.getEvent().getKey().asString() : What happened, e.g. minecraft:step, minecraft:block_place.
+
+# ------------------------------------------------------------------ raids
+
+event raid.trigger = org.bukkit.event.raid.RaidTriggerEvent cancellable region : A player starts a raid.
+  var player: Player = $.getPlayer() : The player.
+  var location: Location = $.getRaid().getLocation() : The center of the raid.
+
+event raid.wave = org.bukkit.event.raid.RaidSpawnWaveEvent region : A wave of a raid appears.
+  var location: Location = $.getRaid().getLocation() : The center of the raid.
+  var raiders: List<Raider> = new ArrayList<Object>($.getRaiders()) : The mobs.
+
+event raid.finish = org.bukkit.event.raid.RaidFinishEvent region : A raid ends with a winner.
+  var location: Location = $.getRaid().getLocation() : The center of the raid.
+  var winners: List<Player> = new ArrayList<Object>($.getWinners()) : The players who won; empty if the raiders did.
+
+event raid.stop = org.bukkit.event.raid.RaidStopEvent region : A raid is over, won or not.
+  var location: Location = $.getRaid().getLocation() : The center of the raid.
+  var reason: string = Texts.enumText($.getReason()) : peace, timeout, finished, unspawnable or not_in_village.
+
+# ------------------------------------------------------------------ regions of WorldGuard, GriefPrevention and Residence
+
+event region.enter = dev.tachyonscript.platform.paper.integration.event.RegionEnterEvent cancellable entity : A player is about to enter a region; cancelling keeps them out. On Folia a teleport counts when the player next moves.
+  var player: Player = $.getPlayer() : The player.
+  var region: Region = $.region() : The region.
+  var from: Location = $.from() : Where the player is.
+  var to: Location = $.to() : Where the player goes.
+  ex: event region.enter {\n    if region.id == "vip" && !player.hasPermission("region.vip") {\n        event.cancel()\n        player.actionBar("<red>This area is for VIPs.")\n    }\n}
+
+event region.leave = dev.tachyonscript.platform.paper.integration.event.RegionLeaveEvent cancellable entity : A player is about to leave a region; cancelling keeps them in.
+  var player: Player = $.getPlayer() : The player.
+  var region: Region = $.region() : The region.
+  var from: Location = $.from() : Where the player is.
+  var to: Location = $.to() : Where the player goes.
+
+# ------------------------------------------------------------------ server
+
+event server.unknownCommand = org.bukkit.event.command.UnknownCommandEvent global : Someone runs a command that does not exist.
+  var sender: CommandSender = $.getSender() : Who ran it.
+  var command: string = $.getCommandLine() : The command line, without the slash.
+  prop message: Component? rw : The answer; null for none.
+    get: $.message()
+    set: $.message(v)
+  ex: event server.unknownCommand {\n    event.message = "<red>Unknown command. Try <yellow>/help</yellow>."\n}
+
+event server.load = org.bukkit.event.server.ServerLoadEvent global : The server finished starting, with every plugin enabled.
+  var reload: bool = $.getType() == org.bukkit.event.server.ServerLoadEvent.LoadType.RELOAD : Whether it was a /reload.
+
+event server.broadcast = org.bukkit.event.server.BroadcastMessageEvent cancellable async : A message is sent to everyone. May run off the server thread.
+  prop message: Component rw : The message.
+    get: $.message()
+    set: $.message(v)
+
+event server.whitelistToggle = com.destroystokyo.paper.event.server.WhitelistToggleEvent global : The whitelist is turned on or off.
+  var enabled: bool = $.isEnabled() : Whether it is on now.
+
+event server.resourcesReload = io.papermc.paper.event.server.ServerResourcesReloadedEvent global : Data packs were reloaded.
+  var cause: string = Texts.enumText($.getCause()) : command or plugin.

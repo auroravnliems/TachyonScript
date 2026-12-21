@@ -321,6 +321,49 @@ class EngineFeaturesTest {
         assertEquals(List.of(), errors());
     }
 
+    @Test
+    void suggestAnnotationsCompleteWithTheScriptsOwnValues() {
+        scripts.put("warps.tys", """
+                var warps = {"spawn": 1, "Shop": 2, "mine": 3}
+                @suggest(name, warps.keys)
+                @suggest(mode, arguments[0] == "mine" ? ["deep", "top"] : [input + "!"])
+                command warp(name: string, mode: string = "", count: int = 1) { }
+                @suggest(text, [player.name, "{arguments.size}"])
+                @playerOnly
+                command say(text: string...) { }
+                @suggest(what, [arguments[7]])
+                command broken(what: string) { }
+                """);
+        load();
+        Fakes.Player steve = platform.join("Steve");
+        assertEquals(List.of("spawn", "Shop"), platform.complete(steve, "warp S"));
+        assertEquals(List.of("deep", "top"), platform.complete(steve, "warp mine "));
+        assertEquals(List.of("to!"), platform.complete(steve, "warp spawn to"));
+        assertEquals(List.of("Steve", "2"), platform.complete(steve, "say a b "));
+        assertEquals(List.of(), platform.complete(platform.console(), "say "));
+        assertEquals(List.of(), errors());
+        assertEquals(List.of(), platform.complete(steve, "broken "));
+        assertEquals(1, errors().size(), () -> "" + errors());
+    }
+
+    @Test
+    void wrongSuggestAnnotationsAreCompileErrors() {
+        scripts.put("bad.tys", """
+                @suggest(nme, ["a"])
+                @suggest(name, 5)
+                @suggest(name)
+                command one(name: string) { }
+                @suggest(name, ["a"])
+                @suggest(name, ["b"])
+                command two(name: string) { }
+                """);
+        List<String> messages = engine.load(scripts).diagnostics().stream().map(diagnostic -> diagnostic.message()).toList();
+        assertEquals(4, messages.size(), messages::toString);
+        assertTrue(messages.get(0).contains("no parameter 'nme'"), messages::toString);
+        assertTrue(messages.get(2).startsWith("@suggest needs a parameter and a list"), messages::toString);
+        assertTrue(messages.get(3).startsWith("Duplicate @suggest"), messages::toString);
+    }
+
     // ---------------------------------------------------------------- saved variables
 
     @Test

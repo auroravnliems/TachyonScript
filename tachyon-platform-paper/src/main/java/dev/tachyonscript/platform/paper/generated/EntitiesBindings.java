@@ -9,22 +9,32 @@ import dev.tachyonscript.api.registry.Bindings;
 import dev.tachyonscript.platform.paper.PaperContext;
 import dev.tachyonscript.stdlib.generated.EntitiesApi;
 import dev.tachyonscript.platform.paper.lib.Bars;
+import dev.tachyonscript.platform.paper.lib.BlockStates;
 import dev.tachyonscript.platform.paper.lib.Blocks;
 import dev.tachyonscript.platform.paper.lib.Content;
 import dev.tachyonscript.platform.paper.lib.Effects;
 import dev.tachyonscript.platform.paper.lib.Entities;
 import dev.tachyonscript.platform.paper.lib.Extensions;
+import dev.tachyonscript.platform.paper.lib.Feedback;
+import dev.tachyonscript.platform.paper.lib.ItemData;
 import dev.tachyonscript.platform.paper.lib.Items;
+import dev.tachyonscript.platform.paper.lib.Loot;
 import dev.tachyonscript.platform.paper.lib.MenuClick;
+import dev.tachyonscript.platform.paper.lib.Mobs;
+import dev.tachyonscript.platform.paper.lib.Modern;
+import dev.tachyonscript.platform.paper.lib.MoreEvents;
 import dev.tachyonscript.platform.paper.lib.Mythic;
 import dev.tachyonscript.platform.paper.lib.Packets;
 import dev.tachyonscript.platform.paper.lib.Papi;
 import dev.tachyonscript.platform.paper.lib.Players;
+import dev.tachyonscript.platform.paper.lib.Recipes;
+import dev.tachyonscript.platform.paper.lib.Regions;
 import dev.tachyonscript.platform.paper.lib.Screens;
 import dev.tachyonscript.platform.paper.lib.ScriptMenu;
 import dev.tachyonscript.platform.paper.lib.ServerInfo;
 import dev.tachyonscript.platform.paper.lib.Sidebar;
 import dev.tachyonscript.platform.paper.lib.Tags;
+import dev.tachyonscript.platform.paper.lib.Terrain;
 import dev.tachyonscript.platform.paper.lib.Texts;
 import dev.tachyonscript.platform.paper.lib.Ticks;
 import dev.tachyonscript.platform.paper.lib.Vault;
@@ -470,17 +480,22 @@ public final class EntitiesBindings {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             return self.isSwimming();
         });
-        // 03-entities.api:153
+        b.bindSetter(EntitiesApi.LIVING_ENTITY_SWIMMING, a -> {
+            org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
+            boolean v = a.getBool(1);
+            ctx.forEntity(self, () -> self.setSwimming(v));
+        });
+        // 03-entities.api:154
         b.bindGetter(EntitiesApi.LIVING_ENTITY_CLIMBING, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             return self.isClimbing();
         });
-        // 03-entities.api:155
+        // 03-entities.api:156
         b.bindGetter(EntitiesApi.LIVING_ENTITY_SLEEPING, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             return self.isSleeping();
         });
-        // 03-entities.api:157
+        // 03-entities.api:158
         b.bindGetter(EntitiesApi.LIVING_ENTITY_ARROWS_IN_BODY, (NativeFunction.OfInt) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             return self.getArrowsInBody();
@@ -490,7 +505,7 @@ public final class EntitiesBindings {
             int v = a.getInt(1);
             ctx.forEntity(self, () -> self.setArrowsInBody(Math.max(0, v)));
         });
-        // 03-entities.api:160
+        // 03-entities.api:161
         b.bindGetter(EntitiesApi.LIVING_ENTITY_HELMET, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             return Entities.equipment(self, org.bukkit.inventory.EquipmentSlot.HEAD);
@@ -500,7 +515,7 @@ public final class EntitiesBindings {
             org.bukkit.inventory.ItemStack v = (org.bukkit.inventory.ItemStack) a.getRef(1);
             ctx.forEntity(self, () -> Entities.setEquipment(self, org.bukkit.inventory.EquipmentSlot.HEAD, v));
         });
-        // 03-entities.api:163
+        // 03-entities.api:164
         b.bindGetter(EntitiesApi.LIVING_ENTITY_CHESTPLATE, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             return Entities.equipment(self, org.bukkit.inventory.EquipmentSlot.CHEST);
@@ -510,7 +525,7 @@ public final class EntitiesBindings {
             org.bukkit.inventory.ItemStack v = (org.bukkit.inventory.ItemStack) a.getRef(1);
             ctx.forEntity(self, () -> Entities.setEquipment(self, org.bukkit.inventory.EquipmentSlot.CHEST, v));
         });
-        // 03-entities.api:166
+        // 03-entities.api:167
         b.bindGetter(EntitiesApi.LIVING_ENTITY_LEGGINGS, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             return Entities.equipment(self, org.bukkit.inventory.EquipmentSlot.LEGS);
@@ -520,7 +535,7 @@ public final class EntitiesBindings {
             org.bukkit.inventory.ItemStack v = (org.bukkit.inventory.ItemStack) a.getRef(1);
             ctx.forEntity(self, () -> Entities.setEquipment(self, org.bukkit.inventory.EquipmentSlot.LEGS, v));
         });
-        // 03-entities.api:169
+        // 03-entities.api:170
         b.bindGetter(EntitiesApi.LIVING_ENTITY_BOOTS, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             return Entities.equipment(self, org.bukkit.inventory.EquipmentSlot.FEET);
@@ -530,7 +545,7 @@ public final class EntitiesBindings {
             org.bukkit.inventory.ItemStack v = (org.bukkit.inventory.ItemStack) a.getRef(1);
             ctx.forEntity(self, () -> Entities.setEquipment(self, org.bukkit.inventory.EquipmentSlot.FEET, v));
         });
-        // 03-entities.api:172
+        // 03-entities.api:173
         b.bindGetter(EntitiesApi.LIVING_ENTITY_MAIN_HAND, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             return Entities.equipment(self, org.bukkit.inventory.EquipmentSlot.HAND);
@@ -540,7 +555,7 @@ public final class EntitiesBindings {
             org.bukkit.inventory.ItemStack v = (org.bukkit.inventory.ItemStack) a.getRef(1);
             ctx.forEntity(self, () -> Entities.setEquipment(self, org.bukkit.inventory.EquipmentSlot.HAND, v));
         });
-        // 03-entities.api:176
+        // 03-entities.api:177
         b.bindGetter(EntitiesApi.LIVING_ENTITY_OFF_HAND, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             return Entities.equipment(self, org.bukkit.inventory.EquipmentSlot.OFF_HAND);
@@ -550,50 +565,50 @@ public final class EntitiesBindings {
             org.bukkit.inventory.ItemStack v = (org.bukkit.inventory.ItemStack) a.getRef(1);
             ctx.forEntity(self, () -> Entities.setEquipment(self, org.bukkit.inventory.EquipmentSlot.OFF_HAND, v));
         });
-        // 03-entities.api:179
+        // 03-entities.api:180
         b.bind(EntitiesApi.LIVING_ENTITY_EQUIPMENT, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.inventory.EquipmentSlot slot = (org.bukkit.inventory.EquipmentSlot) a.getRef(1);
             return Entities.equipment(self, slot);
         });
-        // 03-entities.api:181
+        // 03-entities.api:182
         b.bind(EntitiesApi.LIVING_ENTITY_SET_EQUIPMENT, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.inventory.EquipmentSlot slot = (org.bukkit.inventory.EquipmentSlot) a.getRef(1);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(2);
             ctx.forEntity(self, () -> Entities.setEquipment(self, slot, item));
         });
-        // 03-entities.api:183
+        // 03-entities.api:184
         b.bind(EntitiesApi.LIVING_ENTITY_HEAL, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             double amount = a.getDouble(1);
             ctx.forEntity(self, () -> self.setHealth(Math.min(Entities.maxHealth(self), self.getHealth() + Math.max(0, amount))));
         });
-        // 03-entities.api:185
+        // 03-entities.api:186
         b.bind(EntitiesApi.LIVING_ENTITY_DAMAGE, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             double amount = a.getDouble(1);
             ctx.forEntity(self, () -> self.damage(amount));
         });
-        // 03-entities.api:187
+        // 03-entities.api:188
         b.bind(EntitiesApi.LIVING_ENTITY_DAMAGE_2, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             double amount = a.getDouble(1);
             org.bukkit.entity.Entity source = (org.bukkit.entity.Entity) a.getRef(2);
             ctx.forEntity(self, () -> self.damage(amount, source));
         });
-        // 03-entities.api:189
+        // 03-entities.api:190
         b.bind(EntitiesApi.LIVING_ENTITY_KILL, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             ctx.forEntity(self, () -> self.setHealth(0));
         });
-        // 03-entities.api:191
+        // 03-entities.api:192
         b.bind(EntitiesApi.LIVING_ENTITY_ADD_POTION_EFFECT, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.potion.PotionEffect effect = (org.bukkit.potion.PotionEffect) a.getRef(1);
             ctx.forEntity(self, () -> self.addPotionEffect(effect));
         });
-        // 03-entities.api:193
+        // 03-entities.api:194
         b.bind(EntitiesApi.LIVING_ENTITY_ADD_POTION_EFFECT_2, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.potion.PotionEffectType type = (org.bukkit.potion.PotionEffectType) a.getRef(1);
@@ -601,78 +616,78 @@ public final class EntitiesBindings {
             int level = a.getInt(3);
             ctx.forEntity(self, () -> self.addPotionEffect(Effects.of(type, duration, level)));
         });
-        // 03-entities.api:196
+        // 03-entities.api:197
         b.bind(EntitiesApi.LIVING_ENTITY_REMOVE_POTION_EFFECT, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.potion.PotionEffectType type = (org.bukkit.potion.PotionEffectType) a.getRef(1);
             ctx.forEntity(self, () -> self.removePotionEffect(type));
         });
-        // 03-entities.api:198
+        // 03-entities.api:199
         b.bind(EntitiesApi.LIVING_ENTITY_HAS_POTION_EFFECT, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.potion.PotionEffectType type = (org.bukkit.potion.PotionEffectType) a.getRef(1);
             return self.hasPotionEffect(type);
         });
-        // 03-entities.api:200
+        // 03-entities.api:201
         b.bind(EntitiesApi.LIVING_ENTITY_POTION_EFFECT, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.potion.PotionEffectType type = (org.bukkit.potion.PotionEffectType) a.getRef(1);
             return self.getPotionEffect(type);
         });
-        // 03-entities.api:202
+        // 03-entities.api:203
         b.bind(EntitiesApi.LIVING_ENTITY_CLEAR_POTION_EFFECTS, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             ctx.forEntity(self, () -> self.clearActivePotionEffects());
         });
-        // 03-entities.api:204
+        // 03-entities.api:205
         b.bind(EntitiesApi.LIVING_ENTITY_ATTRIBUTE, (NativeFunction.OfDouble) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.attribute.Attribute attribute = (org.bukkit.attribute.Attribute) a.getRef(1);
             return Entities.attribute(self, attribute);
         });
-        // 03-entities.api:206
+        // 03-entities.api:207
         b.bind(EntitiesApi.LIVING_ENTITY_ATTRIBUTE_BASE, (NativeFunction.OfDouble) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.attribute.Attribute attribute = (org.bukkit.attribute.Attribute) a.getRef(1);
             return Entities.attributeBase(self, attribute);
         });
-        // 03-entities.api:208
+        // 03-entities.api:209
         b.bind(EntitiesApi.LIVING_ENTITY_SET_ATTRIBUTE_BASE, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.attribute.Attribute attribute = (org.bukkit.attribute.Attribute) a.getRef(1);
             double value = a.getDouble(2);
             ctx.forEntity(self, () -> Entities.setAttributeBase(self, attribute, value));
         });
-        // 03-entities.api:211
+        // 03-entities.api:212
         b.bind(EntitiesApi.LIVING_ENTITY_HAS_LINE_OF_SIGHT, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.entity.Entity other = (org.bukkit.entity.Entity) a.getRef(1);
             return self.hasLineOfSight(other);
         });
-        // 03-entities.api:213
+        // 03-entities.api:214
         b.bind(EntitiesApi.LIVING_ENTITY_TARGET_BLOCK, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             int maxDistance = a.getInt(1);
             return self.getTargetBlockExact(Math.max(1, maxDistance));
         });
-        // 03-entities.api:215
+        // 03-entities.api:216
         b.bind(EntitiesApi.LIVING_ENTITY_TARGET_ENTITY, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             int maxDistance = a.getInt(1);
             return self.getTargetEntity(Math.max(1, maxDistance));
         });
-        // 03-entities.api:217
+        // 03-entities.api:218
         b.bind(EntitiesApi.LIVING_ENTITY_SWING_MAIN_HAND, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             ctx.forEntity(self, () -> self.swingMainHand());
         });
-        // 03-entities.api:219
+        // 03-entities.api:220
         b.bind(EntitiesApi.LIVING_ENTITY_LAUNCH_PROJECTILE, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.LivingEntity self = (org.bukkit.entity.LivingEntity) a.getRef(0);
             org.bukkit.entity.EntityType type = (org.bukkit.entity.EntityType) a.getRef(1);
             return ctx.callEntity(self, () -> Entities.launch(self, type));
         });
-        // 03-entities.api:224
+        // 03-entities.api:225
         b.bindGetter(EntitiesApi.MOB_TARGET, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Mob self = (org.bukkit.entity.Mob) a.getRef(0);
             return self.getTarget();
@@ -682,7 +697,7 @@ public final class EntitiesBindings {
             org.bukkit.entity.LivingEntity v = (org.bukkit.entity.LivingEntity) a.getRef(1);
             ctx.forEntity(self, () -> self.setTarget(v));
         });
-        // 03-entities.api:227
+        // 03-entities.api:228
         b.bindGetter(EntitiesApi.MOB_AWARE, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Mob self = (org.bukkit.entity.Mob) a.getRef(0);
             return self.isAware();
@@ -692,31 +707,31 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setAware(v));
         });
-        // 03-entities.api:230
+        // 03-entities.api:231
         b.bind(EntitiesApi.MOB_MOVE_TO, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Mob self = (org.bukkit.entity.Mob) a.getRef(0);
             org.bukkit.Location destination = (org.bukkit.Location) a.getRef(1);
             return ctx.callEntity(self, () -> self.getPathfinder().moveTo(destination));
         });
-        // 03-entities.api:232
+        // 03-entities.api:233
         b.bind(EntitiesApi.MOB_MOVE_TO_2, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Mob self = (org.bukkit.entity.Mob) a.getRef(0);
             org.bukkit.Location destination = (org.bukkit.Location) a.getRef(1);
             double speed = a.getDouble(2);
             return ctx.callEntity(self, () -> self.getPathfinder().moveTo(destination, speed));
         });
-        // 03-entities.api:234
+        // 03-entities.api:235
         b.bind(EntitiesApi.MOB_STOP_MOVING, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Mob self = (org.bukkit.entity.Mob) a.getRef(0);
             ctx.forEntity(self, () -> self.getPathfinder().stopPathfinding());
         });
-        // 03-entities.api:236
+        // 03-entities.api:237
         b.bind(EntitiesApi.MOB_LOOK_AT, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Mob self = (org.bukkit.entity.Mob) a.getRef(0);
             org.bukkit.Location location = (org.bukkit.Location) a.getRef(1);
             ctx.forEntity(self, () -> self.lookAt(location));
         });
-        // 03-entities.api:238
+        // 03-entities.api:239
         b.bindGetter(EntitiesApi.AGEABLE_BABY, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Ageable self = (org.bukkit.entity.Ageable) a.getRef(0);
             return !self.isAdult();
@@ -726,7 +741,7 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> { if (v) { self.setBaby(); } else { self.setAdult(); } });
         });
-        // 03-entities.api:241
+        // 03-entities.api:242
         b.bindGetter(EntitiesApi.AGEABLE_AGE, (NativeFunction.OfInt) a -> {
             org.bukkit.entity.Ageable self = (org.bukkit.entity.Ageable) a.getRef(0);
             return self.getAge();
@@ -736,18 +751,18 @@ public final class EntitiesBindings {
             int v = a.getInt(1);
             ctx.forEntity(self, () -> self.setAge(v));
         });
-        // 03-entities.api:244
+        // 03-entities.api:245
         b.bindGetter(EntitiesApi.ANIMALS_LOVE_MODE, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Animals self = (org.bukkit.entity.Animals) a.getRef(0);
             return self.isLoveMode();
         });
-        // 03-entities.api:246
+        // 03-entities.api:247
         b.bind(EntitiesApi.ANIMALS_SET_LOVE_MODE_TICKS, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Animals self = (org.bukkit.entity.Animals) a.getRef(0);
             int ticks = a.getInt(1);
             ctx.forEntity(self, () -> self.setLoveModeTicks(Math.max(0, ticks)));
         });
-        // 03-entities.api:248
+        // 03-entities.api:249
         b.bindGetter(EntitiesApi.TAMEABLE_TAMED, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Tameable self = (org.bukkit.entity.Tameable) a.getRef(0);
             return self.isTamed();
@@ -757,18 +772,18 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setTamed(v));
         });
-        // 03-entities.api:251
+        // 03-entities.api:252
         b.bindGetter(EntitiesApi.TAMEABLE_OWNER, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Tameable self = (org.bukkit.entity.Tameable) a.getRef(0);
             return Entities.owner(self);
         });
-        // 03-entities.api:253
+        // 03-entities.api:254
         b.bind(EntitiesApi.TAMEABLE_SET_OWNER, (NativeFunction.OfVoid) a -> {
             org.bukkit.entity.Tameable self = (org.bukkit.entity.Tameable) a.getRef(0);
             org.bukkit.entity.Player owner = (org.bukkit.entity.Player) a.getRef(1);
             ctx.forEntity(self, () -> self.setOwner(owner));
         });
-        // 03-entities.api:258
+        // 03-entities.api:259
         b.bindGetter(EntitiesApi.ITEM_ITEM_STACK, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Item self = (org.bukkit.entity.Item) a.getRef(0);
             return self.getItemStack();
@@ -778,7 +793,7 @@ public final class EntitiesBindings {
             org.bukkit.inventory.ItemStack v = (org.bukkit.inventory.ItemStack) a.getRef(1);
             ctx.forEntity(self, () -> self.setItemStack(v));
         });
-        // 03-entities.api:261
+        // 03-entities.api:262
         b.bindGetter(EntitiesApi.ITEM_PICKUP_DELAY, (NativeFunction.OfInt) a -> {
             org.bukkit.entity.Item self = (org.bukkit.entity.Item) a.getRef(0);
             return self.getPickupDelay();
@@ -788,7 +803,7 @@ public final class EntitiesBindings {
             int v = a.getInt(1);
             ctx.forEntity(self, () -> self.setPickupDelay(Math.max(0, v)));
         });
-        // 03-entities.api:264
+        // 03-entities.api:265
         b.bindGetter(EntitiesApi.ITEM_UNLIMITED_LIFETIME, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.Item self = (org.bukkit.entity.Item) a.getRef(0);
             return self.isUnlimitedLifetime();
@@ -798,17 +813,17 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setUnlimitedLifetime(v));
         });
-        // 03-entities.api:267
+        // 03-entities.api:268
         b.bindGetter(EntitiesApi.ITEM_THROWER, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Item self = (org.bukkit.entity.Item) a.getRef(0);
             return self.getThrower();
         });
-        // 03-entities.api:269
+        // 03-entities.api:270
         b.bindGetter(EntitiesApi.PROJECTILE_SHOOTER, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.Projectile self = (org.bukkit.entity.Projectile) a.getRef(0);
             return self.getShooter() instanceof Entity shooter ? shooter : null;
         });
-        // 03-entities.api:271
+        // 03-entities.api:272
         b.bindGetter(EntitiesApi.EXPERIENCE_ORB_EXPERIENCE, (NativeFunction.OfInt) a -> {
             org.bukkit.entity.ExperienceOrb self = (org.bukkit.entity.ExperienceOrb) a.getRef(0);
             return self.getExperience();
@@ -818,12 +833,12 @@ public final class EntitiesBindings {
             int v = a.getInt(1);
             ctx.forEntity(self, () -> self.setExperience(Math.max(0, v)));
         });
-        // 03-entities.api:274
+        // 03-entities.api:275
         b.bindGetter(EntitiesApi.FALLING_BLOCK_MATERIAL, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.FallingBlock self = (org.bukkit.entity.FallingBlock) a.getRef(0);
             return self.getBlockData().getMaterial();
         });
-        // 03-entities.api:276
+        // 03-entities.api:277
         b.bindGetter(EntitiesApi.FALLING_BLOCK_DROP_ITEM, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.FallingBlock self = (org.bukkit.entity.FallingBlock) a.getRef(0);
             return self.getDropItem();
@@ -833,7 +848,7 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setDropItem(v));
         });
-        // 03-entities.api:279
+        // 03-entities.api:280
         b.bindGetter(EntitiesApi.TNTPRIMED_FUSE_TICKS, (NativeFunction.OfInt) a -> {
             org.bukkit.entity.TNTPrimed self = (org.bukkit.entity.TNTPrimed) a.getRef(0);
             return self.getFuseTicks();
@@ -843,7 +858,7 @@ public final class EntitiesBindings {
             int v = a.getInt(1);
             ctx.forEntity(self, () -> self.setFuseTicks(Math.max(0, v)));
         });
-        // 03-entities.api:282
+        // 03-entities.api:283
         b.bindGetter(EntitiesApi.TNTPRIMED_YIELD, (NativeFunction.OfDouble) a -> {
             org.bukkit.entity.TNTPrimed self = (org.bukkit.entity.TNTPrimed) a.getRef(0);
             return self.getYield();
@@ -853,7 +868,7 @@ public final class EntitiesBindings {
             double v = a.getDouble(1);
             ctx.forEntity(self, () -> self.setYield((float) Math.max(0, v)));
         });
-        // 03-entities.api:285
+        // 03-entities.api:286
         b.bindGetter(EntitiesApi.ARMOR_STAND_SMALL, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.ArmorStand self = (org.bukkit.entity.ArmorStand) a.getRef(0);
             return self.isSmall();
@@ -863,7 +878,7 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setSmall(v));
         });
-        // 03-entities.api:288
+        // 03-entities.api:289
         b.bindGetter(EntitiesApi.ARMOR_STAND_ARMS, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.ArmorStand self = (org.bukkit.entity.ArmorStand) a.getRef(0);
             return self.hasArms();
@@ -873,7 +888,7 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setArms(v));
         });
-        // 03-entities.api:291
+        // 03-entities.api:292
         b.bindGetter(EntitiesApi.ARMOR_STAND_BASE_PLATE, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.ArmorStand self = (org.bukkit.entity.ArmorStand) a.getRef(0);
             return self.hasBasePlate();
@@ -883,7 +898,7 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setBasePlate(v));
         });
-        // 03-entities.api:294
+        // 03-entities.api:295
         b.bindGetter(EntitiesApi.ARMOR_STAND_MARKER, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.ArmorStand self = (org.bukkit.entity.ArmorStand) a.getRef(0);
             return self.isMarker();
@@ -893,7 +908,7 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setMarker(v));
         });
-        // 03-entities.api:297
+        // 03-entities.api:298
         b.bindGetter(EntitiesApi.TEXT_DISPLAY_TEXT, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.TextDisplay self = (org.bukkit.entity.TextDisplay) a.getRef(0);
             return self.text();
@@ -903,7 +918,7 @@ public final class EntitiesBindings {
             net.kyori.adventure.text.Component v = (net.kyori.adventure.text.Component) a.getRef(1);
             ctx.forEntity(self, () -> self.text(v));
         });
-        // 03-entities.api:300
+        // 03-entities.api:301
         b.bindGetter(EntitiesApi.TEXT_DISPLAY_LINE_WIDTH, (NativeFunction.OfInt) a -> {
             org.bukkit.entity.TextDisplay self = (org.bukkit.entity.TextDisplay) a.getRef(0);
             return self.getLineWidth();
@@ -913,7 +928,7 @@ public final class EntitiesBindings {
             int v = a.getInt(1);
             ctx.forEntity(self, () -> self.setLineWidth(Math.max(1, v)));
         });
-        // 03-entities.api:303
+        // 03-entities.api:304
         b.bindGetter(EntitiesApi.TEXT_DISPLAY_SHADOWED, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.TextDisplay self = (org.bukkit.entity.TextDisplay) a.getRef(0);
             return self.isShadowed();
@@ -923,7 +938,7 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setShadowed(v));
         });
-        // 03-entities.api:306
+        // 03-entities.api:307
         b.bindGetter(EntitiesApi.TEXT_DISPLAY_SEE_THROUGH, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.TextDisplay self = (org.bukkit.entity.TextDisplay) a.getRef(0);
             return self.isSeeThrough();
@@ -933,7 +948,7 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setSeeThrough(v));
         });
-        // 03-entities.api:309
+        // 03-entities.api:310
         b.bindGetter(EntitiesApi.TEXT_DISPLAY_BACKGROUND, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.TextDisplay self = (org.bukkit.entity.TextDisplay) a.getRef(0);
             return self.getBackgroundColor();
@@ -943,7 +958,7 @@ public final class EntitiesBindings {
             org.bukkit.Color v = (org.bukkit.Color) a.getRef(1);
             ctx.forEntity(self, () -> self.setBackgroundColor(v));
         });
-        // 03-entities.api:312
+        // 03-entities.api:313
         b.bindGetter(EntitiesApi.TEXT_DISPLAY_BILLBOARD, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.TextDisplay self = (org.bukkit.entity.TextDisplay) a.getRef(0);
             return self.getBillboard() == org.bukkit.entity.Display.Billboard.CENTER;
@@ -953,7 +968,7 @@ public final class EntitiesBindings {
             boolean v = a.getBool(1);
             ctx.forEntity(self, () -> self.setBillboard(v ? org.bukkit.entity.Display.Billboard.CENTER : org.bukkit.entity.Display.Billboard.FIXED));
         });
-        // 03-entities.api:315
+        // 03-entities.api:316
         b.bindGetter(EntitiesApi.TEXT_DISPLAY_SCALE, (NativeFunction.OfDouble) a -> {
             org.bukkit.entity.TextDisplay self = (org.bukkit.entity.TextDisplay) a.getRef(0);
             return Entities.scale(self);

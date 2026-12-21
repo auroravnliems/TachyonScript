@@ -13,3 +13,5 @@ rewritten when a decision changes; a new record supersedes the old one.
 | 0005 | [Interpreter frame layout](0005-interpreter-frame-layout.md)        | Accepted |
 | 0006 | [Pre-parsed message templates](0006-message-templates.md)           | Accepted |
 | 0007 | [Transactional reload with immutable generations](0007-transactional-reload.md) | Accepted |
+| 0008 | [Content and packet layers](0008-content-and-packet-layers.md) | Accepted |
+| 0009 | [Parity with Skript in 2.0.0-BETA](0009-skript-parity-2.0.md) (Vietnamese) | Accepted |

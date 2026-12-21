@@ -59,6 +59,32 @@ An argument is optional when it has a default value or a nullable type (`Player?
 | `@cooldownMessage("<red>Wait <remaining>")` | The cooldown message of this command. |
 | `@cooldownBypass("node")` | Senders with this permission have no cooldown. |
 | `@playerOnly` | The console cannot use the command. |
+| `@suggest(name, list)` | What Tab offers for the parameter `name`; see below. |
+
+## Your own Tab suggestions
+
+`@suggest(parameter, list)` replaces what Tab offers for a parameter. The list is worked out
+each time someone presses a key, so it follows your data:
+
+```tys
+persistent var homes: Map<string, Location> = {}
+
+@playerOnly
+@suggest(name, homes.keys)
+command home(name: string) {
+    let target = homes[name]
+    if target == null {
+        player.send("<red>No home named {name}.")
+        return
+    }
+    player.teleport(target)
+}
+```
+
+The expression can use `sender`, `player` (null for the console), `arguments` (the words before
+this one, a `List<string>`) and `input` (what is typed so far). Only suggestions that start with
+`input` are shown. A suggestion is a hint: the player can still type something else, so check the
+value in the command.
 
 ## Sub-commands
 

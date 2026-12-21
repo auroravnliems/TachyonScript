@@ -2,6 +2,7 @@ package dev.tachyonscript.plugin;
 
 import dev.tachyonscript.api.TachyonVersion;
 import dev.tachyonscript.engine.ErrorReporter;
+import dev.tachyonscript.engine.Evaluator;
 import dev.tachyonscript.engine.Generation;
 import dev.tachyonscript.engine.LoadReport;
 import dev.tachyonscript.engine.LoadedScript;
@@ -21,11 +22,13 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.TabCompleter;
+import org.bukkit.entity.Player;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -64,6 +67,7 @@ final class TysCommand implements CommandExecutor, TabCompleter {
         ERRORS("tachyonscript.admin", "", "Show compile errors and runtime errors"),
         PROFILE("tachyonscript.profile", "start|stop|report", "Measure script execution time"),
         DUMP("tachyonscript.debug", "<script> [ir|code]", "Print the compiled form of a script to the console"),
+        EVAL("tachyonscript.eval", "<code>", "Run a line of script code and show its value"),
         STATUS("tachyonscript.admin", "", "Show storage, databases, commands and placeholders"),
         VERSION("tachyonscript.admin", "", "Show version information"),
         SECURITY("tachyonscript.security.admin", "<action> [script|incident]", "Inspect, scan and quarantine scripts");
@@ -76,6 +80,11 @@ final class TysCommand implements CommandExecutor, TabCompleter {
             this.permission = permission;
             this.usage = usage;
             this.description = description;
+        }
+
+        /** Code can do anything the server can, so ops do not get /tys eval by themselves; the console owns the server. */
+        boolean allowed(CommandSender sender) {
+            return sender.hasPermission(permission) || this == EVAL && sender instanceof ConsoleCommandSender;
         }
 
         String label() {
@@ -103,7 +112,7 @@ final class TysCommand implements CommandExecutor, TabCompleter {
                     + (close.isEmpty() ? "" : " Did you mean '" + close.getFirst() + "'?") + " Use /tys help.");
             return true;
         }
-        if (!sender.hasPermission(sub.permission)) {
+        if (!sub.allowed(sender)) {
             error(sender, "You do not have permission to use /tys " + sub.label() + ".");
             return true;
         }
@@ -126,6 +135,7 @@ final class TysCommand implements CommandExecutor, TabCompleter {
             case ERRORS -> errors(sender);
             case PROFILE -> profile(sender, rest);
             case DUMP -> dump(sender, rest);
+            case EVAL -> eval(sender, String.join(" ", rest));
             case STATUS -> status(sender);
             case VERSION -> version(sender);
             case SECURITY -> new SecurityCommands(plugin).execute(sender, rest);
@@ -149,7 +159,7 @@ final class TysCommand implements CommandExecutor, TabCompleter {
         send(sender, Component.text("TachyonScript " + TachyonVersion.RUNTIME, ACCENT));
         boolean any = false;
         for (Sub sub : Sub.values()) {
-            if (sender.hasPermission(sub.permission)) {
+            if (sub.allowed(sender)) {
                 any = true;
                 String usage = "/tys " + sub.label() + (sub.usage.isEmpty() ? "" : " " + sub.usage);
                 send(sender, Component.text("  " + usage, NamedTextColor.WHITE)
@@ -442,6 +452,42 @@ final class TysCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private void eval(CommandSender sender, String code) {
+        if (code.isBlank()) {
+            error(sender, "Usage: /tys eval <code>, for example /tys eval server.onlinePlayers.size");
+            return;
+        }
+        plugin.getLogger().info(sender.getName() + " runs /tys eval: " + code);
+        Evaluator evaluator = plugin.engine().evaluator();
+        Bukkit.getAsyncScheduler().runNow(plugin, compile -> {
+            Evaluator.Prepared prepared = evaluator.prepare(code, sender instanceof Player);
+            if (!prepared.ready()) {
+                DiagnosticRenderer renderer = new DiagnosticRenderer(false, "");
+                prepared.diagnostics().forEach(diagnostic -> error(sender, sender instanceof Player ? diagnostic.message()
+                        : renderer.renderCompact(diagnostic)));
+                prepared.problems().forEach(problem -> error(sender, problem));
+                return;
+            }
+            Runnable run = () -> {
+                Evaluator.Outcome outcome = evaluator.run(prepared, sender);
+                if (outcome.failed()) {
+                    error(sender, outcome.value());
+                } else if (outcome.type() == null) {
+                    info(sender, "Done.");
+                } else {
+                    send(sender, Component.text(outcome.type() + ": ", NamedTextColor.GRAY)
+                            .append(Component.text(outcome.value(), NamedTextColor.WHITE)));
+                }
+            };
+            // A player's line may touch the player, whom only their own thread may touch on Folia.
+            if (sender instanceof Player player) {
+                player.getScheduler().run(plugin, task -> run.run(), null);
+            } else {
+                Bukkit.getGlobalRegionScheduler().run(plugin, task -> run.run());
+            }
+        });
+    }
+
     private void status(CommandSender sender) {
         ScriptEngine engine = plugin.engine();
         send(sender, Component.text("TachyonScript status", ACCENT));
@@ -480,14 +526,14 @@ final class TysCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             List<String> names = new ArrayList<>();
             for (Sub sub : Sub.values()) {
-                if (sender.hasPermission(sub.permission)) {
+                if (sub.allowed(sender)) {
                     names.add(sub.label());
                 }
             }
             return matching(names, args[0]);
         }
         Sub sub = find(args[0]);
-        if (sub == null || !sender.hasPermission(sub.permission) || plugin.engine() == null) {
+        if (sub == null || !sub.allowed(sender) || plugin.engine() == null) {
             return List.of();
         }
         if (sub == Sub.SECURITY) return new SecurityCommands(plugin).complete(Arrays.copyOfRange(args, 1, args.length));

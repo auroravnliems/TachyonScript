@@ -533,9 +533,699 @@ public final class GeneratedTypes {
     // 13-integrations.api:154
     public static final ClassType PACKET_SUBSCRIPTION = ClassType.builder("PacketSubscription")
             .documentation(new Documentation("A packet handler registered by a script.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:4
+    public static final ClassType VILLAGER_PROFESSION = ClassType.builder("VillagerProfession").keyed()
+            .documentation(new Documentation("A villager's job: VillagerProfession.FARMER, VillagerProfession.LIBRARIAN, ...", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:5
+    public static final ClassType POSE = ClassType.builder("Pose").keyed()
+            .documentation(new Documentation("A body pose: Pose.STANDING, Pose.SLEEPING, Pose.SITTING, ...", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:7
+    public static final ClassType WATER_MOB = ClassType.builder("WaterMob").supertypes(MOB)
+            .documentation(new Documentation("A mob living in water.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:8
+    public static final ClassType ABSTRACT_VILLAGER = ClassType.builder("AbstractVillager").supertypes(AGEABLE)
+            .documentation(new Documentation("A villager or a wandering trader.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:9
+    public static final ClassType VILLAGER = ClassType.builder("Villager").supertypes(ABSTRACT_VILLAGER)
+            .documentation(new Documentation("A villager with a job, a level and trades.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:10
+    public static final ClassType WANDERING_TRADER = ClassType.builder("WanderingTrader").supertypes(ABSTRACT_VILLAGER)
+            .documentation(new Documentation("A wandering trader.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:11
+    public static final ClassType CREEPER = ClassType.builder("Creeper").supertypes(MONSTER)
+            .documentation(new Documentation("A creeper.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:12
+    public static final ClassType ENDERMAN = ClassType.builder("Enderman").supertypes(MONSTER)
+            .documentation(new Documentation("An enderman.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:13
+    public static final ClassType WARDEN = ClassType.builder("Warden").supertypes(MONSTER)
+            .documentation(new Documentation("A warden.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:14
+    public static final ClassType ZOMBIE = ClassType.builder("Zombie").supertypes(MONSTER, AGEABLE)
+            .documentation(new Documentation("A zombie, husk, drowned, zombie villager or zombified piglin.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:15
+    public static final ClassType ZOMBIE_VILLAGER = ClassType.builder("ZombieVillager").supertypes(ZOMBIE)
+            .documentation(new Documentation("A zombie villager.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:16
+    public static final ClassType PIG_ZOMBIE = ClassType.builder("PigZombie").supertypes(ZOMBIE)
+            .documentation(new Documentation("A zombified piglin.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:17
+    public static final ClassType ABSTRACT_SKELETON = ClassType.builder("AbstractSkeleton").supertypes(MONSTER)
+            .documentation(new Documentation("A skeleton, stray, bogged or wither skeleton.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:18
+    public static final ClassType SPIDER = ClassType.builder("Spider").supertypes(MONSTER)
+            .documentation(new Documentation("A spider or cave spider.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:19
+    public static final ClassType PIGLIN = ClassType.builder("Piglin").supertypes(MONSTER, AGEABLE)
+            .documentation(new Documentation("A piglin.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:20
+    public static final ClassType GUARDIAN = ClassType.builder("Guardian").supertypes(MONSTER)
+            .documentation(new Documentation("A guardian or elder guardian.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:21
+    public static final ClassType RAIDER = ClassType.builder("Raider").supertypes(MONSTER)
+            .documentation(new Documentation("A mob that takes part in raids (pillager, witch, ravager, ...).", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:22
+    public static final ClassType VEX = ClassType.builder("Vex").supertypes(MONSTER)
+            .documentation(new Documentation("A vex.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:23
+    public static final ClassType WITHER = ClassType.builder("Wither").supertypes(MONSTER)
+            .documentation(new Documentation("The wither.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:24
+    public static final ClassType ENDER_DRAGON = ClassType.builder("EnderDragon").supertypes(MOB)
+            .documentation(new Documentation("The ender dragon.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:25
+    public static final ClassType GHAST = ClassType.builder("Ghast").supertypes(MOB)
+            .documentation(new Documentation("A ghast.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:26
+    public static final ClassType PHANTOM = ClassType.builder("Phantom").supertypes(MOB)
+            .documentation(new Documentation("A phantom.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:27
+    public static final ClassType SLIME = ClassType.builder("Slime").supertypes(MOB)
+            .documentation(new Documentation("A slime, a magma cube or another cube mob.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:28
+    public static final ClassType SHULKER = ClassType.builder("Shulker").supertypes(MOB)
+            .documentation(new Documentation("A shulker.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:29
+    public static final ClassType IRON_GOLEM = ClassType.builder("IronGolem").supertypes(MOB)
+            .documentation(new Documentation("An iron golem.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:30
+    public static final ClassType SNOWMAN = ClassType.builder("Snowman").supertypes(MOB)
+            .documentation(new Documentation("A snow golem.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:31
+    public static final ClassType ALLAY = ClassType.builder("Allay").supertypes(MOB)
+            .documentation(new Documentation("An allay.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:32
+    public static final ClassType BAT = ClassType.builder("Bat").supertypes(MOB)
+            .documentation(new Documentation("A bat.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:33
+    public static final ClassType DOLPHIN = ClassType.builder("Dolphin").supertypes(AGEABLE)
+            .documentation(new Documentation("A dolphin.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:34
+    public static final ClassType PUFFER_FISH = ClassType.builder("PufferFish").supertypes(WATER_MOB)
+            .documentation(new Documentation("A pufferfish.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:35
+    public static final ClassType TROPICAL_FISH = ClassType.builder("TropicalFish").supertypes(WATER_MOB)
+            .documentation(new Documentation("A tropical fish.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:37
+    public static final ClassType ABSTRACT_HORSE = ClassType.builder("AbstractHorse").supertypes(TAMEABLE)
+            .documentation(new Documentation("A horse, donkey, mule, llama, camel or skeleton horse.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:38
+    public static final ClassType HORSE = ClassType.builder("Horse").supertypes(ABSTRACT_HORSE)
+            .documentation(new Documentation("A horse.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:39
+    public static final ClassType CHESTED_HORSE = ClassType.builder("ChestedHorse").supertypes(ABSTRACT_HORSE)
+            .documentation(new Documentation("A donkey, mule or llama, which can carry a chest.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:40
+    public static final ClassType LLAMA = ClassType.builder("Llama").supertypes(CHESTED_HORSE)
+            .documentation(new Documentation("A llama.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:41
+    public static final ClassType WOLF = ClassType.builder("Wolf").supertypes(TAMEABLE)
+            .documentation(new Documentation("A wolf.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:42
+    public static final ClassType CAT = ClassType.builder("Cat").supertypes(TAMEABLE)
+            .documentation(new Documentation("A cat.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:43
+    public static final ClassType PARROT = ClassType.builder("Parrot").supertypes(TAMEABLE)
+            .documentation(new Documentation("A parrot.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:44
+    public static final ClassType SHEEP = ClassType.builder("Sheep").supertypes(ANIMALS)
+            .documentation(new Documentation("A sheep.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:45
+    public static final ClassType PIG = ClassType.builder("Pig").supertypes(ANIMALS)
+            .documentation(new Documentation("A pig.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:46
+    public static final ClassType COW = ClassType.builder("Cow").supertypes(ANIMALS)
+            .documentation(new Documentation("A cow or a mooshroom.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:47
+    public static final ClassType CHICKEN = ClassType.builder("Chicken").supertypes(ANIMALS)
+            .documentation(new Documentation("A chicken.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:48
+    public static final ClassType RABBIT = ClassType.builder("Rabbit").supertypes(ANIMALS)
+            .documentation(new Documentation("A rabbit.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:49
+    public static final ClassType FOX = ClassType.builder("Fox").supertypes(ANIMALS)
+            .documentation(new Documentation("A fox.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:50
+    public static final ClassType PANDA = ClassType.builder("Panda").supertypes(ANIMALS)
+            .documentation(new Documentation("A panda.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:51
+    public static final ClassType GOAT = ClassType.builder("Goat").supertypes(ANIMALS)
+            .documentation(new Documentation("A goat.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:52
+    public static final ClassType BEE = ClassType.builder("Bee").supertypes(ANIMALS)
+            .documentation(new Documentation("A bee.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:53
+    public static final ClassType AXOLOTL = ClassType.builder("Axolotl").supertypes(ANIMALS)
+            .documentation(new Documentation("An axolotl.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:54
+    public static final ClassType FROG = ClassType.builder("Frog").supertypes(ANIMALS)
+            .documentation(new Documentation("A frog.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:55
+    public static final ClassType TURTLE = ClassType.builder("Turtle").supertypes(ANIMALS)
+            .documentation(new Documentation("A turtle.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:56
+    public static final ClassType STRIDER = ClassType.builder("Strider").supertypes(ANIMALS)
+            .documentation(new Documentation("A strider.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:57
+    public static final ClassType HOGLIN = ClassType.builder("Hoglin").supertypes(ANIMALS)
+            .documentation(new Documentation("A hoglin.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:58
+    public static final ClassType ARMADILLO = ClassType.builder("Armadillo").supertypes(ANIMALS)
+            .documentation(new Documentation("An armadillo.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:59
+    public static final ClassType MANNEQUIN = ClassType.builder("Mannequin").supertypes(MinecraftTypes.LIVING_ENTITY)
+            .documentation(new Documentation("A player-shaped statue.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:61
+    public static final ClassType ABSTRACT_ARROW = ClassType.builder("AbstractArrow").supertypes(PROJECTILE)
+            .documentation(new Documentation("An arrow, spectral arrow or trident.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:62
+    public static final ClassType ARROW = ClassType.builder("Arrow").supertypes(ABSTRACT_ARROW)
+            .documentation(new Documentation("An arrow, with potion effects if it is tipped.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:63
+    public static final ClassType TRIDENT = ClassType.builder("Trident").supertypes(ABSTRACT_ARROW)
+            .documentation(new Documentation("A thrown trident.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:64
+    public static final ClassType FIREBALL = ClassType.builder("Fireball").supertypes(PROJECTILE)
+            .documentation(new Documentation("A fireball, dragon fireball or wither skull.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:65
+    public static final ClassType WITHER_SKULL = ClassType.builder("WitherSkull").supertypes(FIREBALL)
+            .documentation(new Documentation("A wither skull.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:66
+    public static final ClassType FIREWORK = ClassType.builder("Firework").supertypes(PROJECTILE)
+            .documentation(new Documentation("A firework rocket in flight.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:67
+    public static final ClassType FISH_HOOK = ClassType.builder("FishHook").supertypes(PROJECTILE)
+            .documentation(new Documentation("The hook of a fishing rod.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:68
+    public static final ClassType THROWN_POTION = ClassType.builder("ThrownPotion").supertypes(PROJECTILE)
+            .documentation(new Documentation("A thrown splash or lingering potion.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:70
+    public static final ClassType VEHICLE = ClassType.builder("Vehicle").supertypes(MinecraftTypes.ENTITY)
+            .documentation(new Documentation("An entity that can be ridden (minecart, boat, horse, pig, ...).", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:71
+    public static final ClassType MINECART = ClassType.builder("Minecart").supertypes(VEHICLE)
+            .documentation(new Documentation("A minecart of any kind.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:72
+    public static final ClassType BOAT = ClassType.builder("Boat").supertypes(VEHICLE)
+            .documentation(new Documentation("A boat or raft.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:73
+    public static final ClassType HANGING = ClassType.builder("Hanging").supertypes(MinecraftTypes.ENTITY)
+            .documentation(new Documentation("A painting, item frame or leash knot.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:74
+    public static final ClassType ITEM_FRAME = ClassType.builder("ItemFrame").supertypes(HANGING)
+            .documentation(new Documentation("An item frame.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:75
+    public static final ClassType PAINTING = ClassType.builder("Painting").supertypes(HANGING)
+            .documentation(new Documentation("A painting.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:76
+    public static final ClassType INTERACTION = ClassType.builder("Interaction").supertypes(MinecraftTypes.ENTITY)
+            .documentation(new Documentation("An invisible box that reports clicks.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:77
+    public static final ClassType AREA_EFFECT_CLOUD = ClassType.builder("AreaEffectCloud").supertypes(MinecraftTypes.ENTITY)
+            .documentation(new Documentation("A lingering cloud of particles and potion effects.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:78
+    public static final ClassType LIGHTNING_STRIKE = ClassType.builder("LightningStrike").supertypes(MinecraftTypes.ENTITY)
+            .documentation(new Documentation("A lightning bolt.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:79
+    public static final ClassType ENDER_CRYSTAL = ClassType.builder("EnderCrystal").supertypes(MinecraftTypes.ENTITY)
+            .documentation(new Documentation("An end crystal.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:80
+    public static final ClassType EVOKER_FANGS = ClassType.builder("EvokerFangs").supertypes(MinecraftTypes.ENTITY)
+            .documentation(new Documentation("Fangs summoned by an evoker.", "", List.of(), "0.2.0")).build();
+    // 14-mobs.api:81
+    public static final ClassType TRADE = ClassType.builder("Trade")
+            .documentation(new Documentation("An offer of a villager or trader.", "", List.of(), "0.2.0")).build();
+    // 15-itemdata.api:5
+    public static final ClassType ITEM_RARITY = ClassType.builder("ItemRarity").keyed()
+            .documentation(new Documentation("An item's rarity: ItemRarity.COMMON, ItemRarity.UNCOMMON, ItemRarity.RARE or ItemRarity.EPIC.", "", List.of(), "0.2.0")).build();
+    // 15-itemdata.api:6
+    public static final ClassType POTION_TYPE = ClassType.builder("PotionType").keyed()
+            .documentation(new Documentation("A vanilla potion: PotionType.HEALING, PotionType.LONG_SWIFTNESS, ...", "", List.of(), "0.2.0")).build();
+    // 15-itemdata.api:7
+    public static final ClassType PATTERN_TYPE = ClassType.builder("PatternType").keyed()
+            .documentation(new Documentation("A banner pattern: PatternType.CREEPER, PatternType.BORDER, ...", "", List.of(), "0.2.0")).build();
+    // 15-itemdata.api:8
+    public static final ClassType BANNER_PATTERN = ClassType.builder("BannerPattern")
+            .documentation(new Documentation("A pattern in a color, as painted on a banner or shield.", "", List.of(), "0.2.0")).build();
+    // 15-itemdata.api:9
+    public static final ClassType FIREWORK_EFFECT = ClassType.builder("FireworkEffect")
+            .documentation(new Documentation("One explosion of a firework.", "", List.of(), "0.2.0")).build();
+    // 16-feedback.api:5
+    public static final ClassType SOUND_CATEGORY = ClassType.builder("SoundCategory").keyed()
+            .documentation(new Documentation("A volume slider of the client: SoundCategory.MUSIC, SoundCategory.PLAYERS, ...", "", List.of(), "0.2.0")).build();
+    // 16-feedback.api:6
+    public static final ClassType DAMAGE_TYPE = ClassType.builder("DamageType").keyed()
+            .documentation(new Documentation("A kind of damage: DamageType.LAVA, DamageType.PLAYER_ATTACK, ...", "", List.of(), "0.2.0")).build();
+    // 16-feedback.api:7
+    public static final ClassType INPUT = ClassType.builder("Input")
+            .documentation(new Documentation("The movement keys a player holds down.", "", List.of(), "0.2.0")).build();
+    // 17-world-data.api:5
+    public static final ClassType WORLD_BORDER = ClassType.builder("WorldBorder")
+            .documentation(new Documentation("A border shown to one player only.", "", List.of(), "0.2.0")).build();
+    // 17b-regions.api:4
+    public static final ClassType REGION = ClassType.builder("Region")
+            .documentation(new Documentation("A protected area: a WorldGuard region, a GriefPrevention claim or a residence.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:6
+    public static final ClassType PLAYER_INPUT_EVENT = ClassType.builder("PlayerInputEvent")
+            .documentation(new Documentation("The event object of player.input handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:11
+    public static final ClassType PLAYER_CHUNK_CHANGE_EVENT = ClassType.builder("PlayerChunkChangeEvent")
+            .documentation(new Documentation("The event object of player.chunkChange handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:18
+    public static final ClassType PLAYER_ARM_SWING_EVENT = ClassType.builder("PlayerArmSwingEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.armSwing handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:22
+    public static final ClassType PLAYER_RIPTIDE_EVENT = ClassType.builder("PlayerRiptideEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.riptide handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:27
+    public static final ClassType PLAYER_VELOCITY_EVENT = ClassType.builder("PlayerVelocityEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.velocity handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:33
+    public static final ClassType PLAYER_ELYTRA_BOOST_EVENT = ClassType.builder("PlayerElytraBoostEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.elytraBoost handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:41
+    public static final ClassType PLAYER_START_SPECTATING_ENTITY_EVENT = ClassType.builder("PlayerStartSpectatingEntityEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.spectateStart handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:45
+    public static final ClassType PLAYER_STOP_SPECTATING_ENTITY_EVENT = ClassType.builder("PlayerStopSpectatingEntityEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.spectateStop handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:49
+    public static final ClassType PLAYER_TRACK_ENTITY_EVENT = ClassType.builder("PlayerTrackEntityEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.trackEntity handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:53
+    public static final ClassType PLAYER_UNTRACK_ENTITY_EVENT = ClassType.builder("PlayerUntrackEntityEvent")
+            .documentation(new Documentation("The event object of player.untrackEntity handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:59
+    public static final ClassType PLAYER_CLIENT_LOADED_WORLD_EVENT = ClassType.builder("PlayerClientLoadedWorldEvent")
+            .documentation(new Documentation("The event object of player.clientLoaded handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:64
+    public static final ClassType PLAYER_POST_RESPAWN_EVENT = ClassType.builder("PlayerPostRespawnEvent")
+            .documentation(new Documentation("The event object of player.postRespawn handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:69
+    public static final ClassType PLAYER_SET_SPAWN_EVENT = ClassType.builder("PlayerSetSpawnEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.spawnChange handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:76
+    public static final ClassType PLAYER_LOCALE_CHANGE_EVENT = ClassType.builder("PlayerLocaleChangeEvent")
+            .documentation(new Documentation("The event object of player.localeChange handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:80
+    public static final ClassType PLAYER_DEEP_SLEEP_EVENT = ClassType.builder("PlayerDeepSleepEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.deepSleep handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:83
+    public static final ClassType PLAYER_BED_FAIL_ENTER_EVENT = ClassType.builder("PlayerBedFailEnterEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.bedFail handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:93
+    public static final ClassType PLAYER_STATISTIC_INCREMENT_EVENT = ClassType.builder("PlayerStatisticIncrementEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.statistic handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:103
+    public static final ClassType PLAYER_RECIPE_DISCOVER_EVENT = ClassType.builder("PlayerRecipeDiscoverEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.recipeDiscover handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:107
+    public static final ClassType PLAYER_CUSTOM_CLICK_EVENT = ClassType.builder("PlayerCustomClickEvent")
+            .documentation(new Documentation("The event object of player.customClick handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:115
+    public static final ClassType PLAYER_PICKUP_ARROW_EVENT = ClassType.builder("PlayerPickupArrowEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.pickupArrow handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:120
+    public static final ClassType PLAYER_PICKUP_EXPERIENCE_EVENT = ClassType.builder("PlayerPickupExperienceEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.pickupExperience handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:124
+    public static final ClassType PLAYER_ITEM_MEND_EVENT = ClassType.builder("PlayerItemMendEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.mend handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:131
+    public static final ClassType PLAYER_STOP_USING_ITEM_EVENT = ClassType.builder("PlayerStopUsingItemEvent")
+            .documentation(new Documentation("The event object of player.stopUsingItem handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:136
+    public static final ClassType PLAYER_ITEM_GROUP_COOLDOWN_EVENT = ClassType.builder("PlayerItemGroupCooldownEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.itemCooldown handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:143
+    public static final ClassType PLAYER_READY_ARROW_EVENT = ClassType.builder("PlayerReadyArrowEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.readyArrow handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:148
+    public static final ClassType PLAYER_SHIELD_DISABLE_EVENT = ClassType.builder("PlayerShieldDisableEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.shieldDisable handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:155
+    public static final ClassType PLAYER_PICK_BLOCK_EVENT = ClassType.builder("PlayerPickBlockEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.pickBlock handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:159
+    public static final ClassType PLAYER_EDIT_BOOK_EVENT = ClassType.builder("PlayerEditBookEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.editBook handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:172
+    public static final ClassType PRE_PLAYER_ATTACK_ENTITY_EVENT = ClassType.builder("PrePlayerAttackEntityEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.attack handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:178
+    public static final ClassType PLAYER_INTERACT_AT_ENTITY_EVENT = ClassType.builder("PlayerInteractAtEntityEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.interactAtEntity handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:185
+    public static final ClassType PLAYER_ARMOR_STAND_MANIPULATE_EVENT = ClassType.builder("PlayerArmorStandManipulateEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.armorStand handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:194
+    public static final ClassType PLAYER_ITEM_FRAME_CHANGE_EVENT = ClassType.builder("PlayerItemFrameChangeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.itemFrame handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:202
+    public static final ClassType PLAYER_NAME_ENTITY_EVENT = ClassType.builder("PlayerNameEntityEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.nameEntity handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:209
+    public static final ClassType PLAYER_BUCKET_ENTITY_EVENT = ClassType.builder("PlayerBucketEntityEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.bucketEntity handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:216
+    public static final ClassType PLAYER_OPEN_SIGN_EVENT = ClassType.builder("PlayerOpenSignEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.openSign handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:222
+    public static final ClassType PLAYER_FLOWER_POT_MANIPULATE_EVENT = ClassType.builder("PlayerFlowerPotManipulateEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.flowerPot handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:228
+    public static final ClassType PLAYER_INSERT_LECTERN_BOOK_EVENT = ClassType.builder("PlayerInsertLecternBookEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.lecternInsert handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:233
+    public static final ClassType PLAYER_TAKE_LECTERN_BOOK_EVENT = ClassType.builder("PlayerTakeLecternBookEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.lecternTake handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:238
+    public static final ClassType PLAYER_LECTERN_PAGE_CHANGE_EVENT = ClassType.builder("PlayerLecternPageChangeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.lecternPage handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:246
+    public static final ClassType PLAYER_CHANGE_BEACON_EFFECT_EVENT = ClassType.builder("PlayerChangeBeaconEffectEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.beaconEffect handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:258
+    public static final ClassType PREPARE_ANVIL_EVENT = ClassType.builder("PrepareAnvilEvent")
+            .documentation(new Documentation("The event object of inventory.prepareAnvil handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:276
+    public static final ClassType PREPARE_ITEM_CRAFT_EVENT = ClassType.builder("PrepareItemCraftEvent")
+            .documentation(new Documentation("The event object of inventory.prepareCraft handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:289
+    public static final ClassType PREPARE_SMITHING_EVENT = ClassType.builder("PrepareSmithingEvent")
+            .documentation(new Documentation("The event object of inventory.prepareSmithing handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:296
+    public static final ClassType PREPARE_GRINDSTONE_EVENT = ClassType.builder("PrepareGrindstoneEvent")
+            .documentation(new Documentation("The event object of inventory.prepareGrindstone handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:303
+    public static final ClassType PREPARE_ITEM_ENCHANT_EVENT = ClassType.builder("PrepareItemEnchantEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of inventory.prepareEnchant handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:313
+    public static final ClassType SMITH_ITEM_EVENT = ClassType.builder("SmithItemEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.smith handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:318
+    public static final ClassType FURNACE_EXTRACT_EVENT = ClassType.builder("FurnaceExtractEvent")
+            .documentation(new Documentation("The event object of furnace.extract handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:328
+    public static final ClassType FURNACE_START_SMELT_EVENT = ClassType.builder("FurnaceStartSmeltEvent")
+            .documentation(new Documentation("The event object of furnace.start handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:335
+    public static final ClassType BREW_EVENT = ClassType.builder("BrewEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of brewing.finish handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:344
+    public static final ClassType BREWING_STAND_FUEL_EVENT = ClassType.builder("BrewingStandFuelEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of brewing.fuel handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:356
+    public static final ClassType PLAYER_PURCHASE_EVENT = ClassType.builder("PlayerPurchaseEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.trade handlers.", "", List.of(), "0.2.0")).build();
+    // 18-events-player-more.api:370
+    public static final ClassType TRADE_SELECT_EVENT = ClassType.builder("TradeSelectEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of player.tradeSelect handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:6
+    public static final ClassType ENTITY_TOGGLE_SWIM_EVENT = ClassType.builder("EntityToggleSwimEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.toggleSwim handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:10
+    public static final ClassType ENTITY_MOVE_EVENT = ClassType.builder("EntityMoveEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.move handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:17
+    public static final ClassType ENTITY_JUMP_EVENT = ClassType.builder("EntityJumpEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.jump handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:20
+    public static final ClassType ENTITY_KNOCKBACK_EVENT = ClassType.builder("EntityKnockbackEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.knockback handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:28
+    public static final ClassType PLAYER_LEASH_ENTITY_EVENT = ClassType.builder("PlayerLeashEntityEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.leash handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:33
+    public static final ClassType ENTITY_UNLEASH_EVENT = ClassType.builder("EntityUnleashEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.unleash handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:40
+    public static final ClassType ENTITY_AIR_CHANGE_EVENT = ClassType.builder("EntityAirChangeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.airChange handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:46
+    public static final ClassType ENTITY_BREAK_DOOR_EVENT = ClassType.builder("EntityBreakDoorEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.breakDoor handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:50
+    public static final ClassType ENTITY_DROP_ITEM_EVENT = ClassType.builder("EntityDropItemEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.dropItem handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:54
+    public static final ClassType ENTITY_ENTER_LOVE_MODE_EVENT = ClassType.builder("EntityEnterLoveModeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.love handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:58
+    public static final ClassType ENTITY_FERTILIZE_EGG_EVENT = ClassType.builder("EntityFertilizeEggEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.fertilizeEgg handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:63
+    public static final ClassType ENTITY_PLACE_EVENT = ClassType.builder("EntityPlaceEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.place handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:68
+    public static final ClassType ENTITY_PORTAL_ENTER_EVENT = ClassType.builder("EntityPortalEnterEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.portalEnter handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:72
+    public static final ClassType ENTITY_PORTAL_EVENT = ClassType.builder("EntityPortalEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.portal handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:79
+    public static final ClassType ENTITY_POSE_CHANGE_EVENT = ClassType.builder("EntityPoseChangeEvent")
+            .documentation(new Documentation("The event object of entity.poseChange handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:83
+    public static final ClassType ENTITY_TOGGLE_SIT_EVENT = ClassType.builder("EntityToggleSitEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.sit handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:87
+    public static final ClassType ENTITY_SPELL_CAST_EVENT = ClassType.builder("EntitySpellCastEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.spellCast handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:91
+    public static final ClassType ENTITY_REMOVE_EVENT = ClassType.builder("EntityRemoveEvent")
+            .documentation(new Documentation("The event object of entity.remove handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:95
+    public static final ClassType ENTITY_LOAD_CROSSBOW_EVENT = ClassType.builder("EntityLoadCrossbowEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.loadCrossbow handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:99
+    public static final ClassType ENTITY_DAMAGE_ITEM_EVENT = ClassType.builder("EntityDamageItemEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.itemDamage handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:106
+    public static final ClassType ENTITY_ZAP_EVENT = ClassType.builder("EntityZapEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.zap handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:111
+    public static final ClassType ENTITY_ENTER_BLOCK_EVENT = ClassType.builder("EntityEnterBlockEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.enterBlock handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:115
+    public static final ClassType ENTITY_DYE_EVENT = ClassType.builder("EntityDyeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.dye handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:122
+    public static final ClassType TAMEABLE_DEATH_MESSAGE_EVENT = ClassType.builder("TameableDeathMessageEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of pet.deathMessage handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:130
+    public static final ClassType CREEPER_POWER_EVENT = ClassType.builder("CreeperPowerEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of creeper.power handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:134
+    public static final ClassType ENDER_DRAGON_CHANGE_PHASE_EVENT = ClassType.builder("EnderDragonChangePhaseEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of dragon.phaseChange handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:141
+    public static final ClassType ENDERMAN_ESCAPE_EVENT = ClassType.builder("EndermanEscapeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of enderman.escape handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:145
+    public static final ClassType ENDERMAN_ATTACK_PLAYER_EVENT = ClassType.builder("EndermanAttackPlayerEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of enderman.stare handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:149
+    public static final ClassType HORSE_JUMP_EVENT = ClassType.builder("HorseJumpEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of horse.jump handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:153
+    public static final ClassType PIGLIN_BARTER_EVENT = ClassType.builder("PiglinBarterEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of piglin.barter handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:160
+    public static final ClassType SHEEP_REGROW_WOOL_EVENT = ClassType.builder("SheepRegrowWoolEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of sheep.regrow handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:163
+    public static final ClassType SLIME_SPLIT_EVENT = ClassType.builder("SlimeSplitEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of slime.split handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:169
+    public static final ClassType TURTLE_LAY_EGG_EVENT = ClassType.builder("TurtleLayEggEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of turtle.layEgg handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:176
+    public static final ClassType VILLAGER_CAREER_CHANGE_EVENT = ClassType.builder("VillagerCareerChangeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of villager.career handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:183
+    public static final ClassType VILLAGER_ACQUIRE_TRADE_EVENT = ClassType.builder("VillagerAcquireTradeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of villager.acquireTrade handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:190
+    public static final ClassType VILLAGER_REPLENISH_TRADE_EVENT = ClassType.builder("VillagerReplenishTradeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of villager.replenish handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:194
+    public static final ClassType WARDEN_ANGER_CHANGE_EVENT = ClassType.builder("WardenAngerChangeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of warden.anger handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:201
+    public static final ClassType WITCH_THROW_POTION_EVENT = ClassType.builder("WitchThrowPotionEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of witch.throwPotion handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:210
+    public static final ClassType FIREWORK_EXPLODE_EVENT = ClassType.builder("FireworkExplodeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of firework.explode handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:213
+    public static final ClassType POTION_SPLASH_EVENT = ClassType.builder("PotionSplashEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of potion.splash handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:221
+    public static final ClassType LINGERING_POTION_SPLASH_EVENT = ClassType.builder("LingeringPotionSplashEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of potion.linger handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:225
+    public static final ClassType AREA_EFFECT_CLOUD_APPLY_EVENT = ClassType.builder("AreaEffectCloudApplyEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of cloud.apply handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:231
+    public static final ClassType EXP_BOTTLE_EVENT = ClassType.builder("ExpBottleEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of exp.bottle handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:237
+    public static final ClassType EXPERIENCE_ORB_MERGE_EVENT = ClassType.builder("ExperienceOrbMergeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of exp.merge handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:241
+    public static final ClassType SPAWNER_SPAWN_EVENT = ClassType.builder("SpawnerSpawnEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of entity.spawnerSpawn handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:247
+    public static final ClassType VEHICLE_CREATE_EVENT = ClassType.builder("VehicleCreateEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of vehicle.create handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:250
+    public static final ClassType VEHICLE_DAMAGE_EVENT = ClassType.builder("VehicleDamageEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of vehicle.damage handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:257
+    public static final ClassType VEHICLE_MOVE_EVENT = ClassType.builder("VehicleMoveEvent")
+            .documentation(new Documentation("The event object of vehicle.move handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:262
+    public static final ClassType VEHICLE_ENTITY_COLLISION_EVENT = ClassType.builder("VehicleEntityCollisionEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of vehicle.hitEntity handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:266
+    public static final ClassType VEHICLE_BLOCK_COLLISION_EVENT = ClassType.builder("VehicleBlockCollisionEvent")
+            .documentation(new Documentation("The event object of vehicle.hitBlock handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:272
+    public static final ClassType BLOCK_DROP_ITEM_EVENT = ClassType.builder("BlockDropItemEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.dropItems handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:281
+    public static final ClassType BLOCK_COOK_EVENT = ClassType.builder("BlockCookEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.cook handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:288
+    public static final ClassType BLOCK_PHYSICS_EVENT = ClassType.builder("BlockPhysicsEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.physics handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:292
+    public static final ClassType BLOCK_CAN_BUILD_EVENT = ClassType.builder("BlockCanBuildEvent")
+            .documentation(new Documentation("The event object of block.canBuild handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:300
+    public static final ClassType BLOCK_DESTROY_EVENT = ClassType.builder("BlockDestroyEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.destroy handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:306
+    public static final ClassType BLOCK_DAMAGE_ABORT_EVENT = ClassType.builder("BlockDamageAbortEvent")
+            .documentation(new Documentation("The event object of block.damageAbort handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:310
+    public static final ClassType BLOCK_BREAK_PROGRESS_UPDATE_EVENT = ClassType.builder("BlockBreakProgressUpdateEvent")
+            .documentation(new Documentation("The event object of block.breakProgress handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:315
+    public static final ClassType PLAYER_SHEAR_BLOCK_EVENT = ClassType.builder("PlayerShearBlockEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.shear handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:322
+    public static final ClassType TARGET_HIT_EVENT = ClassType.builder("TargetHitEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.targetHit handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:329
+    public static final ClassType CAULDRON_LEVEL_CHANGE_EVENT = ClassType.builder("CauldronLevelChangeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.cauldron handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:334
+    public static final ClassType NOTE_PLAY_EVENT = ClassType.builder("NotePlayEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.note handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:342
+    public static final ClassType TNTPRIME_EVENT = ClassType.builder("TNTPrimeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.primeTnt handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:347
+    public static final ClassType BELL_RING_EVENT = ClassType.builder("BellRingEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.bell handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:351
+    public static final ClassType SPONGE_ABSORB_EVENT = ClassType.builder("SpongeAbsorbEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.sponge handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:354
+    public static final ClassType MOISTURE_CHANGE_EVENT = ClassType.builder("MoistureChangeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.moisture handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:357
+    public static final ClassType COMPOST_ITEM_EVENT = ClassType.builder("CompostItemEvent")
+            .documentation(new Documentation("The event object of block.compost handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:364
+    public static final ClassType CRAFTER_CRAFT_EVENT = ClassType.builder("CrafterCraftEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.crafter handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:370
+    public static final ClassType ANVIL_DAMAGED_EVENT = ClassType.builder("AnvilDamagedEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.anvilDamage handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:374
+    public static final ClassType BEACON_EFFECT_EVENT = ClassType.builder("BeaconEffectEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of block.beaconEffect handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:381
+    public static final ClassType BEACON_ACTIVATED_EVENT = ClassType.builder("BeaconActivatedEvent")
+            .documentation(new Documentation("The event object of block.beaconOn handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:384
+    public static final ClassType BEACON_DEACTIVATED_EVENT = ClassType.builder("BeaconDeactivatedEvent")
+            .documentation(new Documentation("The event object of block.beaconOff handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:387
+    public static final ClassType INVENTORY_PICKUP_ITEM_EVENT = ClassType.builder("InventoryPickupItemEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of inventory.hopperPickup handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:393
+    public static final ClassType LOOT_GENERATE_EVENT = ClassType.builder("LootGenerateEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of loot.generate handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:404
+    public static final ClassType CHUNK_POPULATE_EVENT = ClassType.builder("ChunkPopulateEvent")
+            .documentation(new Documentation("The event object of chunk.populate handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:407
+    public static final ClassType ENTITIES_LOAD_EVENT = ClassType.builder("EntitiesLoadEvent")
+            .documentation(new Documentation("The event object of chunk.entitiesLoad handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:411
+    public static final ClassType WORLD_SAVE_EVENT = ClassType.builder("WorldSaveEvent")
+            .documentation(new Documentation("The event object of world.save handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:414
+    public static final ClassType SPAWN_CHANGE_EVENT = ClassType.builder("SpawnChangeEvent")
+            .documentation(new Documentation("The event object of world.spawnChange handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:418
+    public static final ClassType WORLD_GAME_RULE_CHANGE_EVENT = ClassType.builder("WorldGameRuleChangeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of world.gameRuleChange handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:426
+    public static final ClassType WORLD_DIFFICULTY_CHANGE_EVENT = ClassType.builder("WorldDifficultyChangeEvent")
+            .documentation(new Documentation("The event object of world.difficultyChange handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:430
+    public static final ClassType WORLD_BORDER_BOUNDS_CHANGE_EVENT = ClassType.builder("WorldBorderBoundsChangeEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of world.borderChange handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:440
+    public static final ClassType WORLD_BORDER_BOUNDS_CHANGE_FINISH_EVENT = ClassType.builder("WorldBorderBoundsChangeFinishEvent")
+            .documentation(new Documentation("The event object of world.borderChanged handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:444
+    public static final ClassType GENERIC_GAME_EVENT = ClassType.builder("GenericGameEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of world.gameEvent handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:451
+    public static final ClassType RAID_TRIGGER_EVENT = ClassType.builder("RaidTriggerEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of raid.trigger handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:455
+    public static final ClassType RAID_SPAWN_WAVE_EVENT = ClassType.builder("RaidSpawnWaveEvent")
+            .documentation(new Documentation("The event object of raid.wave handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:459
+    public static final ClassType RAID_FINISH_EVENT = ClassType.builder("RaidFinishEvent")
+            .documentation(new Documentation("The event object of raid.finish handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:463
+    public static final ClassType RAID_STOP_EVENT = ClassType.builder("RaidStopEvent")
+            .documentation(new Documentation("The event object of raid.stop handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:469
+    public static final ClassType REGION_ENTER_EVENT = ClassType.builder("RegionEnterEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of region.enter handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:476
+    public static final ClassType REGION_LEAVE_EVENT = ClassType.builder("RegionLeaveEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of region.leave handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:484
+    public static final ClassType UNKNOWN_COMMAND_EVENT = ClassType.builder("UnknownCommandEvent")
+            .documentation(new Documentation("The event object of server.unknownCommand handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:492
+    public static final ClassType SERVER_LOAD_EVENT = ClassType.builder("ServerLoadEvent")
+            .documentation(new Documentation("The event object of server.load handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:495
+    public static final ClassType BROADCAST_MESSAGE_EVENT = ClassType.builder("BroadcastMessageEvent").supertypes(MinecraftTypes.CANCELLABLE)
+            .documentation(new Documentation("The event object of server.broadcast handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:500
+    public static final ClassType WHITELIST_TOGGLE_EVENT = ClassType.builder("WhitelistToggleEvent")
+            .documentation(new Documentation("The event object of server.whitelistToggle handlers.", "", List.of(), "0.2.0")).build();
+    // 19-events-world-more.api:503
+    public static final ClassType SERVER_RESOURCES_RELOADED_EVENT = ClassType.builder("ServerResourcesReloadedEvent")
+            .documentation(new Documentation("The event object of server.resourcesReload handlers.", "", List.of(), "0.2.0")).build();
+    // 20-minecraft-26.4.api:10
+    public static final ClassType TRADE_RESULT_EVENT = ClassType.builder("TradeResultEvent")
+            .documentation(new Documentation("The event object of player.tradeResult handlers.", "", List.of(), "0.2.0")).build();
 
     /** Every generated type, supertypes first (registration order). */
-    public static final List<ClassType> ALL = List.of(MATERIAL, ENTITY_TYPE, SOUND, PARTICLE, POTION_EFFECT_TYPE, ENCHANTMENT, BIOME, ATTRIBUTE, BLOCK_FACE, ITEM_FLAG, EQUIPMENT_SLOT, CLICK_TYPE, INVENTORY_TYPE, ACTION, DAMAGE_CAUSE, SPAWN_REASON, TELEPORT_CAUSE, DIFFICULTY, ENVIRONMENT, BAR_COLOR, BAR_STYLE, VECTOR, COLOR, ITEM_STACK, POTION_EFFECT, CHUNK, INVENTORY, PLAYER_INVENTORY, ITEM, MOB, AGEABLE, ANIMALS, TAMEABLE, MONSTER, ARMOR_STAND, PROJECTILE, EXPERIENCE_ORB, FALLING_BLOCK, TNTPRIMED, DISPLAY, TEXT_DISPLAY, BOSS_BAR, SIDEBAR, MENU, MENU_CLICK, PLAYER_RESPAWN_EVENT, PLAYER_TELEPORT_EVENT, PLAYER_COMMAND_PREPROCESS_EVENT, PLAYER_INTERACT_EVENT, PLAYER_INTERACT_ENTITY_EVENT, PLAYER_DROP_ITEM_EVENT, PLAYER_ITEM_CONSUME_EVENT, PLAYER_ITEM_HELD_EVENT, PLAYER_SWAP_HAND_ITEMS_EVENT, PLAYER_TOGGLE_SNEAK_EVENT, PLAYER_TOGGLE_SPRINT_EVENT, PLAYER_TOGGLE_FLIGHT_EVENT, PLAYER_GAME_MODE_CHANGE_EVENT, PLAYER_LEVEL_CHANGE_EVENT, PLAYER_EXP_CHANGE_EVENT, PLAYER_CHANGED_WORLD_EVENT, PLAYER_BED_ENTER_EVENT, PLAYER_BED_LEAVE_EVENT, PLAYER_FISH_EVENT, PLAYER_BUCKET_FILL_EVENT, PLAYER_BUCKET_EMPTY_EVENT, PLAYER_ADVANCEMENT_DONE_EVENT, PLAYER_PORTAL_EVENT, PLAYER_KICK_EVENT, ASYNC_PLAYER_PRE_LOGIN_EVENT, PLAYER_ITEM_DAMAGE_EVENT, PLAYER_ITEM_BREAK_EVENT, CRAFT_ITEM_EVENT, ENCHANT_ITEM_EVENT, PLAYER_JUMP_EVENT, PLAYER_ARMOR_CHANGE_EVENT, PLAYER_LAUNCH_PROJECTILE_EVENT, SIGN_CHANGE_EVENT, INVENTORY_CLICK_EVENT, INVENTORY_DRAG_EVENT, INVENTORY_OPEN_EVENT, INVENTORY_CLOSE_EVENT, PLAYER_SHEAR_ENTITY_EVENT, PLAYER_HARVEST_BLOCK_EVENT, PLAYER_RESOURCE_PACK_STATUS_EVENT, ENTITY_EXHAUSTION_EVENT, FOOD_LEVEL_CHANGE_EVENT, ENTITY_DAMAGE_BY_ENTITY_EVENT, CREATURE_SPAWN_EVENT, ENTITY_TARGET_EVENT, ENTITY_TAME_EVENT, ENTITY_BREED_EVENT, ENTITY_REGAIN_HEALTH_EVENT, ENTITY_SHOOT_BOW_EVENT, ENTITY_COMBUST_EVENT, ENTITY_CHANGE_BLOCK_EVENT, ENTITY_TELEPORT_EVENT, ENTITY_TOGGLE_GLIDE_EVENT, ENTITY_RESURRECT_EVENT, ENTITY_POTION_EFFECT_EVENT, ENTITY_MOUNT_EVENT, ENTITY_DISMOUNT_EVENT, ENTITY_INTERACT_EVENT, ENTITY_TRANSFORM_EVENT, ENTITY_EXPLODE_EVENT, EXPLOSION_PRIME_EVENT, PROJECTILE_LAUNCH_EVENT, PROJECTILE_HIT_EVENT, ENTITY_PICKUP_ITEM_EVENT, ITEM_SPAWN_EVENT, ITEM_DESPAWN_EVENT, ITEM_MERGE_EVENT, HANGING_BREAK_EVENT, HANGING_PLACE_EVENT, VEHICLE_ENTER_EVENT, VEHICLE_EXIT_EVENT, VEHICLE_DESTROY_EVENT, BLOCK_PLACE_EVENT, BLOCK_BURN_EVENT, BLOCK_IGNITE_EVENT, BLOCK_GROW_EVENT, BLOCK_SPREAD_EVENT, BLOCK_FADE_EVENT, BLOCK_FORM_EVENT, BLOCK_EXPLODE_EVENT, BLOCK_REDSTONE_EVENT, BLOCK_FROM_TO_EVENT, LEAVES_DECAY_EVENT, BLOCK_DAMAGE_EVENT, BLOCK_DISPENSE_EVENT, BLOCK_PISTON_EXTEND_EVENT, BLOCK_PISTON_RETRACT_EVENT, BLOCK_FERTILIZE_EVENT, FURNACE_SMELT_EVENT, FURNACE_BURN_EVENT, INVENTORY_MOVE_ITEM_EVENT, WEATHER_CHANGE_EVENT, THUNDER_CHANGE_EVENT, LIGHTNING_STRIKE_EVENT, WORLD_LOAD_EVENT, WORLD_UNLOAD_EVENT, TIME_SKIP_EVENT, STRUCTURE_GROW_EVENT, PORTAL_CREATE_EVENT, CHUNK_LOAD_EVENT, CHUNK_UNLOAD_EVENT, PAPER_SERVER_LIST_PING_EVENT, SERVER_COMMAND_EVENT, STATISTIC, DYE_COLOR, SIGN_SIDE, BILLBOARD, ITEM_DISPLAY_TRANSFORM, TEXT_ALIGNMENT, BLOCK_DATA, ITEM_DISPLAY, BLOCK_DISPLAY, QUATERNION, BRIGHTNESS, BOUNDING_BOX, CONTENT_BLOCK_PLACE_EVENT, CONTENT_BLOCK_BREAK_EVENT, CONTENT_BLOCK_INTERACT_EVENT, CONTENT_FURNITURE_PLACE_EVENT, CONTENT_FURNITURE_BREAK_EVENT, CONTENT_FURNITURE_INTERACT_EVENT, CONTENT_LOADED_EVENT, MYTHIC_SPAWN_EVENT, MYTHIC_DEATH_EVENT, VIRTUAL_ENTITY, VIRTUAL_CLICK, PACKET_VIEW, PACKET_SUBSCRIPTION);
+    public static final List<ClassType> ALL = List.of(MATERIAL, ENTITY_TYPE, SOUND, PARTICLE, POTION_EFFECT_TYPE, ENCHANTMENT, BIOME, ATTRIBUTE, BLOCK_FACE, ITEM_FLAG, EQUIPMENT_SLOT, CLICK_TYPE, INVENTORY_TYPE, ACTION, DAMAGE_CAUSE, SPAWN_REASON, TELEPORT_CAUSE, DIFFICULTY, ENVIRONMENT, BAR_COLOR, BAR_STYLE, VECTOR, COLOR, ITEM_STACK, POTION_EFFECT, CHUNK, INVENTORY, PLAYER_INVENTORY, ITEM, MOB, AGEABLE, ANIMALS, TAMEABLE, MONSTER, ARMOR_STAND, PROJECTILE, EXPERIENCE_ORB, FALLING_BLOCK, TNTPRIMED, DISPLAY, TEXT_DISPLAY, BOSS_BAR, SIDEBAR, MENU, MENU_CLICK, PLAYER_RESPAWN_EVENT, PLAYER_TELEPORT_EVENT, PLAYER_COMMAND_PREPROCESS_EVENT, PLAYER_INTERACT_EVENT, PLAYER_INTERACT_ENTITY_EVENT, PLAYER_DROP_ITEM_EVENT, PLAYER_ITEM_CONSUME_EVENT, PLAYER_ITEM_HELD_EVENT, PLAYER_SWAP_HAND_ITEMS_EVENT, PLAYER_TOGGLE_SNEAK_EVENT, PLAYER_TOGGLE_SPRINT_EVENT, PLAYER_TOGGLE_FLIGHT_EVENT, PLAYER_GAME_MODE_CHANGE_EVENT, PLAYER_LEVEL_CHANGE_EVENT, PLAYER_EXP_CHANGE_EVENT, PLAYER_CHANGED_WORLD_EVENT, PLAYER_BED_ENTER_EVENT, PLAYER_BED_LEAVE_EVENT, PLAYER_FISH_EVENT, PLAYER_BUCKET_FILL_EVENT, PLAYER_BUCKET_EMPTY_EVENT, PLAYER_ADVANCEMENT_DONE_EVENT, PLAYER_PORTAL_EVENT, PLAYER_KICK_EVENT, ASYNC_PLAYER_PRE_LOGIN_EVENT, PLAYER_ITEM_DAMAGE_EVENT, PLAYER_ITEM_BREAK_EVENT, CRAFT_ITEM_EVENT, ENCHANT_ITEM_EVENT, PLAYER_JUMP_EVENT, PLAYER_ARMOR_CHANGE_EVENT, PLAYER_LAUNCH_PROJECTILE_EVENT, SIGN_CHANGE_EVENT, INVENTORY_CLICK_EVENT, INVENTORY_DRAG_EVENT, INVENTORY_OPEN_EVENT, INVENTORY_CLOSE_EVENT, PLAYER_SHEAR_ENTITY_EVENT, PLAYER_HARVEST_BLOCK_EVENT, PLAYER_RESOURCE_PACK_STATUS_EVENT, ENTITY_EXHAUSTION_EVENT, FOOD_LEVEL_CHANGE_EVENT, ENTITY_DAMAGE_BY_ENTITY_EVENT, CREATURE_SPAWN_EVENT, ENTITY_TARGET_EVENT, ENTITY_TAME_EVENT, ENTITY_BREED_EVENT, ENTITY_REGAIN_HEALTH_EVENT, ENTITY_SHOOT_BOW_EVENT, ENTITY_COMBUST_EVENT, ENTITY_CHANGE_BLOCK_EVENT, ENTITY_TELEPORT_EVENT, ENTITY_TOGGLE_GLIDE_EVENT, ENTITY_RESURRECT_EVENT, ENTITY_POTION_EFFECT_EVENT, ENTITY_MOUNT_EVENT, ENTITY_DISMOUNT_EVENT, ENTITY_INTERACT_EVENT, ENTITY_TRANSFORM_EVENT, ENTITY_EXPLODE_EVENT, EXPLOSION_PRIME_EVENT, PROJECTILE_LAUNCH_EVENT, PROJECTILE_HIT_EVENT, ENTITY_PICKUP_ITEM_EVENT, ITEM_SPAWN_EVENT, ITEM_DESPAWN_EVENT, ITEM_MERGE_EVENT, HANGING_BREAK_EVENT, HANGING_PLACE_EVENT, VEHICLE_ENTER_EVENT, VEHICLE_EXIT_EVENT, VEHICLE_DESTROY_EVENT, BLOCK_PLACE_EVENT, BLOCK_BURN_EVENT, BLOCK_IGNITE_EVENT, BLOCK_GROW_EVENT, BLOCK_SPREAD_EVENT, BLOCK_FADE_EVENT, BLOCK_FORM_EVENT, BLOCK_EXPLODE_EVENT, BLOCK_REDSTONE_EVENT, BLOCK_FROM_TO_EVENT, LEAVES_DECAY_EVENT, BLOCK_DAMAGE_EVENT, BLOCK_DISPENSE_EVENT, BLOCK_PISTON_EXTEND_EVENT, BLOCK_PISTON_RETRACT_EVENT, BLOCK_FERTILIZE_EVENT, FURNACE_SMELT_EVENT, FURNACE_BURN_EVENT, INVENTORY_MOVE_ITEM_EVENT, WEATHER_CHANGE_EVENT, THUNDER_CHANGE_EVENT, LIGHTNING_STRIKE_EVENT, WORLD_LOAD_EVENT, WORLD_UNLOAD_EVENT, TIME_SKIP_EVENT, STRUCTURE_GROW_EVENT, PORTAL_CREATE_EVENT, CHUNK_LOAD_EVENT, CHUNK_UNLOAD_EVENT, PAPER_SERVER_LIST_PING_EVENT, SERVER_COMMAND_EVENT, STATISTIC, DYE_COLOR, SIGN_SIDE, BILLBOARD, ITEM_DISPLAY_TRANSFORM, TEXT_ALIGNMENT, BLOCK_DATA, ITEM_DISPLAY, BLOCK_DISPLAY, QUATERNION, BRIGHTNESS, BOUNDING_BOX, CONTENT_BLOCK_PLACE_EVENT, CONTENT_BLOCK_BREAK_EVENT, CONTENT_BLOCK_INTERACT_EVENT, CONTENT_FURNITURE_PLACE_EVENT, CONTENT_FURNITURE_BREAK_EVENT, CONTENT_FURNITURE_INTERACT_EVENT, CONTENT_LOADED_EVENT, MYTHIC_SPAWN_EVENT, MYTHIC_DEATH_EVENT, VIRTUAL_ENTITY, VIRTUAL_CLICK, PACKET_VIEW, PACKET_SUBSCRIPTION, VILLAGER_PROFESSION, POSE, WATER_MOB, ABSTRACT_VILLAGER, VILLAGER, WANDERING_TRADER, CREEPER, ENDERMAN, WARDEN, ZOMBIE, ZOMBIE_VILLAGER, PIG_ZOMBIE, ABSTRACT_SKELETON, SPIDER, PIGLIN, GUARDIAN, RAIDER, VEX, WITHER, ENDER_DRAGON, GHAST, PHANTOM, SLIME, SHULKER, IRON_GOLEM, SNOWMAN, ALLAY, BAT, DOLPHIN, PUFFER_FISH, TROPICAL_FISH, ABSTRACT_HORSE, HORSE, CHESTED_HORSE, LLAMA, WOLF, CAT, PARROT, SHEEP, PIG, COW, CHICKEN, RABBIT, FOX, PANDA, GOAT, BEE, AXOLOTL, FROG, TURTLE, STRIDER, HOGLIN, ARMADILLO, MANNEQUIN, ABSTRACT_ARROW, ARROW, TRIDENT, FIREBALL, WITHER_SKULL, FIREWORK, FISH_HOOK, THROWN_POTION, VEHICLE, MINECART, BOAT, HANGING, ITEM_FRAME, PAINTING, INTERACTION, AREA_EFFECT_CLOUD, LIGHTNING_STRIKE, ENDER_CRYSTAL, EVOKER_FANGS, TRADE, ITEM_RARITY, POTION_TYPE, PATTERN_TYPE, BANNER_PATTERN, FIREWORK_EFFECT, SOUND_CATEGORY, DAMAGE_TYPE, INPUT, WORLD_BORDER, REGION, PLAYER_INPUT_EVENT, PLAYER_CHUNK_CHANGE_EVENT, PLAYER_ARM_SWING_EVENT, PLAYER_RIPTIDE_EVENT, PLAYER_VELOCITY_EVENT, PLAYER_ELYTRA_BOOST_EVENT, PLAYER_START_SPECTATING_ENTITY_EVENT, PLAYER_STOP_SPECTATING_ENTITY_EVENT, PLAYER_TRACK_ENTITY_EVENT, PLAYER_UNTRACK_ENTITY_EVENT, PLAYER_CLIENT_LOADED_WORLD_EVENT, PLAYER_POST_RESPAWN_EVENT, PLAYER_SET_SPAWN_EVENT, PLAYER_LOCALE_CHANGE_EVENT, PLAYER_DEEP_SLEEP_EVENT, PLAYER_BED_FAIL_ENTER_EVENT, PLAYER_STATISTIC_INCREMENT_EVENT, PLAYER_RECIPE_DISCOVER_EVENT, PLAYER_CUSTOM_CLICK_EVENT, PLAYER_PICKUP_ARROW_EVENT, PLAYER_PICKUP_EXPERIENCE_EVENT, PLAYER_ITEM_MEND_EVENT, PLAYER_STOP_USING_ITEM_EVENT, PLAYER_ITEM_GROUP_COOLDOWN_EVENT, PLAYER_READY_ARROW_EVENT, PLAYER_SHIELD_DISABLE_EVENT, PLAYER_PICK_BLOCK_EVENT, PLAYER_EDIT_BOOK_EVENT, PRE_PLAYER_ATTACK_ENTITY_EVENT, PLAYER_INTERACT_AT_ENTITY_EVENT, PLAYER_ARMOR_STAND_MANIPULATE_EVENT, PLAYER_ITEM_FRAME_CHANGE_EVENT, PLAYER_NAME_ENTITY_EVENT, PLAYER_BUCKET_ENTITY_EVENT, PLAYER_OPEN_SIGN_EVENT, PLAYER_FLOWER_POT_MANIPULATE_EVENT, PLAYER_INSERT_LECTERN_BOOK_EVENT, PLAYER_TAKE_LECTERN_BOOK_EVENT, PLAYER_LECTERN_PAGE_CHANGE_EVENT, PLAYER_CHANGE_BEACON_EFFECT_EVENT, PREPARE_ANVIL_EVENT, PREPARE_ITEM_CRAFT_EVENT, PREPARE_SMITHING_EVENT, PREPARE_GRINDSTONE_EVENT, PREPARE_ITEM_ENCHANT_EVENT, SMITH_ITEM_EVENT, FURNACE_EXTRACT_EVENT, FURNACE_START_SMELT_EVENT, BREW_EVENT, BREWING_STAND_FUEL_EVENT, PLAYER_PURCHASE_EVENT, TRADE_SELECT_EVENT, ENTITY_TOGGLE_SWIM_EVENT, ENTITY_MOVE_EVENT, ENTITY_JUMP_EVENT, ENTITY_KNOCKBACK_EVENT, PLAYER_LEASH_ENTITY_EVENT, ENTITY_UNLEASH_EVENT, ENTITY_AIR_CHANGE_EVENT, ENTITY_BREAK_DOOR_EVENT, ENTITY_DROP_ITEM_EVENT, ENTITY_ENTER_LOVE_MODE_EVENT, ENTITY_FERTILIZE_EGG_EVENT, ENTITY_PLACE_EVENT, ENTITY_PORTAL_ENTER_EVENT, ENTITY_PORTAL_EVENT, ENTITY_POSE_CHANGE_EVENT, ENTITY_TOGGLE_SIT_EVENT, ENTITY_SPELL_CAST_EVENT, ENTITY_REMOVE_EVENT, ENTITY_LOAD_CROSSBOW_EVENT, ENTITY_DAMAGE_ITEM_EVENT, ENTITY_ZAP_EVENT, ENTITY_ENTER_BLOCK_EVENT, ENTITY_DYE_EVENT, TAMEABLE_DEATH_MESSAGE_EVENT, CREEPER_POWER_EVENT, ENDER_DRAGON_CHANGE_PHASE_EVENT, ENDERMAN_ESCAPE_EVENT, ENDERMAN_ATTACK_PLAYER_EVENT, HORSE_JUMP_EVENT, PIGLIN_BARTER_EVENT, SHEEP_REGROW_WOOL_EVENT, SLIME_SPLIT_EVENT, TURTLE_LAY_EGG_EVENT, VILLAGER_CAREER_CHANGE_EVENT, VILLAGER_ACQUIRE_TRADE_EVENT, VILLAGER_REPLENISH_TRADE_EVENT, WARDEN_ANGER_CHANGE_EVENT, WITCH_THROW_POTION_EVENT, FIREWORK_EXPLODE_EVENT, POTION_SPLASH_EVENT, LINGERING_POTION_SPLASH_EVENT, AREA_EFFECT_CLOUD_APPLY_EVENT, EXP_BOTTLE_EVENT, EXPERIENCE_ORB_MERGE_EVENT, SPAWNER_SPAWN_EVENT, VEHICLE_CREATE_EVENT, VEHICLE_DAMAGE_EVENT, VEHICLE_MOVE_EVENT, VEHICLE_ENTITY_COLLISION_EVENT, VEHICLE_BLOCK_COLLISION_EVENT, BLOCK_DROP_ITEM_EVENT, BLOCK_COOK_EVENT, BLOCK_PHYSICS_EVENT, BLOCK_CAN_BUILD_EVENT, BLOCK_DESTROY_EVENT, BLOCK_DAMAGE_ABORT_EVENT, BLOCK_BREAK_PROGRESS_UPDATE_EVENT, PLAYER_SHEAR_BLOCK_EVENT, TARGET_HIT_EVENT, CAULDRON_LEVEL_CHANGE_EVENT, NOTE_PLAY_EVENT, TNTPRIME_EVENT, BELL_RING_EVENT, SPONGE_ABSORB_EVENT, MOISTURE_CHANGE_EVENT, COMPOST_ITEM_EVENT, CRAFTER_CRAFT_EVENT, ANVIL_DAMAGED_EVENT, BEACON_EFFECT_EVENT, BEACON_ACTIVATED_EVENT, BEACON_DEACTIVATED_EVENT, INVENTORY_PICKUP_ITEM_EVENT, LOOT_GENERATE_EVENT, CHUNK_POPULATE_EVENT, ENTITIES_LOAD_EVENT, WORLD_SAVE_EVENT, SPAWN_CHANGE_EVENT, WORLD_GAME_RULE_CHANGE_EVENT, WORLD_DIFFICULTY_CHANGE_EVENT, WORLD_BORDER_BOUNDS_CHANGE_EVENT, WORLD_BORDER_BOUNDS_CHANGE_FINISH_EVENT, GENERIC_GAME_EVENT, RAID_TRIGGER_EVENT, RAID_SPAWN_WAVE_EVENT, RAID_FINISH_EVENT, RAID_STOP_EVENT, REGION_ENTER_EVENT, REGION_LEAVE_EVENT, UNKNOWN_COMMAND_EVENT, SERVER_LOAD_EVENT, BROADCAST_MESSAGE_EVENT, WHITELIST_TOGGLE_EVENT, SERVER_RESOURCES_RELOADED_EVENT, TRADE_RESULT_EVENT);
 
     private GeneratedTypes() {
     }
@@ -573,6 +1263,13 @@ public final class GeneratedTypes {
         tables.put(BILLBOARD, GeneratedKeys.load("billboard.txt"));
         tables.put(ITEM_DISPLAY_TRANSFORM, GeneratedKeys.load("itemdisplaytransform.txt"));
         tables.put(TEXT_ALIGNMENT, GeneratedKeys.load("textalignment.txt"));
+        tables.put(VILLAGER_PROFESSION, GeneratedKeys.load("villagerprofession.txt"));
+        tables.put(POSE, GeneratedKeys.load("pose.txt"));
+        tables.put(ITEM_RARITY, GeneratedKeys.load("itemrarity.txt"));
+        tables.put(POTION_TYPE, GeneratedKeys.load("potiontype.txt"));
+        tables.put(PATTERN_TYPE, GeneratedKeys.load("patterntype.txt"));
+        tables.put(SOUND_CATEGORY, GeneratedKeys.load("soundcategory.txt"));
+        tables.put(DAMAGE_TYPE, GeneratedKeys.load("damagetype.txt"));
         return tables;
     }
 }

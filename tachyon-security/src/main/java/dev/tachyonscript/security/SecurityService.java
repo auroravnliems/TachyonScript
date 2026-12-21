@@ -258,6 +258,20 @@ public final class SecurityService implements AutoCloseable {
     }
 
     /**
+     * The findings that forbid running a snippet an operator typed, empty if it may run. Only the
+     * static rules and the configured policy decide: the snippet is not registered, and no AI review
+     * is asked, since the person who typed it is waiting for the answer.
+     */
+    public List<SecurityFinding> refusals(BoundModule snippet, List<BoundModule> imported) {
+        SecurityOptions policy = options;
+        if (!policy.enabled()) return List.of();
+        List<BoundModule> modules = new ArrayList<>(imported);
+        modules.add(snippet);
+        List<SecurityFinding> findings = new SecurityAnalyzer(policy).analyze(modules).get(snippet.file().path()).findings();
+        return SecurityPolicyEngine.decide(findings, policy).deniesExecution() ? findings : List.of();
+    }
+
+    /**
      * Records a provider failure for the shared cooldown and returns its safe description. A
      * provider that asked for a longer pause (an exhausted daily quota) is not asked again before
      * it, up to six hours.

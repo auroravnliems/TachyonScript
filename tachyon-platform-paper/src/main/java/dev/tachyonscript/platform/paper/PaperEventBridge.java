@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Registers one Bukkit listener per event and priority that currently has script handlers,
@@ -48,6 +49,7 @@ final class PaperEventBridge implements EventBridge {
     private final Map<Key, Listener> registered = new HashMap<>();
     private final Listener players = new Listener() {
     };
+    private final DerivedEvents derived;
     private volatile ScriptEngine engine;
 
     /** @param eventClasses Bukkit event class of every event scripts can handle (standard and addon events) */
@@ -55,6 +57,7 @@ final class PaperEventBridge implements EventBridge {
         this.plugin = plugin;
         this.registry = registry;
         this.classes = Map.copyOf(eventClasses);
+        this.derived = new DerivedEvents(plugin);
     }
 
     void attach(ScriptEngine scriptEngine) {
@@ -89,6 +92,7 @@ final class PaperEventBridge implements EventBridge {
             HandlerList.unregisterAll(entry.getValue());
             return true;
         });
+        derived.update(priorities.keySet().stream().filter(classes::containsKey).map(classes::get).collect(Collectors.toSet()));
         for (Map.Entry<EventDeclaration, Set<Integer>> entry : priorities.entrySet()) {
             EventDeclaration event = entry.getKey();
             Class<? extends Event> type = classes.get(event);
@@ -146,5 +150,6 @@ final class PaperEventBridge implements EventBridge {
         registered.values().forEach(HandlerList::unregisterAll);
         registered.clear();
         HandlerList.unregisterAll(players);
+        derived.stop();
     }
 }

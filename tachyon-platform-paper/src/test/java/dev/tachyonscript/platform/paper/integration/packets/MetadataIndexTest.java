@@ -4,11 +4,11 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** The fallback table matches Minecraft 1.21.x; on a real server the indices are read (see the live probe). */
+/** The fallback table matches Minecraft 26.3; on a real server the indices are read (see the live probe). */
 class MetadataIndexTest {
 
     @Test
-    void withoutServerClassesEveryIndexIsTheMinecraft121Value() {
+    void usesMinecraft263FallbackWithoutServerClasses() {
         MetadataIndex index = MetadataIndex.using(new ClassLoader(null) { });
         assertEquals(0, index.calibratedCount());
         assertEquals(31, index.size());

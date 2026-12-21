@@ -57,6 +57,17 @@ class DocumentationExamplesTest {
         assertEquals(List.of(), failures, () -> String.join("\n", failures));
     }
 
+    /** Scripts kept in the repository for other checks: the comparison with Skript and the live server tests. */
+    @Test
+    void repositoryScriptsCompile() throws IOException {
+        Compiler compiler = new Compiler(StandardLibrary.registry());
+        for (String file : List.of("tools/skript-parity/parity.tys", "tachyon-integration/integration.tys", "tachyon-integration/player.tys")) {
+            CompilationResult result = compiler.compile(List.of(new SourceFile(file, Files.readString(Path.of("..", file)))));
+            assertEquals(List.of(), result.diagnostics().sorted().stream().filter(Diagnostic::isError)
+                    .map(d -> DiagnosticRenderer.plain().render(d)).toList(), file);
+        }
+    }
+
     private static List<Example> examples(Path root) throws IOException {
         List<Path> files;
         if (Files.isDirectory(root)) {

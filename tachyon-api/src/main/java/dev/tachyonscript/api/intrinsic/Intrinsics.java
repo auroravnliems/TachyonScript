@@ -63,6 +63,9 @@ public final class Intrinsics {
     public static final NativeDeclaration LIST_JOIN = declare("$list.join", Types.STRING, null, "list", REF, "separator", Types.STRING, "text", REF);
     public static final NativeDeclaration LIST_SUM_LONG = declare("$list.sumLong", Types.LONG, null, "list", REF);
     public static final NativeDeclaration LIST_SUM_DOUBLE = declare("$list.sumDouble", Types.DOUBLE, null, "list", REF);
+    public static final NativeDeclaration LIST_PRODUCT_LONG = declare("$list.productLong", Types.LONG, null, "list", REF);
+    public static final NativeDeclaration LIST_PRODUCT_DOUBLE = declare("$list.productDouble", Types.DOUBLE, null, "list", REF);
+    public static final NativeDeclaration LIST_MEDIAN = declare("$list.median", Types.DOUBLE, null, "list", REF);
     public static final NativeDeclaration LIST_AVERAGE = declare("$list.average", Types.DOUBLE, null, "list", REF);
     public static final NativeDeclaration LIST_MIN = declare("$list.min", REF, null, "list", REF);
     public static final NativeDeclaration LIST_MAX = declare("$list.max", REF, null, "list", REF);

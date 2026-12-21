@@ -1,9 +1,9 @@
 name: TachyonScript
 version: '${version}'
 main: dev.tachyonscript.plugin.TachyonPlugin
-api-version: '1.21'
+api-version: '26.3'
 folia-supported: true
-softdepend: [PlaceholderAPI, Vault, packetevents, Nexo, Oraxen, ItemsAdder, MythicMobs]
+softdepend: [PlaceholderAPI, Vault, packetevents, Nexo, Oraxen, ItemsAdder, MythicMobs, WorldGuard, GriefPrevention, Residence]
 description: A compiled, strongly typed scripting language for Paper and Folia servers.
 website: https://github.com/auroravnliems/TachyonScript
 commands:
@@ -37,6 +37,9 @@ permissions:
   tachyonscript.debug:
     description: Use debugging commands such as /tys dump.
     default: op
+  tachyonscript.eval:
+    description: Run any script code with /tys eval. The console always may; not part of tachyonscript.* or op.
+    default: false
   tachyonscript.security.admin:
     description: Inspect, scan, approve and quarantine scripts with /tys security.
     default: op

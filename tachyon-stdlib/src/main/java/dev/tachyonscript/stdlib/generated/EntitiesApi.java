@@ -190,195 +190,195 @@ public final class EntitiesApi {
     public static final PropertyDeclaration LIVING_ENTITY_GLIDING = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "gliding", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the entity glides with an elytra.", "", List.of(), "0.2.0")).build();
     // 03-entities.api:151
-    public static final PropertyDeclaration LIVING_ENTITY_SWIMMING = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "swimming", Types.BOOL)
+    public static final PropertyDeclaration LIVING_ENTITY_SWIMMING = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "swimming", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the entity swims.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:153
+    // 03-entities.api:154
     public static final PropertyDeclaration LIVING_ENTITY_CLIMBING = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "climbing", Types.BOOL)
             .documentation(new Documentation("Whether the entity climbs a ladder or vines.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:155
+    // 03-entities.api:156
     public static final PropertyDeclaration LIVING_ENTITY_SLEEPING = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "sleeping", Types.BOOL)
             .documentation(new Documentation("Whether the entity sleeps.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:157
+    // 03-entities.api:158
     public static final PropertyDeclaration LIVING_ENTITY_ARROWS_IN_BODY = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "arrowsInBody", Types.INT).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Arrows stuck in the entity.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:160
+    // 03-entities.api:161
     public static final PropertyDeclaration LIVING_ENTITY_HELMET = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "helmet", Types.nullable(GeneratedTypes.ITEM_STACK)).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The item on the head.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:163
+    // 03-entities.api:164
     public static final PropertyDeclaration LIVING_ENTITY_CHESTPLATE = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "chestplate", Types.nullable(GeneratedTypes.ITEM_STACK)).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The item on the chest.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:166
+    // 03-entities.api:167
     public static final PropertyDeclaration LIVING_ENTITY_LEGGINGS = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "leggings", Types.nullable(GeneratedTypes.ITEM_STACK)).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The item on the legs.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:169
+    // 03-entities.api:170
     public static final PropertyDeclaration LIVING_ENTITY_BOOTS = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "boots", Types.nullable(GeneratedTypes.ITEM_STACK)).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The item on the feet.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:172
+    // 03-entities.api:173
     public static final PropertyDeclaration LIVING_ENTITY_MAIN_HAND = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "mainHand", Types.nullable(GeneratedTypes.ITEM_STACK)).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The item in the main hand (the tool).", "", List.of("let tool = player.mainHand\nif tool != null && tool.type == Material.DIAMOND_PICKAXE {\n    player.send(\"Nice pickaxe!\")\n}"), "0.2.0")).build();
-    // 03-entities.api:176
+    // 03-entities.api:177
     public static final PropertyDeclaration LIVING_ENTITY_OFF_HAND = PropertyDeclaration.member(MinecraftTypes.LIVING_ENTITY, "offHand", Types.nullable(GeneratedTypes.ITEM_STACK)).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The item in the off hand.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:179
+    // 03-entities.api:180
     public static final FunctionDeclaration LIVING_ENTITY_EQUIPMENT = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "equipment").parameter("slot", GeneratedTypes.EQUIPMENT_SLOT).returns(Types.nullable(GeneratedTypes.ITEM_STACK))
             .documentation(new Documentation("The item in an equipment slot.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:181
+    // 03-entities.api:182
     public static final FunctionDeclaration LIVING_ENTITY_SET_EQUIPMENT = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "setEquipment").parameter("slot", GeneratedTypes.EQUIPMENT_SLOT).parameter("item", Types.nullable(GeneratedTypes.ITEM_STACK)).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Puts an item in an equipment slot.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:183
+    // 03-entities.api:184
     public static final FunctionDeclaration LIVING_ENTITY_HEAL = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "heal").parameter("amount", Types.DOUBLE).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Adds health, up to the maximum.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:185
+    // 03-entities.api:186
     public static final FunctionDeclaration LIVING_ENTITY_DAMAGE = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "damage").parameter("amount", Types.DOUBLE).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Hurts the entity (armor and effects apply).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:187
+    // 03-entities.api:188
     public static final FunctionDeclaration LIVING_ENTITY_DAMAGE_2 = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "damage").parameter("amount", Types.DOUBLE).parameter("source", MinecraftTypes.ENTITY).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Hurts the entity as if another entity attacked it.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:189
+    // 03-entities.api:190
     public static final FunctionDeclaration LIVING_ENTITY_KILL = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "kill").effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Kills the entity.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:191
+    // 03-entities.api:192
     public static final FunctionDeclaration LIVING_ENTITY_ADD_POTION_EFFECT = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "addPotionEffect").parameter("effect", GeneratedTypes.POTION_EFFECT).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Gives a potion effect.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:193
+    // 03-entities.api:194
     public static final FunctionDeclaration LIVING_ENTITY_ADD_POTION_EFFECT_2 = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "addPotionEffect").parameter("type", GeneratedTypes.POTION_EFFECT_TYPE).parameter("duration", Types.DURATION).parameter("level", Types.INT).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Gives a potion effect for a duration; level 1 is the normal strength.", "", List.of("player.addPotionEffect(PotionEffectType.SPEED, 30 seconds, 2)"), "0.2.0")).build();
-    // 03-entities.api:196
+    // 03-entities.api:197
     public static final FunctionDeclaration LIVING_ENTITY_REMOVE_POTION_EFFECT = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "removePotionEffect").parameter("type", GeneratedTypes.POTION_EFFECT_TYPE).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Removes a potion effect.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:198
+    // 03-entities.api:199
     public static final FunctionDeclaration LIVING_ENTITY_HAS_POTION_EFFECT = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "hasPotionEffect").parameter("type", GeneratedTypes.POTION_EFFECT_TYPE).returns(Types.BOOL)
             .documentation(new Documentation("Whether the entity has a potion effect.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:200
+    // 03-entities.api:201
     public static final FunctionDeclaration LIVING_ENTITY_POTION_EFFECT = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "potionEffect").parameter("type", GeneratedTypes.POTION_EFFECT_TYPE).returns(Types.nullable(GeneratedTypes.POTION_EFFECT))
             .documentation(new Documentation("The active effect of a type, or null.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:202
+    // 03-entities.api:203
     public static final FunctionDeclaration LIVING_ENTITY_CLEAR_POTION_EFFECTS = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "clearPotionEffects").effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Removes every potion effect.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:204
+    // 03-entities.api:205
     public static final FunctionDeclaration LIVING_ENTITY_ATTRIBUTE = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "attribute").parameter("attribute", GeneratedTypes.ATTRIBUTE).returns(Types.DOUBLE)
             .documentation(new Documentation("The current value of an attribute (0 if the entity does not have it).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:206
+    // 03-entities.api:207
     public static final FunctionDeclaration LIVING_ENTITY_ATTRIBUTE_BASE = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "attributeBase").parameter("attribute", GeneratedTypes.ATTRIBUTE).returns(Types.DOUBLE)
             .documentation(new Documentation("The base value of an attribute (0 if the entity does not have it).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:208
+    // 03-entities.api:209
     public static final FunctionDeclaration LIVING_ENTITY_SET_ATTRIBUTE_BASE = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "setAttributeBase").parameter("attribute", GeneratedTypes.ATTRIBUTE).parameter("value", Types.DOUBLE).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Changes the base value of an attribute.", "", List.of("player.setAttributeBase(Attribute.MOVEMENT_SPEED, 0.15)"), "0.2.0")).build();
-    // 03-entities.api:211
+    // 03-entities.api:212
     public static final FunctionDeclaration LIVING_ENTITY_HAS_LINE_OF_SIGHT = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "hasLineOfSight").parameter("other", MinecraftTypes.ENTITY).returns(Types.BOOL)
             .documentation(new Documentation("Whether the entity can see another entity (no blocks in between).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:213
+    // 03-entities.api:214
     public static final FunctionDeclaration LIVING_ENTITY_TARGET_BLOCK = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "targetBlock").parameter("maxDistance", Types.INT).returns(Types.nullable(MinecraftTypes.BLOCK))
             .documentation(new Documentation("The block the entity looks at, up to a distance.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:215
+    // 03-entities.api:216
     public static final FunctionDeclaration LIVING_ENTITY_TARGET_ENTITY = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "targetEntity").parameter("maxDistance", Types.INT).returns(Types.nullable(MinecraftTypes.ENTITY))
             .documentation(new Documentation("The entity the entity looks at, up to a distance.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:217
+    // 03-entities.api:218
     public static final FunctionDeclaration LIVING_ENTITY_SWING_MAIN_HAND = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "swingMainHand").effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Plays the main hand swing animation.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:219
+    // 03-entities.api:220
     public static final FunctionDeclaration LIVING_ENTITY_LAUNCH_PROJECTILE = FunctionDeclaration.method(MinecraftTypes.LIVING_ENTITY, "launchProjectile").parameter("type", GeneratedTypes.ENTITY_TYPE).returns(GeneratedTypes.PROJECTILE).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Shoots a projectile (arrow, snowball, fireball, ...) where the entity looks.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:224
+    // 03-entities.api:225
     public static final PropertyDeclaration MOB_TARGET = PropertyDeclaration.member(GeneratedTypes.MOB, "target", Types.nullable(MinecraftTypes.LIVING_ENTITY)).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The entity the mob attacks or follows; null for none.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:227
+    // 03-entities.api:228
     public static final PropertyDeclaration MOB_AWARE = PropertyDeclaration.member(GeneratedTypes.MOB, "aware", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the mob reacts to the world (false: it stands still but is pushed).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:230
+    // 03-entities.api:231
     public static final FunctionDeclaration MOB_MOVE_TO = FunctionDeclaration.method(GeneratedTypes.MOB, "moveTo").parameter("destination", MinecraftTypes.LOCATION).returns(Types.BOOL).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Makes the mob walk to a location; false if there is no path.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:232
+    // 03-entities.api:233
     public static final FunctionDeclaration MOB_MOVE_TO_2 = FunctionDeclaration.method(GeneratedTypes.MOB, "moveTo").parameter("destination", MinecraftTypes.LOCATION).parameter("speed", Types.DOUBLE).returns(Types.BOOL).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Makes the mob walk to a location at a speed (1 = normal).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:234
+    // 03-entities.api:235
     public static final FunctionDeclaration MOB_STOP_MOVING = FunctionDeclaration.method(GeneratedTypes.MOB, "stopMoving").effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Stops the mob's current path.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:236
+    // 03-entities.api:237
     public static final FunctionDeclaration MOB_LOOK_AT = FunctionDeclaration.method(GeneratedTypes.MOB, "lookAt").parameter("location", MinecraftTypes.LOCATION).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Turns the mob's head towards a location.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:238
+    // 03-entities.api:239
     public static final PropertyDeclaration AGEABLE_BABY = PropertyDeclaration.member(GeneratedTypes.AGEABLE, "baby", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the mob is a baby.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:241
+    // 03-entities.api:242
     public static final PropertyDeclaration AGEABLE_AGE = PropertyDeclaration.member(GeneratedTypes.AGEABLE, "age", Types.INT).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The age in ticks; negative for babies (they grow up at 0).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:244
+    // 03-entities.api:245
     public static final PropertyDeclaration ANIMALS_LOVE_MODE = PropertyDeclaration.member(GeneratedTypes.ANIMALS, "loveMode", Types.BOOL)
             .documentation(new Documentation("Whether the animal is ready to breed.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:246
+    // 03-entities.api:247
     public static final FunctionDeclaration ANIMALS_SET_LOVE_MODE_TICKS = FunctionDeclaration.method(GeneratedTypes.ANIMALS, "setLoveModeTicks").parameter("ticks", Types.INT).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Makes the animal ready to breed for some ticks.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:248
+    // 03-entities.api:249
     public static final PropertyDeclaration TAMEABLE_TAMED = PropertyDeclaration.member(GeneratedTypes.TAMEABLE, "tamed", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the animal is tamed.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:251
+    // 03-entities.api:252
     public static final PropertyDeclaration TAMEABLE_OWNER = PropertyDeclaration.member(GeneratedTypes.TAMEABLE, "owner", Types.nullable(MinecraftTypes.OFFLINE_PLAYER))
             .documentation(new Documentation("The player who tamed the animal, or null.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:253
+    // 03-entities.api:254
     public static final FunctionDeclaration TAMEABLE_SET_OWNER = FunctionDeclaration.method(GeneratedTypes.TAMEABLE, "setOwner").parameter("owner", Types.nullable(MinecraftTypes.PLAYER)).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 0)
             .documentation(new Documentation("Makes a player the owner (null: no owner).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:258
+    // 03-entities.api:259
     public static final PropertyDeclaration ITEM_ITEM_STACK = PropertyDeclaration.member(GeneratedTypes.ITEM, "itemStack", GeneratedTypes.ITEM_STACK).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The items this entity holds.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:261
+    // 03-entities.api:262
     public static final PropertyDeclaration ITEM_PICKUP_DELAY = PropertyDeclaration.member(GeneratedTypes.ITEM, "pickupDelay", Types.INT).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Ticks before the item can be picked up.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:264
+    // 03-entities.api:265
     public static final PropertyDeclaration ITEM_UNLIMITED_LIFETIME = PropertyDeclaration.member(GeneratedTypes.ITEM, "unlimitedLifetime", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the item never despawns.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:267
+    // 03-entities.api:268
     public static final PropertyDeclaration ITEM_THROWER = PropertyDeclaration.member(GeneratedTypes.ITEM, "thrower", Types.nullable(MinecraftTypes.UUID))
             .documentation(new Documentation("The UUID of whoever dropped the item, or null.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:269
+    // 03-entities.api:270
     public static final PropertyDeclaration PROJECTILE_SHOOTER = PropertyDeclaration.member(GeneratedTypes.PROJECTILE, "shooter", Types.nullable(MinecraftTypes.ENTITY))
             .documentation(new Documentation("The entity that shot the projectile, or null (for example a dispenser).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:271
+    // 03-entities.api:272
     public static final PropertyDeclaration EXPERIENCE_ORB_EXPERIENCE = PropertyDeclaration.member(GeneratedTypes.EXPERIENCE_ORB, "experience", Types.INT).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The experience points of the orb.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:274
+    // 03-entities.api:275
     public static final PropertyDeclaration FALLING_BLOCK_MATERIAL = PropertyDeclaration.member(GeneratedTypes.FALLING_BLOCK, "material", GeneratedTypes.MATERIAL)
             .documentation(new Documentation("The block type that is falling.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:276
+    // 03-entities.api:277
     public static final PropertyDeclaration FALLING_BLOCK_DROP_ITEM = PropertyDeclaration.member(GeneratedTypes.FALLING_BLOCK, "dropItem", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the block drops as an item when it cannot land.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:279
+    // 03-entities.api:280
     public static final PropertyDeclaration TNTPRIMED_FUSE_TICKS = PropertyDeclaration.member(GeneratedTypes.TNTPRIMED, "fuseTicks", Types.INT).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Ticks before the TNT explodes.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:282
+    // 03-entities.api:283
     public static final PropertyDeclaration TNTPRIMED_YIELD = PropertyDeclaration.member(GeneratedTypes.TNTPRIMED, "yield", Types.DOUBLE).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The explosion strength (4 for normal TNT).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:285
+    // 03-entities.api:286
     public static final PropertyDeclaration ARMOR_STAND_SMALL = PropertyDeclaration.member(GeneratedTypes.ARMOR_STAND, "small", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the armor stand is small.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:288
+    // 03-entities.api:289
     public static final PropertyDeclaration ARMOR_STAND_ARMS = PropertyDeclaration.member(GeneratedTypes.ARMOR_STAND, "arms", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the armor stand shows arms.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:291
+    // 03-entities.api:292
     public static final PropertyDeclaration ARMOR_STAND_BASE_PLATE = PropertyDeclaration.member(GeneratedTypes.ARMOR_STAND, "basePlate", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the armor stand shows its base plate.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:294
+    // 03-entities.api:295
     public static final PropertyDeclaration ARMOR_STAND_MARKER = PropertyDeclaration.member(GeneratedTypes.ARMOR_STAND, "marker", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the armor stand is a marker (tiny hitbox, cannot be hit).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:297
+    // 03-entities.api:298
     public static final PropertyDeclaration TEXT_DISPLAY_TEXT = PropertyDeclaration.member(GeneratedTypes.TEXT_DISPLAY, "text", Types.COMPONENT).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The displayed text.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:300
+    // 03-entities.api:301
     public static final PropertyDeclaration TEXT_DISPLAY_LINE_WIDTH = PropertyDeclaration.member(GeneratedTypes.TEXT_DISPLAY, "lineWidth", Types.INT).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The width at which lines wrap, in pixels.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:303
+    // 03-entities.api:304
     public static final PropertyDeclaration TEXT_DISPLAY_SHADOWED = PropertyDeclaration.member(GeneratedTypes.TEXT_DISPLAY, "shadowed", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the text has a shadow.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:306
+    // 03-entities.api:307
     public static final PropertyDeclaration TEXT_DISPLAY_SEE_THROUGH = PropertyDeclaration.member(GeneratedTypes.TEXT_DISPLAY, "seeThrough", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the text is visible through blocks.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:309
+    // 03-entities.api:310
     public static final PropertyDeclaration TEXT_DISPLAY_BACKGROUND = PropertyDeclaration.member(GeneratedTypes.TEXT_DISPLAY, "background", Types.nullable(GeneratedTypes.COLOR)).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The background color (null: the default gray).", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:312
+    // 03-entities.api:313
     public static final PropertyDeclaration TEXT_DISPLAY_BILLBOARD = PropertyDeclaration.member(GeneratedTypes.TEXT_DISPLAY, "billboard", Types.BOOL).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the text always turns towards the viewer.", "", List.of(), "0.2.0")).build();
-    // 03-entities.api:315
+    // 03-entities.api:316
     public static final PropertyDeclaration TEXT_DISPLAY_SCALE = PropertyDeclaration.member(GeneratedTypes.TEXT_DISPLAY, "scale", Types.DOUBLE).mutable().getterThreading(ThreadingRequirement.ENTITY).setterThreading(ThreadingRequirement.ENTITY).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The size of the text (1 = normal).", "", List.of(), "0.2.0")).build();
 

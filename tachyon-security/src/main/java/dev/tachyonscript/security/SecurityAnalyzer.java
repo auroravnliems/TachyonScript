@@ -149,14 +149,16 @@ public final class SecurityAnalyzer {
             statement(handler.body(), state, context);
         }
         for (BoundCommand command : module.commands()) {
-            List<Flow> arguments = new ArrayList<>();
-            Context context = new Context(module, command.function().displayName(), "command /" + String.join(" ", command.path()),
-                    command.options().permission(), 0, 0, false);
-            for (LocalSymbol parameter : command.function().parameters()) {
-                arguments.add(Set.of("sender", "player").contains(parameter.name()) ? Flow.actingPlayer()
-                        : source(context, parameter.declaration(), "command argument " + parameter.name(), textType(parameter.type().displayName())));
+            for (BoundFunction function : command.functions()) {
+                List<Flow> arguments = new ArrayList<>();
+                Context context = new Context(module, function.displayName(), "command /" + String.join(" ", command.path()),
+                        command.options().permission(), 0, 0, false);
+                for (LocalSymbol parameter : function.parameters()) {
+                    arguments.add(Set.of("sender", "player").contains(parameter.name()) ? Flow.actingPlayer()
+                            : source(context, parameter.declaration(), "command argument " + parameter.name(), textType(parameter.type().displayName())));
+                }
+                scanFunction(module, function, arguments, context.handler, context.permission, 0);
             }
-            scanFunction(module, command.function(), arguments, context.handler, context.permission, 0);
         }
         for (BoundPlaceholder placeholder : module.placeholders()) {
             List<Flow> arguments = placeholder.function().parameters().stream().map(parameter -> parameter.name().equals("argument")
@@ -523,7 +525,7 @@ public final class SecurityAnalyzer {
                 : context;
         String name = CapabilityCatalog.name(target.key());
         Flow all = join(arguments);
-        int argumentIndex = switch (target.kind()) { case METHOD -> 1; default -> 0; };
+        int argumentIndex = switch (target.kind()) { case METHOD -> 1; case SETTER -> arguments.size() > 1 ? 1 : 0; default -> 0; };
         Flow argument = arguments.size() > argumentIndex ? arguments.get(argumentIndex) : Flow.clean();
         Flow sinkFlow = step(argument, context, span, name, "SINK");
         node(evidenceContext, span, "NativeCall", target.key(), capability, target.effects().stream().map(Enum::name).sorted().toList(),

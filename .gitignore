@@ -23,3 +23,8 @@ Thumbs.db
 # Local runtime data
 run/
 *.log
+
+# Ghi chú riêng, không d?y lên
+TASK-HANDOFF.md
+RESUME-TACHYONSCRIPT.txt
+__pycache__/

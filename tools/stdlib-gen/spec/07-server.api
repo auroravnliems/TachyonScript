@@ -21,7 +21,7 @@ prop server.ticks: int : Ticks since the server started.
   get: Bukkit.getCurrentTick()
 prop server.uptime: Duration : How long the server has been running.
   get: ServerInfo.uptime()
-prop server.version: string : The Minecraft version, e.g. '1.21.11'.
+prop server.version: string : The Minecraft version, e.g. '26.3'.
   get: Bukkit.getMinecraftVersion()
 prop server.software: string : The server software and its version.
   get: Bukkit.getName() + " " + Bukkit.getVersion()

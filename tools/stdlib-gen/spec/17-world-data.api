@@ -1,0 +1,288 @@
+# World borders, terrain, blocks that hold data (furnaces, spawners, beacons, ...), loot tables, recipes.
+# Helpers live in dev.tachyonscript.platform.paper.lib: BlockStates, Terrain, Loot, Recipes.
+area WorldData
+
+type WorldBorder = org.bukkit.WorldBorder : A border shown to one player only.
+
+# ------------------------------------------------------------------ world borders
+
+fn World.setBorderSize(size: double, duration: Duration) global : Grows or shrinks the world border to a width in blocks over some time.
+  do: $.getWorldBorder().changeSize(Math.max(1, size), Ticks.of(duration))
+  ex: player.world.setBorderSize(100, 5 minutes)
+prop World.borderWarningDistance: int rw global : How many blocks before the border the screen turns red.
+  get: $.getWorldBorder().getWarningDistance()
+  set: $.getWorldBorder().setWarningDistance(Math.max(0, v))
+prop World.borderWarningTime: Duration rw global : How long before a shrinking border reaches a player the screen turns red.
+  get: $.getWorldBorder().getWarningTimeTicks() * 50L
+  set: $.getWorldBorder().setWarningTimeTicks(Ticks.of(v))
+prop World.borderDamage: double rw global : Damage per second for every block a player is outside the border.
+  get: $.getWorldBorder().getDamageAmount()
+  set: $.getWorldBorder().setDamageAmount(Math.max(0, v))
+prop World.borderBuffer: double rw global : How many blocks outside the border are harmless.
+  get: $.getWorldBorder().getDamageBuffer()
+  set: $.getWorldBorder().setDamageBuffer(Math.max(0, v))
+fn World.isInsideBorder(location: Location): bool : Whether a location is inside the world border.
+  do: $.getWorldBorder().isInside(location)
+fn WorldBorder(center: Location, size: double): WorldBorder : A border for Player.worldBorder.
+  do: Terrain.border(center, size)
+prop Player.worldBorder: WorldBorder? rw entity : A border only this player sees and feels, or null for the world's own.
+  get: $.getWorldBorder()
+  set: $.setWorldBorder(v)
+  ex: let border = WorldBorder(player.location, 50)\nborder.warningDistance = 5\nplayer.worldBorder = border\nborder.changeSize(10, 30 seconds)
+prop WorldBorder.size: double rw : The width in blocks.
+  get: $.getSize()
+  set: $.setSize(Math.max(1, v))
+prop WorldBorder.center: Location rw : The center.
+  get: $.getCenter()
+  set: $.setCenter(v)
+prop WorldBorder.warningDistance: int rw : How many blocks before the border the screen turns red.
+  get: $.getWarningDistance()
+  set: $.setWarningDistance(Math.max(0, v))
+prop WorldBorder.warningTime: Duration rw : How long before a shrinking border arrives the screen turns red.
+  get: $.getWarningTimeTicks() * 50L
+  set: $.setWarningTimeTicks(Ticks.of(v))
+fn WorldBorder.changeSize(size: double, duration: Duration) : Grows or shrinks to a width over some time.
+  do: $.changeSize(Math.max(1, size), Ticks.of(duration))
+fn WorldBorder.isInside(location: Location): bool : Whether a location is inside.
+  do: $.isInside(location)
+
+# ------------------------------------------------------------------ worlds, chunks, places
+
+prop World.viewDistance: int rw global : How many chunks around players are sent, 2 to 32.
+  get: $.getViewDistance()
+  set: $.setViewDistance(Math.clamp(v, 2, 32))
+prop World.simulationDistance: int rw global : How many chunks around players are active, 2 to 32.
+  get: $.getSimulationDistance()
+  set: $.setSimulationDistance(Math.clamp(v, 2, 32))
+prop World.moonPhase: string : full_moon, waning_gibbous, last_quarter, waning_crescent, new_moon, waxing_crescent, first_quarter or waxing_gibbous.
+  get: Texts.enumText($.getMoonPhase())
+prop World.gameTime: long : Ticks the world has been running; sleeping does not skip it.
+  get: $.getGameTime()
+prop World.hardcore: bool rw global : Whether dead players become spectators.
+  get: $.isHardcore()
+  set: $.setHardcore(v)
+prop World.autoSave: bool rw global : Whether the world saves itself.
+  get: $.isAutoSave()
+  set: $.setAutoSave(v)
+fn World.locateStructure(origin: Location, structure: string, radius: int): Location? region(origin) modifies : The nearest structure ('village_plains', 'stronghold', ...) within a radius in chunks, or null. Slow: it may load world data.
+  do: Terrain.structure($, origin, structure, radius)
+fn World.locateBiome(origin: Location, biome: Biome, radius: int): Location? region(origin) modifies : The nearest biome within a radius in blocks, or null. Slow for large radiuses.
+  do: Terrain.biome($, origin, biome, radius)
+prop Chunk.isSlimeChunk: bool : Whether slimes spawn deep in this chunk.
+  get: $.isSlimeChunk()
+prop Chunk.inhabitedTime: Duration rw region : How long players have been near the chunk; it makes local mobs stronger.
+  get: $.getInhabitedTime() * 50L
+  set: $.setInhabitedTime(Ticks.of(v))
+fn Chunk.blockAt(x: int, y: int, z: int): Block : A block of the chunk; x and z go from 0 to 15.
+  do: Terrain.block($, x, y, z)
+prop Chunk.blockEntities: List<Block> : The chests, furnaces, signs and other blocks with data in the chunk.
+  get: Terrain.blockEntities($)
+prop Chunk.viewers: List<Player> : The players who have the chunk loaded.
+  get: new ArrayList<Object>($.getPlayersSeeingChunk())
+fn Location.blocksTo(corner: Location): List<Block> : Every block of the box between two corners (up to 32768 blocks).
+  do: Terrain.box($, corner)
+  ex: for b in player.location.blocksTo(player.location.add(3, 2, 3)) {\n    if b.type == Material.COBWEB {\n        b.type = Material.AIR\n    }\n}
+fn Location.lineTo(target: Location, step: double): List<Location> : Places on the straight line to a target, one every step blocks.
+  do: Terrain.line($, target, step)
+  ex: for spot in player.eyeLocation.lineTo(player.eyeLocation.forward(10), 0.5) {\n    spot.spawnParticle(Particle.FLAME, 1)\n}
+fn Location.hitBlock(direction: Vector, maxDistance: double): Block? : The first solid block in a direction, or null.
+  do: Terrain.hitBlock($, direction, maxDistance)
+fn Location.hitEntity(direction: Vector, maxDistance: double, size: double): Entity? : The first entity in a direction, or null; size makes the ray thicker.
+  do: Terrain.hitEntity($, direction, maxDistance, size)
+fn Location.growTree(kind: string): bool region modifies : Grows a tree ('tree', 'birch', 'cherry', 'mangrove', 'crimson_fungus', ...); false if there is no room.
+  do: Terrain.growTree($, kind)
+prop Block.temperature: double : The temperature of the biome at the block.
+  get: $.getTemperature()
+prop Block.humidity: double : The humidity of the biome at the block.
+  get: $.getHumidity()
+prop Block.breakSound: Sound : The sound of breaking the block.
+  get: $.getBlockSoundGroup().getBreakSound()
+prop Block.placeSound: Sound : The sound of placing the block.
+  get: $.getBlockSoundGroup().getPlaceSound()
+prop Block.stepSound: Sound : The sound of walking on the block.
+  get: $.getBlockSoundGroup().getStepSound()
+prop Block.isReplaceable: bool : Whether placing a block here replaces this one (grass, water, ...).
+  get: $.isReplaceable()
+prop Block.blockLight: int : The light from torches and other blocks, 0 to 15.
+  get: $.getLightFromBlocks()
+prop Block.age: int? rw region : The growth of a crop or similar block, or null for blocks that do not grow.
+  get: Terrain.age($)
+  set: Terrain.setAge($, v)
+  ex: event block.break {\n    if block.age != null && block.age != block.maxAge {\n        event.cancel()\n        player.actionBar("<red>Not ripe yet.")\n    }\n}
+prop Block.maxAge: int? : The age of the fully grown block, or null.
+  get: Terrain.maxAge($)
+fn Block.boneMeal(): bool region modifies : Uses bone meal on the block; false if it had no effect.
+  do: $.applyBoneMeal(org.bukkit.block.BlockFace.UP)
+fn Block.breakSpeed(player: Player): double : How much of the block the player breaks per tick: 1 or more breaks it at once.
+  do: $.getBreakSpeed(player)
+fn Block.isPreferredTool(tool: ItemStack): bool : Whether a tool makes the block drop its items.
+  do: $.isPreferredTool(tool)
+fn World.intTag(key: string): int? : A stored whole number, or null.
+  do: Tags.getInt($, key)
+fn World.doubleTag(key: string): double? : A stored decimal number, or null.
+  do: Tags.getDouble($, key)
+fn World.hasTag(key: string): bool : Whether a value is stored under a key.
+  do: Tags.has($, key)
+fn World.setTag(key: string, value: int) : Stores a whole number that survives restarts.
+  do: Tags.set($, key, value)
+fn World.setTag(key: string, value: double) : Stores a decimal number that survives restarts.
+  do: Tags.set($, key, value)
+fn Chunk.intTag(key: string): int? : A stored whole number, or null.
+  do: Tags.getInt($, key)
+fn Chunk.doubleTag(key: string): double? : A stored decimal number, or null.
+  do: Tags.getDouble($, key)
+fn Chunk.hasTag(key: string): bool : Whether a value is stored under a key.
+  do: Tags.has($, key)
+fn Chunk.setTag(key: string, value: int) : Stores a whole number that survives restarts.
+  do: Tags.set($, key, value)
+fn Chunk.setTag(key: string, value: double) : Stores a decimal number that survives restarts.
+  do: Tags.set($, key, value)
+
+# ------------------------------------------------------------------ blocks that hold data
+# Every property is null for blocks of another kind; assigning to such a block is an error.
+
+prop Block.burnTicks: int? rw region : Ticks the fire of a furnace, smoker or blast furnace still burns.
+  get: BlockStates.read($, org.bukkit.block.Furnace.class, state -> (int) state.getBurnTime())
+  set: BlockStates.edit($, org.bukkit.block.Furnace.class, "fire", state -> state.setBurnTime((short) Math.clamp(v, 0, Short.MAX_VALUE)))
+prop Block.cookTicks: int? rw region : Ticks a furnace has been cooking its item.
+  get: BlockStates.read($, org.bukkit.block.Furnace.class, state -> (int) state.getCookTime())
+  set: BlockStates.edit($, org.bukkit.block.Furnace.class, "fire", state -> state.setCookTime((short) Math.clamp(v, 0, Short.MAX_VALUE)))
+prop Block.cookTicksTotal: int? rw region : Ticks a furnace needs for its item.
+  get: BlockStates.read($, org.bukkit.block.Furnace.class, state -> state.getCookTimeTotal())
+  set: BlockStates.edit($, org.bukkit.block.Furnace.class, "fire", state -> state.setCookTimeTotal(Math.max(1, v)))
+prop Block.cookSpeed: double? rw region : How fast a furnace cooks; 2 is twice as fast.
+  get: BlockStates.read($, org.bukkit.block.Furnace.class, state -> state.getCookSpeedMultiplier())
+  set: BlockStates.edit($, org.bukkit.block.Furnace.class, "fire", state -> state.setCookSpeedMultiplier(Math.clamp(v, 0.0, 200.0)))
+  ex: let target = player.targetBlock(5)\nif target != null && target.type == Material.FURNACE {\n    target.cookSpeed = 2.0\n}
+prop Block.brewTicks: int? rw region : Ticks until a brewing stand finishes.
+  get: BlockStates.read($, org.bukkit.block.BrewingStand.class, state -> state.getBrewingTime())
+  set: BlockStates.edit($, org.bukkit.block.BrewingStand.class, "brewing", state -> state.setBrewingTime(Math.max(0, v)))
+prop Block.brewFuel: int? rw region : Potions a brewing stand can still brew with its blaze powder.
+  get: BlockStates.read($, org.bukkit.block.BrewingStand.class, state -> state.getFuelLevel())
+  set: BlockStates.edit($, org.bukkit.block.BrewingStand.class, "brewing", state -> state.setFuelLevel(Math.max(0, v)))
+prop Block.spawnerType: EntityType? rw region : What a mob spawner spawns.
+  get: BlockStates.read($, org.bukkit.block.CreatureSpawner.class, state -> state.getSpawnedType())
+  set: BlockStates.edit($, org.bukkit.block.CreatureSpawner.class, "spawner", state -> state.setSpawnedType(v))
+  ex: let target = player.targetBlock(5)\nif target != null && target.type == Material.SPAWNER {\n    target.spawnerType = EntityType.BLAZE\n}
+prop Block.spawnerDelay: int? rw region : Ticks until a mob spawner spawns again.
+  get: BlockStates.read($, org.bukkit.block.CreatureSpawner.class, state -> state.getDelay())
+  set: BlockStates.edit($, org.bukkit.block.CreatureSpawner.class, "spawner", state -> state.setDelay(Math.max(0, v)))
+prop Block.spawnerMinDelay: int? rw region : The shortest pause between spawns in ticks (200 is normal).
+  get: BlockStates.read($, org.bukkit.block.CreatureSpawner.class, state -> state.getMinSpawnDelay())
+  set: BlockStates.edit($, org.bukkit.block.CreatureSpawner.class, "spawner", state -> BlockStates.spawnerDelays(state, v, Math.max(v, state.getMaxSpawnDelay())))
+prop Block.spawnerMaxDelay: int? rw region : The longest pause between spawns in ticks (800 is normal).
+  get: BlockStates.read($, org.bukkit.block.CreatureSpawner.class, state -> state.getMaxSpawnDelay())
+  set: BlockStates.edit($, org.bukkit.block.CreatureSpawner.class, "spawner", state -> BlockStates.spawnerDelays(state, Math.min(v, state.getMinSpawnDelay()), v))
+prop Block.spawnerCount: int? rw region : How many mobs a spawner tries to spawn each time (4 is normal).
+  get: BlockStates.read($, org.bukkit.block.CreatureSpawner.class, state -> state.getSpawnCount())
+  set: BlockStates.edit($, org.bukkit.block.CreatureSpawner.class, "spawner", state -> state.setSpawnCount(Math.max(0, v)))
+prop Block.spawnerRange: int? rw region : How far from the spawner mobs appear, in blocks (4 is normal).
+  get: BlockStates.read($, org.bukkit.block.CreatureSpawner.class, state -> state.getSpawnRange())
+  set: BlockStates.edit($, org.bukkit.block.CreatureSpawner.class, "spawner", state -> state.setSpawnRange(Math.max(1, v)))
+prop Block.spawnerMaxNearby: int? rw region : A spawner pauses while this many of its mobs are near (6 is normal).
+  get: BlockStates.read($, org.bukkit.block.CreatureSpawner.class, state -> state.getMaxNearbyEntities())
+  set: BlockStates.edit($, org.bukkit.block.CreatureSpawner.class, "spawner", state -> state.setMaxNearbyEntities(Math.max(1, v)))
+prop Block.spawnerPlayerRange: int? rw region : How close a player must be for the spawner to work (16 is normal).
+  get: BlockStates.read($, org.bukkit.block.CreatureSpawner.class, state -> state.getRequiredPlayerRange())
+  set: BlockStates.edit($, org.bukkit.block.CreatureSpawner.class, "spawner", state -> state.setRequiredPlayerRange(Math.max(0, v)))
+prop Block.beaconTier: int? : The levels of the pyramid under a beacon, 0 to 4.
+  get: BlockStates.read($, org.bukkit.block.Beacon.class, state -> state.getTier())
+prop Block.beaconPrimary: PotionEffectType? rw region : The first effect of a beacon.
+  get: BlockStates.read($, org.bukkit.block.Beacon.class, state -> state.getPrimaryEffect() == null ? null : state.getPrimaryEffect().getType())
+  set: BlockStates.edit($, org.bukkit.block.Beacon.class, "beacon", state -> state.setPrimaryEffect(v))
+prop Block.beaconSecondary: PotionEffectType? rw region : The second effect of a beacon.
+  get: BlockStates.read($, org.bukkit.block.Beacon.class, state -> state.getSecondaryEffect() == null ? null : state.getSecondaryEffect().getType())
+  set: BlockStates.edit($, org.bukkit.block.Beacon.class, "beacon", state -> state.setSecondaryEffect(v))
+prop Block.beaconRange: double? rw region : How far a beacon reaches in blocks. Assign a negative number to follow the pyramid again.
+  get: BlockStates.read($, org.bukkit.block.Beacon.class, state -> state.getEffectRange())
+  set: BlockStates.edit($, org.bukkit.block.Beacon.class, "beacon", state -> state.setEffectRange(v))
+prop Block.command: string? rw region : The command of a command block.
+  get: BlockStates.read($, org.bukkit.block.CommandBlock.class, state -> state.getCommand())
+  set: BlockStates.edit($, org.bukkit.block.CommandBlock.class, "command", state -> state.setCommand(v))
+prop Block.jukeboxDisc: ItemStack? rw region : The disc in a jukebox.
+  get: BlockStates.read($, org.bukkit.block.Jukebox.class, state -> Items.orNull(state.getRecord()))
+  set: BlockStates.edit($, org.bukkit.block.Jukebox.class, "music disc", state -> state.setRecord(v))
+prop Block.jukeboxPlaylist: bool rw region : Whether a jukebox plays one disc after the other. Needs Minecraft 26.4.
+  get: Modern.playlistMode($)
+  set: Modern.playlistMode($, v)
+prop Block.skullTexture: string? rw region : The skin texture of a placed player head: a base64 value; setting also takes a texture address or hash.
+  get: BlockStates.read($, org.bukkit.block.Skull.class, state -> BlockStates.skullTexture(state))
+  set: BlockStates.edit($, org.bukkit.block.Skull.class, "skin", state -> BlockStates.setSkullTexture(state, v))
+prop Block.skullOwner: OfflinePlayer? rw region : The player whose head is placed.
+  get: BlockStates.read($, org.bukkit.block.Skull.class, state -> state.getOwningPlayer())
+  set: BlockStates.edit($, org.bukkit.block.Skull.class, "skin", state -> state.setOwningPlayer(v))
+prop Block.bannerColor: DyeColor? rw region : The base color of a placed banner.
+  get: BlockStates.read($, org.bukkit.block.Banner.class, state -> state.getBaseColor())
+  set: BlockStates.edit($, org.bukkit.block.Banner.class, "banner patterns", state -> state.setBaseColor(v))
+prop Block.lecternPage: int? rw region : The open page of the book on a lectern, from 0.
+  get: BlockStates.read($, org.bukkit.block.Lectern.class, state -> state.getPage())
+  set: BlockStates.edit($, org.bukkit.block.Lectern.class, "pages", state -> state.setPage(Math.max(0, v)))
+prop Block.hiddenItem: ItemStack? rw region : The item hidden in suspicious sand or gravel.
+  get: BlockStates.read($, org.bukkit.block.BrushableBlock.class, state -> Items.orNull(state.getItem()))
+  set: BlockStates.edit($, org.bukkit.block.BrushableBlock.class, "hidden item", state -> state.setItem(v))
+prop Block.beeCount: int? : How many bees are inside a hive.
+  get: BlockStates.read($, org.bukkit.block.Beehive.class, state -> state.getEntityCount())
+prop Block.blockName: Component? rw region : The name of a chest, furnace or similar block, shown as the title of its screen.
+  get: BlockStates.read($, org.bukkit.Nameable.class, state -> state.customName())
+  set: BlockStates.edit($, org.bukkit.Nameable.class, "name", state -> state.customName(v))
+prop Block.bannerPatterns: List<BannerPattern> rw region : The patterns of a placed banner (empty for other blocks).
+  get: BlockStates.patterns($)
+  set: BlockStates.setPatterns($, v)
+prop Block.lootTable: string? rw region : The loot table that fills a chest, barrel, pot or similar block when a player opens it.
+  get: BlockStates.read($, org.bukkit.loot.Lootable.class, Loot::key)
+  set: BlockStates.edit($, org.bukkit.loot.Lootable.class, "loot table", state -> state.setLootTable(Loot.table(v)))
+  ex: let target = player.targetBlock(5)\nif target != null && target.type == Material.CHEST {\n    target.lootTable = "chests/simple_dungeon"\n}
+prop Mob.lootTable: string? rw entity : The loot table a mob drops from; null for its normal one.
+  get: Loot.key($)
+  set: $.setLootTable(Loot.table(v))
+prop Block.lidOpen: bool rw region : Whether the lid of a chest, barrel, ender chest or shulker box is shown open.
+  get: BlockStates.lidOpen($)
+  set: BlockStates.setLidOpen($, v)
+fn Block.setLock(key: ItemStack?) region modifies : Locks a chest, furnace or similar block: only players holding an item like the key open it. Null unlocks.
+  do: BlockStates.lock($, key)
+fn Block.playDisc(): bool region modifies : Plays the disc in a jukebox from the start; false without a disc.
+  do: BlockStates.require($, org.bukkit.block.Jukebox.class, "music disc").startPlaying()
+fn Block.stopDisc() region modifies : Stops a jukebox.
+  do: BlockStates.require($, org.bukkit.block.Jukebox.class, "music disc").stopPlaying()
+fn Block.ringBell(): bool region modifies : Rings a bell; false if another plugin prevented it.
+  do: BlockStates.require($, org.bukkit.block.Bell.class, "sound to ring").ring()
+fn Block.releaseBees(): int region modifies : Lets the bees out of a hive; returns how many came out.
+  do: BlockStates.require($, org.bukkit.block.Beehive.class, "bees").releaseEntities().size()
+fn Block.campfireItem(slot: int): ItemStack? : The item cooking in a slot (0 to 3) of a campfire, or null.
+  do: BlockStates.campfireItem($, slot)
+fn Block.setCampfireItem(slot: int, item: ItemStack?, duration: Duration) region modifies : Puts an item into a slot (0 to 3) of a campfire, done after some time.
+  do: BlockStates.setCampfireItem($, slot, item, duration)
+
+# ------------------------------------------------------------------ loot tables
+
+fn loot.exists(table: string): bool : Whether the server or a data pack has a loot table.
+  do: Loot.exists(table)
+fn loot.items(table: string, location: Location): List<ItemStack> region(location) modifies : Random items of a loot table such as 'chests/end_city_treasure'.
+  do: Loot.items(table, location, 0, null, null, null)
+  ex: for item in loot.items("chests/simple_dungeon", player.location) {\n    player.give(item)\n}
+fn loot.items(table: string, location: Location, luck: double, killer: Player?, victim: Entity?): List<ItemStack> region(location) modifies : Random items of a loot table, with what its conditions look at. Mob tables ('entities/zombie') need the victim.
+  do: Loot.items(table, location, luck, killer, victim, null)
+fn loot.items(table: string, location: Location, luck: double, killer: Player?, victim: Entity?, tool: ItemStack): List<ItemStack> region(location) modifies : Random items of a loot table that also looks at the tool used, as block tables ('blocks/diamond_ore') do. Needs Minecraft 26.4.
+  do: Loot.items(table, location, luck, killer, victim, tool)
+fn loot.fill(inventory: Inventory, table: string, location: Location) region(location) modifies : Spreads random items of a loot table over an inventory.
+  do: Loot.fill(inventory, table, location)
+
+# ------------------------------------------------------------------ recipes
+
+fn recipes.shaped(id: string, result: ItemStack, shape: List<string>, ingredients: Map<string, any>) modifies : Adds a crafting recipe with a shape.
+  do: Recipes.shaped(ctx, id, result, shape, ingredients)
+  details: The shape has up to three rows of up to three characters; a space is an empty slot. An ingredient is a Material, an ItemStack (matched exactly, with name and data), a tag such as "#planks", or a list of Materials or ItemStacks to choose from. The recipe belongs to the script: it goes when the script is unloaded. An id already in use is replaced.
+  ex: on load {\n    let core = ItemStack(Material.HEART_OF_THE_SEA, 1, "<aqua>Core")\n    recipes.shaped("server:core", core, ["GGG", "GDG", "GGG"], {"G": Material.GOLD_INGOT, "D": Material.DIAMOND})\n}
+fn recipes.shapeless(id: string, result: ItemStack, ingredients: List<any>) modifies : Adds a crafting recipe without a shape, with up to nine ingredients.
+  do: Recipes.shapeless(ctx, id, result, ingredients)
+fn recipes.cooking(kind: string, id: string, result: ItemStack, input: any, exp: double, duration: Duration) modifies : Adds a recipe for a furnace, blast_furnace, smoker or campfire.
+  do: Recipes.cooking(ctx, kind, id, result, input, exp, duration)
+  ex: on load {\n    recipes.cooking("furnace", "server:leather", ItemStack(Material.LEATHER), Material.ROTTEN_FLESH, 0.1, 10 seconds)\n}
+fn recipes.stonecutting(id: string, result: ItemStack, input: any) modifies : Adds a stonecutter recipe.
+  do: Recipes.stonecutting(ctx, id, result, input)
+fn recipes.smithing(id: string, result: ItemStack, template: any, base: any, addition: any) modifies : Adds a smithing table recipe; the result keeps the data of the base item.
+  do: Recipes.smithing(ctx, id, result, template, base, addition)
+fn recipes.remove(id: string) modifies : Removes a recipe, vanilla ones included ('minecraft:tnt').
+  do: Recipes.remove(ctx, id)
+fn recipes.exists(id: string): bool : Whether a recipe exists.
+  do: org.bukkit.Bukkit.getRecipe(Recipes.key(id)) != null

@@ -56,6 +56,9 @@ public final class BoundPrinter {
                 if (parameter.rest()) {
                     out.append("...");
                 }
+                if (parameter.suggestions() != null) {
+                    out.append(" (suggest ").append(print(parameter.suggestions().body())).append(')');
+                }
             }
             out.append(' ').append(print(command.function().body())).append(")\n");
         }

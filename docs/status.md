@@ -2,7 +2,7 @@
 
 What exists today, what is partial, and what is planned. This page is updated with
 every milestone; anything not listed as implemented should be assumed missing.
-Version: 1.0.0 (language level 2, IR format 2).
+Version: 2.0.0-BETA (language level 2, IR format 2).
 
 The 2026-10-05 security hotfix retained 0.5.1 at the user's explicit request.
 AI failure policy now defaults to `warn`, including migration from legacy
@@ -27,14 +27,16 @@ memory is bounded. See the [changelog](../CHANGELOG.md) for measurements.
 | Commands, scheduling, lifecycle hooks, daily tasks | Implemented |
 | Saved variables (`persistent`, `playerdata`) with SQLite / MySQL storage | Implemented |
 | Databases in scripts (`Database`, `Sql`, async queries) | Implemented |
-| Standard library (111 events, typed extensions), generated from specifications | Implemented; see the exact [API reference](language/reference.md) |
+| Standard library (259 events, typed extensions), generated from specifications | Implemented; see the exact [API reference](language/reference.md) |
 | Menus, boss bars, sidebars, titles, tab list, text displays | Implemented |
 | Vault and PlaceholderAPI integration | Implemented |
-| Paper/Folia platform | Core probe passed live Paper 1.21.11 build 132 (28 checks) and Folia build 14 (32 checks) with each backend; [scope](integration.md) |
+| WorldGuard and GriefPrevention regions | Implemented, run live |
+| Residence regions | Implemented, compiled against 6.0.2.3, not run on a live server |
+| Paper/Folia platform | The [live checks](integration.md) pass on Paper 26.3, Folia 26.3 and Paper 26.4.1, on both backends, with and without a connected protocol client |
 | Plugin: `/tys`, config, permissions, async reload | Implemented |
-| Addon API | Implemented (may change before 1.0) |
+| Addon API | Implemented |
 | CLI (`tys check`, `tys security`, `tys fmt`, `tys dump`, `tys docs [--wiki]`) | Implemented; pass dumps, optimizer switches, offline security report |
-| Documentation: `docs/`, GitHub wiki in `wiki/` (every example compiled by the tests) | Implemented |
+| Documentation: `docs/`, GitHub wiki via `-Ptachyon.wiki=../wiki` (every example compiled by the tests) | Implemented |
 | JMH benchmarks | Implemented ([results](benchmarks.md)) |
 | Bytecode backend | Implemented, opt-in (`runtime.backend: bytecode`); the interpreter stays the default |
 | Language server, formatter | Implemented: `tys lsp` (diagnostics with security findings, completion, hover, outline, formatting), `tys fmt`, VS Code extension in `editors/vscode`; no go-to-definition or rename yet |

@@ -23,6 +23,7 @@ import dev.tachyonscript.language.syntax.SourceUnit;
 import dev.tachyonscript.language.util.Suggestions;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -45,7 +46,7 @@ public final class Binder implements BodyBinder.ConstantResolver {
     /** Annotations accepted on each kind of declaration. */
     private static final Set<String> EVENT_ANNOTATIONS = Set.of("priority", "ignoreCancelled");
     private static final Set<String> COMMAND_ANNOTATIONS = Set.of("permission", "permissionMessage", "aliases",
-            "description", "usage", "cooldown", "cooldownMessage", "cooldownBypass", "playerOnly");
+            "description", "usage", "cooldown", "cooldownMessage", "cooldownBypass", "playerOnly", "suggest");
     private static final Set<String> TASK_ANNOTATIONS = Set.of("async");
 
     private final SourceUnit unit;
@@ -911,6 +912,7 @@ public final class Binder implements BodyBinder.ConstantResolver {
         parameters.add(player);
         root.declare(sender);
         root.declare(player);
+        Map<String, BoundFunction> suggestions = commandSuggestions(declaration, joined, sender, player);
         List<BoundCommand.Parameter> commandParameters = new ArrayList<>();
         boolean sawOptional = false;
         boolean failed = false;
@@ -985,7 +987,8 @@ public final class Binder implements BodyBinder.ConstantResolver {
             }
             root.declare(local);
             parameters.add(local);
-            commandParameters.add(new BoundCommand.Parameter(name, type, optional, defaultValue, defaultKey, parameter.rest()));
+            commandParameters.add(new BoundCommand.Parameter(name, type, optional, defaultValue, defaultKey, parameter.rest(),
+                    suggestions.get(name)));
         }
         String display = "command /" + joined;
         BodyBinder binder = new BodyBinder(context, this, root, PrimitiveType.VOID, null, display, null,
@@ -997,6 +1000,49 @@ public final class Binder implements BodyBinder.ConstantResolver {
         BoundFunction function = new BoundFunction("command " + joined, display, parameters, PrimitiveType.VOID, body,
                 declaration.span(), null);
         return new BoundCommand(path, commandParameters, options, function, declaration.span());
+    }
+
+    /** The {@code @suggest(parameter, list)} annotations: a function computing the list, by parameter name. */
+    private Map<String, BoundFunction> commandSuggestions(Declaration.Command declaration, String command, LocalSymbol sender,
+                                                          LocalSymbol player) {
+        List<String> names = declaration.parameters().stream().map(parameter -> parameter.name().name()).toList();
+        Map<String, BoundFunction> suggestions = new HashMap<>();
+        for (Declaration.Annotation annotation : declaration.annotations()) {
+            if (!annotation.name().name().equals("suggest")) {
+                continue;
+            }
+            List<Expression> values = annotation.arguments();
+            if (values.size() != 2 || !(BodyBinder.unwrap(values.getFirst()) instanceof Expression.Name parameter)) {
+                context.report(context.diagnostic(DiagnosticCode.INVALID_ANNOTATION, annotation.span(),
+                        "@suggest needs a parameter and a list of texts, e.g. @suggest(warp, warps.keys).").build());
+                continue;
+            }
+            String name = parameter.name();
+            if (!names.contains(name)) {
+                context.report(context.diagnostic(DiagnosticCode.INVALID_ANNOTATION, parameter.span(),
+                                "/" + command + " has no parameter '" + name + "'.")
+                        .suggestions(Suggestions.closest(name, names, 3)).build());
+                continue;
+            }
+            Scope root = new Scope(null);
+            LocalSymbol arguments = new LocalSymbol("arguments", Types.list(Types.STRING), false, LocalSymbol.Kind.IMPLICIT,
+                    annotation.span(), null);
+            LocalSymbol input = new LocalSymbol("input", Types.STRING, false, LocalSymbol.Kind.IMPLICIT, annotation.span(), null);
+            List<LocalSymbol> variables = List.of(sender, player, arguments, input);
+            variables.forEach(root::declare);
+            String display = "suggestions for '" + name + "' of /" + command;
+            Expression syntax = values.getLast();
+            BodyBinder binder = new BodyBinder(context, this, root, Types.list(Types.STRING), null, display);
+            BoundExpression value = binder.convert(binder.bindValue(syntax, Types.list(Types.STRING)), Types.list(Types.STRING),
+                    syntax.span(), "the suggestions");
+            BoundFunction function = new BoundFunction("suggest " + command + " " + name, display, variables,
+                    Types.list(Types.STRING), new BoundStatement.Block(List.of(new BoundStatement.Return(value, syntax.span())),
+                    syntax.span()), annotation.span(), null);
+            if (suggestions.put(name, function) != null) {
+                context.error(DiagnosticCode.INVALID_ANNOTATION, annotation.span(), "Duplicate @suggest for '" + name + "'.");
+            }
+        }
+        return suggestions;
     }
 
     /**
@@ -1172,7 +1218,8 @@ public final class Binder implements BodyBinder.ConstantResolver {
                         .suggestions(Suggestions.closest(name, allowed, 3).stream().map(s -> "@" + s).toList()).build());
                 continue;
             }
-            if (result.put(name, annotation) != null) {
+            // @suggest is written once per parameter; commandSuggestions reports real duplicates.
+            if (result.put(name, annotation) != null && !name.equals("suggest")) {
                 context.error(DiagnosticCode.INVALID_ANNOTATION, annotation.span(), "Duplicate annotation '@" + name + "'.");
             }
         }

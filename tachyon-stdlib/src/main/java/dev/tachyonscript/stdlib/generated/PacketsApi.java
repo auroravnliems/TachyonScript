@@ -215,13 +215,13 @@ public final class PacketsApi {
             .documentation(new Documentation("Shows the target's real name to this player again.", "", List.of(), "0.2.0")).build();
     // 13-integrations.api:331
     public static final PropertyDeclaration PLAYER_CLIENT_VERSION = PropertyDeclaration.member(MinecraftTypes.PLAYER, "clientVersion", Types.nullable(Types.STRING))
-            .documentation(new Documentation("The player's Minecraft version as PacketEvents sees it (e.g. \"1.21.4\", also through ViaVersion), or null.", "", List.of(), "0.2.0")).build();
+            .documentation(new Documentation("The player's Minecraft version as PacketEvents sees it (e.g. \"26.3\", also through ViaVersion), or null.", "", List.of(), "0.2.0")).build();
     // 13-integrations.api:333
     public static final PropertyDeclaration PLAYER_PROTOCOL_VERSION = PropertyDeclaration.member(MinecraftTypes.PLAYER, "protocolVersion", Types.INT)
             .documentation(new Documentation("The protocol number of the player's client, or -1 without PacketEvents.", "", List.of(), "0.2.0")).build();
     // 13-integrations.api:336
     public static final FunctionDeclaration PACKETS_ON_RECEIVE = FunctionDeclaration.global("packets.onReceive").parameter("types", Types.list(Types.STRING)).parameter("handler", Types.function(java.util.List.of(GeneratedTypes.PACKET_VIEW), Types.VOID)).returns(GeneratedTypes.PACKET_SUBSCRIPTION)
-            .documentation(new Documentation("Runs the function for each packet of these types a client sends (PacketEvents names, e.g. [\"CHAT_MESSAGE\", \"INTERACT_ENTITY\"]). It runs on the network thread: inspect or cancel the packet, and move world changes to the player with 'after 0 ticks for view.player'.", "", List.of("packets.onReceive([\"CHAT_COMMAND\", \"CHAT_COMMAND_UNSIGNED\"], view => {\n    let line = view.command\n    if line != null && line.startsWith(\"pl\") {\n        view.cancelled = true\n    }\n})"), "0.2.0")).build();
+            .documentation(new Documentation("Runs the function for each packet of these types a client sends (PacketEvents names, e.g. [\"CHAT_MESSAGE\", \"INTERACT_ENTITY\", \"ATTACK\"]). It runs on the network thread: inspect or cancel the packet, and move world changes to the player with 'after 0 ticks for view.player'.", "", List.of("packets.onReceive([\"CHAT_COMMAND\", \"CHAT_COMMAND_UNSIGNED\"], view => {\n    let line = view.command\n    if line != null && line.startsWith(\"pl\") {\n        view.cancelled = true\n    }\n})"), "0.2.0")).build();
     // 13-integrations.api:339
     public static final FunctionDeclaration PACKETS_ON_SEND = FunctionDeclaration.global("packets.onSend").parameter("types", Types.list(Types.STRING)).parameter("handler", Types.function(java.util.List.of(GeneratedTypes.PACKET_VIEW), Types.VOID)).returns(GeneratedTypes.PACKET_SUBSCRIPTION)
             .documentation(new Documentation("Runs the function for each packet of these types the server sends (e.g. [\"SYSTEM_CHAT_MESSAGE\", \"SOUND_EFFECT\"]), on the network thread; it may cancel the packet or rewrite its text.", "", List.of("packets.onSend([\"SOUND_EFFECT\"], view => {\n    if view.sound == \"minecraft:entity.creeper.primed\" {\n        view.cancelled = true\n    }\n})"), "0.2.0")).build();
@@ -245,7 +245,7 @@ public final class PacketsApi {
             .documentation(new Documentation("The command without '/' of CHAT_COMMAND and CHAT_COMMAND_UNSIGNED, or null.", "", List.of(), "0.2.0")).build();
     // 13-integrations.api:356
     public static final PropertyDeclaration PACKET_VIEW_ENTITY_ID = PropertyDeclaration.member(GeneratedTypes.PACKET_VIEW, "entityId", Types.INT)
-            .documentation(new Documentation("The entity id of entity packets (INTERACT_ENTITY, ENTITY_METADATA, SPAWN_ENTITY, ...), or -1.", "", List.of(), "0.2.0")).build();
+            .documentation(new Documentation("The entity id of entity packets (INTERACT_ENTITY, ATTACK, ENTITY_METADATA, SPAWN_ENTITY, ...), or -1.", "", List.of(), "0.2.0")).build();
     // 13-integrations.api:358
     public static final PropertyDeclaration PACKET_VIEW_SOUND = PropertyDeclaration.member(GeneratedTypes.PACKET_VIEW, "sound", Types.nullable(Types.STRING))
             .documentation(new Documentation("The sound key of SOUND_EFFECT and ENTITY_SOUND_EFFECT, or null.", "", List.of(), "0.2.0")).build();

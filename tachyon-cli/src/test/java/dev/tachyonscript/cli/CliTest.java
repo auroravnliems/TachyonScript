@@ -52,6 +52,20 @@ class CliTest {
     }
 
     @Test
+    void checksMinecraft263KeysWithoutAServer() throws IOException {
+        Path file = script("keys.tys", """
+                function block(): Material { return Material.BLACK_CONCRETE_SLAB }
+                function entity(): EntityType { return EntityType.CUSHION }
+                function sound(): Sound { return Sound.BLOCK_CINNABAR_BREAK }
+                function particle(): Particle { return Particle.GEYSER }
+                function biome(): Biome { return Biome.DAPPLED_FOREST }
+                function attribute(): Attribute { return Attribute.AIR_DRAG_MODIFIER }
+                function statistic(): Statistic { return Statistic.SLEEP_IN_STRAW_BED }
+                """);
+        assertEquals(Cli.OK, run("check", file.toString()), this::out);
+    }
+
+    @Test
     void securityShowsWhatWouldBeBlockedAndWhy() throws IOException {
         script("scripts/alias.tys", "@playerOnly\ncommand frg.define(name: string) { player.performCommand(\"rg define {name}\") }\n");
         script("scripts/reward.tys", "event player.join {\n    server.dispatch(\"lp user {player.name} parent add vip\")\n}\n");

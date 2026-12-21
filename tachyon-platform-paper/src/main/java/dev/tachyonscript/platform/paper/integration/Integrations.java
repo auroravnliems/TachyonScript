@@ -5,7 +5,10 @@ import dev.tachyonscript.platform.paper.integration.content.ContentEvents;
 import dev.tachyonscript.platform.paper.integration.content.ContentProvider;
 import dev.tachyonscript.platform.paper.integration.mythic.MythicHook;
 import dev.tachyonscript.platform.paper.integration.packets.PacketLayer;
+import dev.tachyonscript.platform.paper.integration.regions.Region;
+import dev.tachyonscript.platform.paper.integration.regions.RegionProvider;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
@@ -19,6 +22,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.logging.Level;
+import java.util.stream.Stream;
 
 /**
  * The optional plugins TachyonScript works with: content providers (Nexo, Oraxen,
@@ -48,6 +52,11 @@ public final class Integrations implements Listener {
             new Known("oraxen", "Oraxen", "dev.tachyonscript.platform.paper.integration.oraxen.OraxenContent"),
             new Known("itemsadder", "ItemsAdder", "dev.tachyonscript.platform.paper.integration.itemsadder.ItemsAdderContent"),
             new Known("mythic", "MythicMobs", "dev.tachyonscript.platform.paper.integration.mythic.MythicHook"));
+    private static final List<Known> REGIONS = List.of(
+            new Known("worldguard", "WorldGuard", "dev.tachyonscript.platform.paper.integration.regions.WorldGuardRegions"),
+            new Known("griefprevention", "GriefPrevention", "dev.tachyonscript.platform.paper.integration.regions.GriefPreventionRegions"),
+            new Known("residence", "Residence", "dev.tachyonscript.platform.paper.integration.regions.ResidenceRegions"));
+
     static final String PACKET_EVENTS = "packetevents";
     private static final String PACKET_LAYER = "dev.tachyonscript.platform.paper.integration.packets.PacketEventsLayer";
 
@@ -59,6 +68,7 @@ public final class Integrations implements Listener {
     private final ContentEvents events = new ContentEvents(name -> { });
     private final Map<String, Listener> bridges = new LinkedHashMap<>();
     private volatile List<ContentProvider> providers = List.of();
+    private volatile List<RegionProvider> regions = List.of();
     private volatile MythicHook mythic;
     private volatile PacketLayer packets;
 
@@ -114,6 +124,16 @@ public final class Integrations implements Listener {
         return mythic;
     }
 
+    /** The region plugins that are installed and enabled. */
+    public List<RegionProvider> regions() {
+        return regions;
+    }
+
+    /** The regions of every region plugin at a location. */
+    public List<Region> regionsAt(Location location) {
+        return regions.stream().flatMap(provider -> provider.at(location).stream()).toList();
+    }
+
     /** The packet layer, or {@code null} without PacketEvents (or with it disabled in the settings). */
     public PacketLayer packets() {
         return packets;
@@ -156,7 +176,36 @@ public final class Integrations implements Listener {
         }
         providers = List.copyOf(found);
         mythic = foundMythic;
+        refreshRegions();
         refreshPackets();
+    }
+
+    private void refreshRegions() {
+        List<RegionProvider> found = new ArrayList<>();
+        for (Known known : REGIONS) {
+            if (!Bukkit.getPluginManager().isPluginEnabled(known.plugin())) {
+                continue;
+            }
+            RegionProvider provider = regions.stream().filter(existing -> existing.name().equals(known.name())).findFirst()
+                    .orElseGet(() -> create(known, RegionProvider.class, "regions.* sees its regions."));
+            if (provider != null) {
+                found.add(provider);
+            }
+        }
+        regions = List.copyOf(found);
+    }
+
+    /** Loads the class working with a plugin, or logs why this version of the plugin does not fit. */
+    private <T> T create(Known known, Class<T> type, String available) {
+        try {
+            T created = type.cast(Class.forName(known.implementation()).getConstructor().newInstance());
+            plugin.getLogger().info(known.plugin() + " found: " + available);
+            return created;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            plugin.getLogger().log(Level.WARNING, known.plugin() + " is installed but this version cannot be used by"
+                    + " TachyonScript: " + e, e);
+            return null;
+        }
     }
 
     private void refreshPackets() {
@@ -181,15 +230,7 @@ public final class Integrations implements Listener {
         if (existing != null) {
             return existing;
         }
-        try {
-            ContentProvider created = (ContentProvider) Class.forName(known.implementation()).getConstructor().newInstance();
-            plugin.getLogger().info(known.plugin() + " found: content ids '" + known.name() + ":...' are available.");
-            return created;
-        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
-            plugin.getLogger().log(Level.WARNING, known.plugin() + " is installed but this version cannot be used by"
-                    + " TachyonScript: " + e, e);
-            return null;
-        }
+        return create(known, ContentProvider.class, "content ids '" + known.name() + ":...' are available.");
     }
 
     /** Known providers in the configured order; unknown names in the settings are ignored, missing ones appended. */
@@ -219,7 +260,7 @@ public final class Integrations implements Listener {
 
     private static boolean relevant(Plugin changed) {
         String name = changed.getName();
-        return name.equals(PACKET_EVENTS) || CONTENT.stream().anyMatch(known -> known.plugin().equals(name));
+        return name.equals(PACKET_EVENTS) || Stream.concat(CONTENT.stream(), REGIONS.stream()).anyMatch(known -> known.plugin().equals(name));
     }
 
     @EventHandler
@@ -252,6 +293,8 @@ public final class Integrations implements Listener {
                     }
                 }
                 providers = List.copyOf(kept);
+                regions = regions.stream().filter(provider -> REGIONS.stream()
+                        .noneMatch(known -> known.name().equals(provider.name()) && known.plugin().equals(name))).toList();
             }
         }
     }
@@ -268,6 +311,7 @@ public final class Integrations implements Listener {
             packets = null;
         }
         providers = List.of();
+        regions = List.of();
         mythic = null;
         if (current == this) {
             current = null;

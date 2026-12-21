@@ -7,9 +7,12 @@ import java.util.Set;
 
 /** Classification is based on the bound declaration, never an unresolved source name. */
 public final class CapabilityCatalog {
-    private static final Set<String> CONSOLE = Set.of("server.dispatch", "CommandSender.dispatch", "server.consoleCommand");
+    /** A command block runs its command with operator rights, so filling one is like using the console. */
+    private static final Set<String> CONSOLE = Set.of("server.dispatch", "CommandSender.dispatch", "server.consoleCommand",
+            "Block.command:set");
     private static final Set<String> PLAYER = Set.of("Player.performCommand", "Player.chat");
     private static final Set<String> PRIVILEGE = Set.of("Player.addPermission", "Player.removePermission",
+            "permissions.addGroup", "permissions.removeGroup",
             "OfflinePlayer.op:set", "Player.op:set", "CommandSender.op:set");
     private static final Set<String> READ = Set.of("files.read", "files.lines", "files.exists", "files.list");
     private static final Set<String> QUERY = Set.of("Database.execute", "Database.update", "Database.query",

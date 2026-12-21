@@ -36,7 +36,7 @@ final class BuiltinMembers {
     private static final List<String> LIST_METHODS = List.of("add", "insert", "contains", "get", "remove", "removeAt",
             "indexOf", "lastIndexOf", "clear", "addAll", "copy", "reverse", "reversed", "sort", "sorted", "sortBy",
             "sortedBy", "sortByDescending", "sortedByDescending", "sortWith", "shuffle", "random", "first", "last",
-            "filter", "map", "forEach", "any", "all", "none", "count", "find", "findIndex", "join", "sum", "average",
+            "filter", "map", "forEach", "any", "all", "none", "count", "find", "findIndex", "join", "sum", "product", "average", "median",
             "min", "max", "minBy", "maxBy", "take", "drop", "subList", "distinct", "groupBy", "associateBy");
     private static final List<String> MAP_PROPERTIES = List.of("size", "isEmpty", "isNotEmpty", "keys", "values");
     private static final List<String> MAP_METHODS = List.of("get", "getOrDefault", "put", "putIfAbsent", "remove",
@@ -328,7 +328,7 @@ final class BuiltinMembers {
                         : binder.textLambda(element, span);
                 return intrinsic(Intrinsics.LIST_JOIN, Types.STRING, span, list, separator, text);
             }
-            case "sum", "average" -> {
+            case "sum", "product", "average", "median" -> {
                 if (!arity(name, "()", call, 0)) {
                     return error(span);
                 }
@@ -338,16 +338,19 @@ final class BuiltinMembers {
                             .note("Turn the elements into numbers first, e.g. list.map(p => p.level)." + name + "()").build());
                     return error(span);
                 }
-                if (name.equals("average")) {
-                    return intrinsic(Intrinsics.LIST_AVERAGE, PrimitiveType.DOUBLE, span, list);
+                if (name.equals("average") || name.equals("median")) {
+                    return intrinsic(name.equals("average") ? Intrinsics.LIST_AVERAGE : Intrinsics.LIST_MEDIAN,
+                            PrimitiveType.DOUBLE, span, list);
                 }
                 boolean integral = primitive == PrimitiveType.INT || primitive == PrimitiveType.LONG;
-                BoundExpression sum = intrinsic(integral ? Intrinsics.LIST_SUM_LONG : Intrinsics.LIST_SUM_DOUBLE,
-                        integral ? PrimitiveType.LONG : PrimitiveType.DOUBLE, span, list);
+                NativeDeclaration operation = name.equals("sum")
+                        ? integral ? Intrinsics.LIST_SUM_LONG : Intrinsics.LIST_SUM_DOUBLE
+                        : integral ? Intrinsics.LIST_PRODUCT_LONG : Intrinsics.LIST_PRODUCT_DOUBLE;
+                BoundExpression result = intrinsic(operation, integral ? PrimitiveType.LONG : PrimitiveType.DOUBLE, span, list);
                 if (primitive == PrimitiveType.INT || primitive == PrimitiveType.FLOAT) {
-                    return new BoundExpression.Conversion(ConversionKind.NUMERIC, sum, primitive, span);
+                    return new BoundExpression.Conversion(ConversionKind.NUMERIC, result, primitive, span);
                 }
-                return sum;
+                return result;
             }
             case "min", "max" -> {
                 if (!arity(name, "(): " + Types.nullable(element).displayName(), call, 0) || !comparable(element, span, name)) {

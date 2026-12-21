@@ -1,0 +1,103 @@
+// Run by player.py: what needs a connected player. Every check logs PLAYER_OK or PLAYER_FAIL.
+
+var entered = ""
+var left = ""
+var chunks = 0
+var drops = 0
+var closed = ""
+
+function check(name: string, ok: bool) { log(ok ? "PLAYER_OK {name}" : "PLAYER_FAIL {name}") }
+
+on load { log("PLAYER_READY") }
+
+event region.enter {
+    entered = "{entered}[{region.plugin}:{region.id}]"
+}
+event region.leave { left = region.id }
+event player.chunkChange { chunks += 1 }
+event block.dropItems { event.setDrops([ItemStack(Material.DIAMOND, 2)]); drops += 1 }
+event player.inventoryClose { closed = "{event.reason}" }
+// The example of the reference: a delayed respawn.
+event player.death {
+    after 5 ticks for victim {
+        victim.respawn()
+    }
+}
+event player.respawn { log("RESPAWN_EVENT") }
+event player.quit { log("PLAYER_OK quit-reason {event.reason}") }
+
+@suggest(warp, ["alpha", "beta", input + "x"])
+command tswarp(warp: string) { log("WARP {warp}") }
+
+// The console runs this once the client has joined.
+command tsplayer(target: Player, withRegions: bool) { after 1 tick for target { run(target, withRegions) } }
+
+function run(player: Player, withRegions: bool) {
+    let home = player.location
+    let feet = player.location.block
+    player.playSound("minecraft:block.note_block.bell", 1.0, 1.0)
+    player.playSound(Sound.ENTITY_COW_AMBIENT, SoundCategory.MASTER, 1.0, 1.0)
+    player.spawnParticle(Particle.DUST, home, 3, Color(0, 255, 0))
+    player.setChatSuggestions(["hello", "bye"])
+    player.sendBlockDamage(home, 0.5)
+    player.sendResourcePack("main", "https://example.com/pack.zip", "da39a3ee5e6b4b0d3255bfef95601890afd80709", false, "<yellow>Pack")
+    player.removeResourcePack("main")
+    let border = WorldBorder(home, 60.0)
+    player.worldBorder = border
+    check("own-border", player.worldBorder?.size == 60.0)
+    player.worldBorder = null
+    let cow = home.spawn(EntityType.COW)
+    player.hideEntity(cow)
+    check("hidden-entity", !player.canSee(cow))
+    player.showEntity(cow)
+    cow.remove()
+    player.playerListOrder = 5
+    check("tab-order", player.playerListOrder == 5)
+    player.openBook(Book("Rules", "Staff", ["<red>One"]))
+    player.openAnvil()
+    player.closeInventory()
+    check("close-reason", closed == "plugin")
+    player.addPermission("probe.yes")
+    check("permissions", player.permissions.contains("probe.yes"))
+    check("input", !player.currentInput.jump)
+    check("never-died", player.lastDeathLocation == null)
+
+    player.gameMode = GameMode.SURVIVAL
+    player.mainHand = ItemStack(Material.DIAMOND_PICKAXE)
+    let stone = home.add(1, 0, 0).block
+    stone.type = Material.STONE
+    check("break-block", player.breakBlock(stone) && stone.type == Material.AIR && drops == 1)
+    after 5 ticks for player {
+        let items = player.nearbyEntities(4.0).filter(e => e.type == EntityType.ITEM)
+        check("replaced-drops", items.size > 0 || player.inventory.contains(Material.DIAMOND))
+    }
+
+    if withRegions {
+        let x = feet.x
+        let z = feet.z
+        player.performCommand("//pos1 {x + 20},-64,{z - 5}")
+        player.performCommand("//pos2 {x + 30},200,{z + 5}")
+        player.performCommand("rg define probe")
+    }
+    after 40 ticks for player { player.teleport(home.add(25, 0, 0)) }
+    after 60 ticks for player {
+        check("chunk-change", chunks > 0)
+        if withRegions {
+            check("region-enter", entered == "[worldguard:probe]")
+            check("region-lookup", player.regions.size == 1 && regions.isInside(player.location, "probe"))
+            check("region-build", regions.canBuild(player, player.location))
+        } else { check("no-regions", entered == "") }
+        player.teleport(home)
+    }
+    after 80 ticks for player {
+        if withRegions { check("region-leave", left == "probe") }
+        player.damage(1000.0)
+    }
+    after 110 ticks for player {
+        check("respawned", player.health > 0 && player.lastDeathLocation != null)
+        log("PLAYER_DONE")
+        player.kick("done")
+    }
+}
+
+command tsmods(target: Player) { log("PLAYER_OK mods {target.mods.size}") }

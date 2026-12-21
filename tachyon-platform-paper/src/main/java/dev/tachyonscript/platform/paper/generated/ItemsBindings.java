@@ -9,22 +9,32 @@ import dev.tachyonscript.api.registry.Bindings;
 import dev.tachyonscript.platform.paper.PaperContext;
 import dev.tachyonscript.stdlib.generated.ItemsApi;
 import dev.tachyonscript.platform.paper.lib.Bars;
+import dev.tachyonscript.platform.paper.lib.BlockStates;
 import dev.tachyonscript.platform.paper.lib.Blocks;
 import dev.tachyonscript.platform.paper.lib.Content;
 import dev.tachyonscript.platform.paper.lib.Effects;
 import dev.tachyonscript.platform.paper.lib.Entities;
 import dev.tachyonscript.platform.paper.lib.Extensions;
+import dev.tachyonscript.platform.paper.lib.Feedback;
+import dev.tachyonscript.platform.paper.lib.ItemData;
 import dev.tachyonscript.platform.paper.lib.Items;
+import dev.tachyonscript.platform.paper.lib.Loot;
 import dev.tachyonscript.platform.paper.lib.MenuClick;
+import dev.tachyonscript.platform.paper.lib.Mobs;
+import dev.tachyonscript.platform.paper.lib.Modern;
+import dev.tachyonscript.platform.paper.lib.MoreEvents;
 import dev.tachyonscript.platform.paper.lib.Mythic;
 import dev.tachyonscript.platform.paper.lib.Packets;
 import dev.tachyonscript.platform.paper.lib.Papi;
 import dev.tachyonscript.platform.paper.lib.Players;
+import dev.tachyonscript.platform.paper.lib.Recipes;
+import dev.tachyonscript.platform.paper.lib.Regions;
 import dev.tachyonscript.platform.paper.lib.Screens;
 import dev.tachyonscript.platform.paper.lib.ScriptMenu;
 import dev.tachyonscript.platform.paper.lib.ServerInfo;
 import dev.tachyonscript.platform.paper.lib.Sidebar;
 import dev.tachyonscript.platform.paper.lib.Tags;
+import dev.tachyonscript.platform.paper.lib.Terrain;
 import dev.tachyonscript.platform.paper.lib.Texts;
 import dev.tachyonscript.platform.paper.lib.Ticks;
 import dev.tachyonscript.platform.paper.lib.Vault;
@@ -105,7 +115,12 @@ public final class ItemsBindings {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return self.getMaxStackSize();
         });
-        // 05-items.api:29
+        b.bindSetter(ItemsApi.ITEM_STACK_MAX_STACK_SIZE, a -> {
+            org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
+            int v = a.getInt(1);
+            ItemData.setMaxStackSize(self, v);
+        });
+        // 05-items.api:30
         b.bindGetter(ItemsApi.ITEM_STACK_NAME, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.name(self);
@@ -115,12 +130,12 @@ public final class ItemsBindings {
             net.kyori.adventure.text.Component v = (net.kyori.adventure.text.Component) a.getRef(1);
             Items.setName(self, v);
         });
-        // 05-items.api:32
+        // 05-items.api:33
         b.bindGetter(ItemsApi.ITEM_STACK_DISPLAY_NAME, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return self.effectiveName();
         });
-        // 05-items.api:34
+        // 05-items.api:35
         b.bindGetter(ItemsApi.ITEM_STACK_LORE, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.lore(self);
@@ -130,43 +145,43 @@ public final class ItemsBindings {
             java.util.List<Object> v = (java.util.List<Object>) a.getRef(1);
             Items.setLore(self, v);
         });
-        // 05-items.api:37
+        // 05-items.api:38
         b.bind(ItemsApi.ITEM_STACK_ADD_LORE, (NativeFunction.OfVoid) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             net.kyori.adventure.text.Component line = (net.kyori.adventure.text.Component) a.getRef(1);
             Items.addLore(self, line);
         });
-        // 05-items.api:39
+        // 05-items.api:40
         b.bindGetter(ItemsApi.ITEM_STACK_ENCHANTMENTS, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.enchantments(self);
         });
-        // 05-items.api:41
+        // 05-items.api:42
         b.bind(ItemsApi.ITEM_STACK_ENCHANT, (NativeFunction.OfVoid) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             org.bukkit.enchantments.Enchantment enchantment = (org.bukkit.enchantments.Enchantment) a.getRef(1);
             int level = a.getInt(2);
             Items.enchant(self, enchantment, level);
         });
-        // 05-items.api:44
+        // 05-items.api:45
         b.bind(ItemsApi.ITEM_STACK_REMOVE_ENCHANT, (NativeFunction.OfVoid) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             org.bukkit.enchantments.Enchantment enchantment = (org.bukkit.enchantments.Enchantment) a.getRef(1);
             Items.removeEnchant(self, enchantment);
         });
-        // 05-items.api:46
+        // 05-items.api:47
         b.bind(ItemsApi.ITEM_STACK_HAS_ENCHANT, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             org.bukkit.enchantments.Enchantment enchantment = (org.bukkit.enchantments.Enchantment) a.getRef(1);
             return self.containsEnchantment(enchantment);
         });
-        // 05-items.api:48
+        // 05-items.api:49
         b.bind(ItemsApi.ITEM_STACK_ENCHANT_LEVEL, (NativeFunction.OfInt) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             org.bukkit.enchantments.Enchantment enchantment = (org.bukkit.enchantments.Enchantment) a.getRef(1);
             return self.getEnchantmentLevel(enchantment);
         });
-        // 05-items.api:50
+        // 05-items.api:51
         b.bindGetter(ItemsApi.ITEM_STACK_UNBREAKABLE, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.unbreakable(self);
@@ -176,7 +191,7 @@ public final class ItemsBindings {
             boolean v = a.getBool(1);
             Items.setUnbreakable(self, v);
         });
-        // 05-items.api:53
+        // 05-items.api:54
         b.bindGetter(ItemsApi.ITEM_STACK_DAMAGE, (NativeFunction.OfInt) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.damage(self);
@@ -186,12 +201,17 @@ public final class ItemsBindings {
             int v = a.getInt(1);
             Items.setDamage(self, v);
         });
-        // 05-items.api:56
+        // 05-items.api:57
         b.bindGetter(ItemsApi.ITEM_STACK_MAX_DAMAGE, (NativeFunction.OfInt) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
-            return self.getType().getMaxDurability();
+            return ItemData.maxDamage(self);
         });
-        // 05-items.api:58
+        b.bindSetter(ItemsApi.ITEM_STACK_MAX_DAMAGE, a -> {
+            org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
+            int v = a.getInt(1);
+            ItemData.setMaxDamage(self, v);
+        });
+        // 05-items.api:60
         b.bindGetter(ItemsApi.ITEM_STACK_GLOWING, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.glowing(self);
@@ -201,7 +221,7 @@ public final class ItemsBindings {
             boolean v = a.getBool(1);
             Items.setGlowing(self, v);
         });
-        // 05-items.api:61
+        // 05-items.api:63
         b.bindGetter(ItemsApi.ITEM_STACK_CUSTOM_MODEL_DATA, (NativeFunction.OfInt) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.customModelData(self);
@@ -211,7 +231,7 @@ public final class ItemsBindings {
             int v = a.getInt(1);
             Items.setCustomModelData(self, v);
         });
-        // 05-items.api:64
+        // 05-items.api:66
         b.bindGetter(ItemsApi.ITEM_STACK_ITEM_MODEL, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.itemModel(self);
@@ -221,7 +241,7 @@ public final class ItemsBindings {
             String v = a.getString(1);
             Items.setItemModel(self, v);
         });
-        // 05-items.api:67
+        // 05-items.api:69
         b.bindGetter(ItemsApi.ITEM_STACK_HIDE_TOOLTIP, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.hideTooltip(self);
@@ -231,7 +251,7 @@ public final class ItemsBindings {
             boolean v = a.getBool(1);
             Items.setHideTooltip(self, v);
         });
-        // 05-items.api:70
+        // 05-items.api:72
         b.bindGetter(ItemsApi.ITEM_STACK_COLOR, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.color(self);
@@ -241,7 +261,7 @@ public final class ItemsBindings {
             org.bukkit.Color v = (org.bukkit.Color) a.getRef(1);
             Items.setColor(self, v);
         });
-        // 05-items.api:73
+        // 05-items.api:75
         b.bindGetter(ItemsApi.ITEM_STACK_SKULL_OWNER, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.skullOwner(self);
@@ -251,184 +271,184 @@ public final class ItemsBindings {
             org.bukkit.OfflinePlayer v = (org.bukkit.OfflinePlayer) a.getRef(1);
             Items.setSkullOwner(self, v);
         });
-        // 05-items.api:76
+        // 05-items.api:78
         b.bind(ItemsApi.ITEM_STACK_ADD_FLAGS, (NativeFunction.OfVoid) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             org.bukkit.inventory.ItemFlag flag = (org.bukkit.inventory.ItemFlag) a.getRef(1);
             Items.addFlag(self, flag);
         });
-        // 05-items.api:78
+        // 05-items.api:80
         b.bind(ItemsApi.ITEM_STACK_REMOVE_FLAGS, (NativeFunction.OfVoid) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             org.bukkit.inventory.ItemFlag flag = (org.bukkit.inventory.ItemFlag) a.getRef(1);
             Items.removeFlag(self, flag);
         });
-        // 05-items.api:80
+        // 05-items.api:82
         b.bind(ItemsApi.ITEM_STACK_HAS_FLAG, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             org.bukkit.inventory.ItemFlag flag = (org.bukkit.inventory.ItemFlag) a.getRef(1);
             return Items.hasFlag(self, flag);
         });
-        // 05-items.api:82
+        // 05-items.api:84
         b.bindGetter(ItemsApi.ITEM_STACK_IS_EMPTY, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return self.isEmpty();
         });
-        // 05-items.api:84
+        // 05-items.api:86
         b.bind(ItemsApi.ITEM_STACK_IS_SIMILAR, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             org.bukkit.inventory.ItemStack other = (org.bukkit.inventory.ItemStack) a.getRef(1);
             return self.isSimilar(other);
         });
-        // 05-items.api:86
+        // 05-items.api:88
         b.bind(ItemsApi.ITEM_STACK_CLONE, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return self.clone();
         });
-        // 05-items.api:88
+        // 05-items.api:90
         b.bind(ItemsApi.ITEM_STACK_WITH_AMOUNT, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             int amount = a.getInt(1);
             return self.asQuantity(Math.max(1, Math.min(99, amount)));
         });
-        // 05-items.api:90
+        // 05-items.api:92
         b.bind(ItemsApi.ITEM_STACK_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.ItemStack self = (org.bukkit.inventory.ItemStack) a.getRef(0);
             return Items.describe(self);
         });
-        // 05-items.api:95
+        // 05-items.api:97
         b.bindGetter(ItemsApi.MATERIAL_KEY, (NativeFunction.OfRef) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.getKey().asString();
         });
-        // 05-items.api:97
+        // 05-items.api:99
         b.bindGetter(ItemsApi.MATERIAL_IS_BLOCK, (NativeFunction.OfBool) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.isBlock();
         });
-        // 05-items.api:99
+        // 05-items.api:101
         b.bindGetter(ItemsApi.MATERIAL_IS_ITEM, (NativeFunction.OfBool) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.isItem();
         });
-        // 05-items.api:101
+        // 05-items.api:103
         b.bindGetter(ItemsApi.MATERIAL_IS_AIR, (NativeFunction.OfBool) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.isAir();
         });
-        // 05-items.api:103
+        // 05-items.api:105
         b.bindGetter(ItemsApi.MATERIAL_IS_SOLID, (NativeFunction.OfBool) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.isSolid();
         });
-        // 05-items.api:105
+        // 05-items.api:107
         b.bindGetter(ItemsApi.MATERIAL_IS_EDIBLE, (NativeFunction.OfBool) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.isEdible();
         });
-        // 05-items.api:107
+        // 05-items.api:109
         b.bindGetter(ItemsApi.MATERIAL_IS_FLAMMABLE, (NativeFunction.OfBool) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.isFlammable();
         });
-        // 05-items.api:109
+        // 05-items.api:111
         b.bindGetter(ItemsApi.MATERIAL_IS_FUEL, (NativeFunction.OfBool) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.isFuel();
         });
-        // 05-items.api:111
+        // 05-items.api:113
         b.bindGetter(ItemsApi.MATERIAL_HAS_GRAVITY, (NativeFunction.OfBool) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.hasGravity();
         });
-        // 05-items.api:113
+        // 05-items.api:115
         b.bindGetter(ItemsApi.MATERIAL_MAX_STACK_SIZE, (NativeFunction.OfInt) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.getMaxStackSize();
         });
-        // 05-items.api:115
+        // 05-items.api:117
         b.bindGetter(ItemsApi.MATERIAL_MAX_DURABILITY, (NativeFunction.OfInt) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.getMaxDurability();
         });
-        // 05-items.api:117
+        // 05-items.api:119
         b.bindGetter(ItemsApi.MATERIAL_HARDNESS, (NativeFunction.OfDouble) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.getHardness();
         });
-        // 05-items.api:119
+        // 05-items.api:121
         b.bindGetter(ItemsApi.MATERIAL_BLAST_RESISTANCE, (NativeFunction.OfDouble) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return self.getBlastResistance();
         });
-        // 05-items.api:121
+        // 05-items.api:123
         b.bindGetter(ItemsApi.MATERIAL_PRETTY_NAME, (NativeFunction.OfRef) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return Texts.pretty(self.getKey().getKey());
         });
-        // 05-items.api:123
+        // 05-items.api:125
         b.bind(ItemsApi.MATERIAL_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.Material self = (org.bukkit.Material) a.getRef(0);
             return Texts.keyText(self.getKey());
         });
-        // 05-items.api:125
+        // 05-items.api:127
         b.bind(ItemsApi.MATERIAL_MATCH_MATERIAL, (NativeFunction.OfRef) a -> {
             String name = a.getString(0);
             return Items.material(name);
         });
-        // 05-items.api:127
+        // 05-items.api:129
         b.bind(ItemsApi.MATERIAL_VALUES, (NativeFunction.OfRef) a -> {
             return Items.materials();
         });
-        // 05-items.api:129
+        // 05-items.api:131
         b.bindGetter(ItemsApi.ENCHANTMENT_KEY, (NativeFunction.OfRef) a -> {
             org.bukkit.enchantments.Enchantment self = (org.bukkit.enchantments.Enchantment) a.getRef(0);
             return self.getKey().asString();
         });
-        // 05-items.api:131
+        // 05-items.api:133
         b.bindGetter(ItemsApi.ENCHANTMENT_MAX_LEVEL, (NativeFunction.OfInt) a -> {
             org.bukkit.enchantments.Enchantment self = (org.bukkit.enchantments.Enchantment) a.getRef(0);
             return self.getMaxLevel();
         });
-        // 05-items.api:133
+        // 05-items.api:135
         b.bindGetter(ItemsApi.ENCHANTMENT_IS_CURSED, (NativeFunction.OfBool) a -> {
             org.bukkit.enchantments.Enchantment self = (org.bukkit.enchantments.Enchantment) a.getRef(0);
             return self.isCursed();
         });
-        // 05-items.api:135
+        // 05-items.api:137
         b.bind(ItemsApi.ENCHANTMENT_CAN_ENCHANT_ITEM, (NativeFunction.OfBool) a -> {
             org.bukkit.enchantments.Enchantment self = (org.bukkit.enchantments.Enchantment) a.getRef(0);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(1);
             return self.canEnchantItem(item);
         });
-        // 05-items.api:137
+        // 05-items.api:139
         b.bind(ItemsApi.ENCHANTMENT_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.enchantments.Enchantment self = (org.bukkit.enchantments.Enchantment) a.getRef(0);
             return Texts.keyText(self.getKey());
         });
-        // 05-items.api:142
+        // 05-items.api:144
         b.bind(ItemsApi.INVENTORY, (NativeFunction.OfRef) a -> {
             int rows = a.getInt(0);
             net.kyori.adventure.text.Component title = (net.kyori.adventure.text.Component) a.getRef(1);
             return Items.inventory(rows, title);
         });
-        // 05-items.api:144
+        // 05-items.api:146
         b.bind(ItemsApi.INVENTORY_2, (NativeFunction.OfRef) a -> {
             org.bukkit.event.inventory.InventoryType type = (org.bukkit.event.inventory.InventoryType) a.getRef(0);
             net.kyori.adventure.text.Component title = (net.kyori.adventure.text.Component) a.getRef(1);
             return Bukkit.createInventory(null, type, title);
         });
-        // 05-items.api:146
+        // 05-items.api:148
         b.bindGetter(ItemsApi.INVENTORY_SIZE, (NativeFunction.OfInt) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             return self.getSize();
         });
-        // 05-items.api:148
+        // 05-items.api:150
         b.bindGetter(ItemsApi.INVENTORY_TYPE, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             return self.getType();
         });
-        // 05-items.api:150
+        // 05-items.api:152
         b.bindGetter(ItemsApi.INVENTORY_CONTENTS, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             return Items.contents(self);
@@ -438,102 +458,102 @@ public final class ItemsBindings {
             java.util.List<Object> v = (java.util.List<Object>) a.getRef(1);
             ctx.forInventory(self, () -> Items.setContents(self, v));
         });
-        // 05-items.api:153
+        // 05-items.api:155
         b.bindGetter(ItemsApi.INVENTORY_IS_EMPTY, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             return self.isEmpty();
         });
-        // 05-items.api:155
+        // 05-items.api:157
         b.bindGetter(ItemsApi.INVENTORY_FIRST_EMPTY, (NativeFunction.OfInt) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             return self.firstEmpty();
         });
-        // 05-items.api:157
+        // 05-items.api:159
         b.bindGetter(ItemsApi.INVENTORY_VIEWERS, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             return Items.viewers(self);
         });
-        // 05-items.api:159
+        // 05-items.api:161
         b.bindGetter(ItemsApi.INVENTORY_LOCATION, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             return self.getLocation();
         });
-        // 05-items.api:161
+        // 05-items.api:163
         b.bind(ItemsApi.INVENTORY_GET, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             int slot = a.getInt(1);
             return Items.get(self, slot);
         });
-        // 05-items.api:163
+        // 05-items.api:165
         b.bind(ItemsApi.INVENTORY_SET, (NativeFunction.OfVoid) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             int slot = a.getInt(1);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(2);
             ctx.forInventory(self, () -> Items.set(self, slot, item));
         });
-        // 05-items.api:165
+        // 05-items.api:167
         b.bind(ItemsApi.INVENTORY_ADD, (NativeFunction.OfInt) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(1);
             return ctx.callInventory(self, () -> Items.add(self, item));
         });
-        // 05-items.api:167
+        // 05-items.api:169
         b.bind(ItemsApi.INVENTORY_REMOVE, (NativeFunction.OfInt) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             org.bukkit.Material material = (org.bukkit.Material) a.getRef(1);
             int amount = a.getInt(2);
             return ctx.callInventory(self, () -> Items.remove(self, material, amount));
         });
-        // 05-items.api:170
+        // 05-items.api:172
         b.bind(ItemsApi.INVENTORY_REMOVE_ITEM, (NativeFunction.OfInt) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(1);
             return ctx.callInventory(self, () -> Items.removeSimilar(self, item));
         });
-        // 05-items.api:172
+        // 05-items.api:174
         b.bind(ItemsApi.INVENTORY_CONTAINS, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             org.bukkit.Material material = (org.bukkit.Material) a.getRef(1);
             return self.contains(material);
         });
-        // 05-items.api:174
+        // 05-items.api:176
         b.bind(ItemsApi.INVENTORY_CONTAINS_2, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             org.bukkit.Material material = (org.bukkit.Material) a.getRef(1);
             int amount = a.getInt(2);
             return Items.count(self, material) >= amount;
         });
-        // 05-items.api:176
+        // 05-items.api:178
         b.bind(ItemsApi.INVENTORY_CONTAINS_AT_LEAST, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(1);
             int amount = a.getInt(2);
             return self.containsAtLeast(item, amount);
         });
-        // 05-items.api:178
+        // 05-items.api:180
         b.bind(ItemsApi.INVENTORY_COUNT, (NativeFunction.OfInt) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             org.bukkit.Material material = (org.bukkit.Material) a.getRef(1);
             return Items.count(self, material);
         });
-        // 05-items.api:180
+        // 05-items.api:182
         b.bind(ItemsApi.INVENTORY_HAS_SPACE, (NativeFunction.OfBool) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(1);
             return Items.fits(self, item);
         });
-        // 05-items.api:182
+        // 05-items.api:184
         b.bind(ItemsApi.INVENTORY_CLEAR, (NativeFunction.OfVoid) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             ctx.forInventory(self, () -> self.clear());
         });
-        // 05-items.api:184
+        // 05-items.api:186
         b.bind(ItemsApi.INVENTORY_CLEAR_2, (NativeFunction.OfVoid) a -> {
             org.bukkit.inventory.Inventory self = (org.bukkit.inventory.Inventory) a.getRef(0);
             int slot = a.getInt(1);
             ctx.forInventory(self, () -> self.clear(slot));
         });
-        // 05-items.api:186
+        // 05-items.api:188
         b.bindGetter(ItemsApi.PLAYER_INVENTORY_HELD_SLOT, (NativeFunction.OfInt) a -> {
             org.bukkit.inventory.PlayerInventory self = (org.bukkit.inventory.PlayerInventory) a.getRef(0);
             return self.getHeldItemSlot();
@@ -543,50 +563,50 @@ public final class ItemsBindings {
             int v = a.getInt(1);
             ctx.forInventory(self, () -> self.setHeldItemSlot(Math.max(0, Math.min(8, v))));
         });
-        // 05-items.api:192
+        // 05-items.api:194
         b.bind(ItemsApi.MENU, (NativeFunction.OfRef) a -> {
             int rows = a.getInt(0);
             net.kyori.adventure.text.Component title = (net.kyori.adventure.text.Component) a.getRef(1);
             return ScriptMenu.create(ctx, rows, title);
         });
-        // 05-items.api:196
+        // 05-items.api:198
         b.bind(ItemsApi.MENU_2, (NativeFunction.OfRef) a -> {
             org.bukkit.event.inventory.InventoryType type = (org.bukkit.event.inventory.InventoryType) a.getRef(0);
             net.kyori.adventure.text.Component title = (net.kyori.adventure.text.Component) a.getRef(1);
             return ScriptMenu.create(ctx, type, title);
         });
-        // 05-items.api:198
+        // 05-items.api:200
         b.bind(ItemsApi.MENU_SLOT, (NativeFunction.OfInt) a -> {
             int row = a.getInt(0);
             int column = a.getInt(1);
             return row * 9 + column;
         });
-        // 05-items.api:200
+        // 05-items.api:202
         b.bindGetter(ItemsApi.MENU_TITLE, (NativeFunction.OfRef) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             return self.title();
         });
-        // 05-items.api:202
+        // 05-items.api:204
         b.bindGetter(ItemsApi.MENU_SIZE, (NativeFunction.OfInt) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             return self.inventory().getSize();
         });
-        // 05-items.api:204
+        // 05-items.api:206
         b.bindGetter(ItemsApi.MENU_ROWS, (NativeFunction.OfInt) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             return self.inventory().getSize() / 9;
         });
-        // 05-items.api:206
+        // 05-items.api:208
         b.bindGetter(ItemsApi.MENU_INVENTORY, (NativeFunction.OfRef) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             return self.inventory();
         });
-        // 05-items.api:208
+        // 05-items.api:210
         b.bindGetter(ItemsApi.MENU_VIEWERS, (NativeFunction.OfRef) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             return Items.viewers(self.inventory());
         });
-        // 05-items.api:210
+        // 05-items.api:212
         b.bindGetter(ItemsApi.MENU_ALLOW_TAKING, (NativeFunction.OfBool) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             return self.allowTaking();
@@ -596,14 +616,14 @@ public final class ItemsBindings {
             boolean v = a.getBool(1);
             self.allowTaking(v);
         });
-        // 05-items.api:213
+        // 05-items.api:215
         b.bind(ItemsApi.MENU_SET, (NativeFunction.OfVoid) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             int slot = a.getInt(1);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(2);
             self.set(slot, item, null);
         });
-        // 05-items.api:215
+        // 05-items.api:217
         b.bind(ItemsApi.MENU_SET_2, (NativeFunction.OfVoid) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             int slot = a.getInt(1);
@@ -611,110 +631,110 @@ public final class ItemsBindings {
             dev.tachyonscript.api.natives.ScriptFunction onClick = (dev.tachyonscript.api.natives.ScriptFunction) a.getRef(3);
             self.set(slot, item, onClick);
         });
-        // 05-items.api:217
+        // 05-items.api:219
         b.bind(ItemsApi.MENU_ON_CLICK, (NativeFunction.OfVoid) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             int slot = a.getInt(1);
             dev.tachyonscript.api.natives.ScriptFunction onClick = (dev.tachyonscript.api.natives.ScriptFunction) a.getRef(2);
             self.handler(slot, onClick);
         });
-        // 05-items.api:219
+        // 05-items.api:221
         b.bind(ItemsApi.MENU_GET, (NativeFunction.OfRef) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             int slot = a.getInt(1);
             return Items.get(self.inventory(), slot);
         });
-        // 05-items.api:221
+        // 05-items.api:223
         b.bind(ItemsApi.MENU_FILL, (NativeFunction.OfVoid) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(1);
             self.fill(item);
         });
-        // 05-items.api:223
+        // 05-items.api:225
         b.bind(ItemsApi.MENU_FILL_BORDER, (NativeFunction.OfVoid) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(1);
             self.fillBorder(item);
         });
-        // 05-items.api:225
+        // 05-items.api:227
         b.bind(ItemsApi.MENU_CLEAR, (NativeFunction.OfVoid) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             self.clear();
         });
-        // 05-items.api:227
+        // 05-items.api:229
         b.bind(ItemsApi.MENU_ON_OPEN, (NativeFunction.OfVoid) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             dev.tachyonscript.api.natives.ScriptFunction handler = (dev.tachyonscript.api.natives.ScriptFunction) a.getRef(1);
             self.onOpen(handler);
         });
-        // 05-items.api:229
+        // 05-items.api:231
         b.bind(ItemsApi.MENU_ON_CLOSE, (NativeFunction.OfVoid) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             dev.tachyonscript.api.natives.ScriptFunction handler = (dev.tachyonscript.api.natives.ScriptFunction) a.getRef(1);
             self.onClose(handler);
         });
-        // 05-items.api:231
+        // 05-items.api:233
         b.bind(ItemsApi.MENU_OPEN, (NativeFunction.OfVoid) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             org.bukkit.entity.Player player = (org.bukkit.entity.Player) a.getRef(1);
             ctx.forEntity(player, () -> Screens.change(ctx.plugin(), player, () -> player.openInventory(self.inventory())));
         });
-        // 05-items.api:233
+        // 05-items.api:235
         b.bind(ItemsApi.MENU_CLOSE, (NativeFunction.OfVoid) a -> {
             dev.tachyonscript.platform.paper.lib.ScriptMenu self = (dev.tachyonscript.platform.paper.lib.ScriptMenu) a.getRef(0);
             self.closeAll();
         });
-        // 05-items.api:235
+        // 05-items.api:237
         b.bindGetter(ItemsApi.MENU_CLICK_PLAYER, (NativeFunction.OfRef) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             return self.player();
         });
-        // 05-items.api:237
+        // 05-items.api:239
         b.bindGetter(ItemsApi.MENU_CLICK_SLOT, (NativeFunction.OfInt) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             return self.slot();
         });
-        // 05-items.api:239
+        // 05-items.api:241
         b.bindGetter(ItemsApi.MENU_CLICK_CLICK, (NativeFunction.OfRef) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             return self.click();
         });
-        // 05-items.api:241
+        // 05-items.api:243
         b.bindGetter(ItemsApi.MENU_CLICK_ITEM, (NativeFunction.OfRef) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             return self.item();
         });
-        // 05-items.api:243
+        // 05-items.api:245
         b.bindGetter(ItemsApi.MENU_CLICK_CURSOR, (NativeFunction.OfRef) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             return self.cursor();
         });
-        // 05-items.api:245
+        // 05-items.api:247
         b.bindGetter(ItemsApi.MENU_CLICK_MENU, (NativeFunction.OfRef) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             return self.menu();
         });
-        // 05-items.api:247
+        // 05-items.api:249
         b.bindGetter(ItemsApi.MENU_CLICK_LEFT, (NativeFunction.OfBool) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             return self.click().isLeftClick();
         });
-        // 05-items.api:249
+        // 05-items.api:251
         b.bindGetter(ItemsApi.MENU_CLICK_RIGHT, (NativeFunction.OfBool) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             return self.click().isRightClick();
         });
-        // 05-items.api:251
+        // 05-items.api:253
         b.bindGetter(ItemsApi.MENU_CLICK_SHIFT, (NativeFunction.OfBool) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             return self.click().isShiftClick();
         });
-        // 05-items.api:253
+        // 05-items.api:255
         b.bindGetter(ItemsApi.MENU_CLICK_HOTBAR_BUTTON, (NativeFunction.OfInt) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             return self.hotbarButton();
         });
-        // 05-items.api:255
+        // 05-items.api:257
         b.bindGetter(ItemsApi.MENU_CLICK_CANCELLED, (NativeFunction.OfBool) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             return self.cancelled();
@@ -724,7 +744,7 @@ public final class ItemsBindings {
             boolean v = a.getBool(1);
             self.cancelled(v);
         });
-        // 05-items.api:258
+        // 05-items.api:260
         b.bind(ItemsApi.MENU_CLICK_CLOSE, (NativeFunction.OfVoid) a -> {
             dev.tachyonscript.platform.paper.lib.MenuClick self = (dev.tachyonscript.platform.paper.lib.MenuClick) a.getRef(0);
             self.close();

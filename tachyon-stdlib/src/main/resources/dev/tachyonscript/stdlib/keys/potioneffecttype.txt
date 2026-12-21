@@ -38,3 +38,4 @@ WEAVING minecraft:weaving
 OOZING minecraft:oozing
 INFESTED minecraft:infested
 BREATH_OF_THE_NAUTILUS minecraft:breath_of_the_nautilus
+FREEZING minecraft:freezing

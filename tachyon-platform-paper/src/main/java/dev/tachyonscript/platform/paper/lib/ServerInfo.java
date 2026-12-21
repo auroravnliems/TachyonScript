@@ -1,13 +1,23 @@
 package dev.tachyonscript.platform.paper.lib;
 
+import io.papermc.paper.ban.BanListType;
+import dev.tachyonscript.api.natives.ScriptError;
+import dev.tachyonscript.platform.paper.PaperContext;
+import com.google.common.net.InetAddresses;
 import net.kyori.adventure.text.Component;
+import org.bukkit.BanEntry;
 import org.bukkit.Bukkit;
+import org.bukkit.ServerTickManager;
+import org.bukkit.ban.IpBanList;
+import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.server.BroadcastMessageEvent;
 import org.bukkit.plugin.Plugin;
 
 import java.lang.management.ManagementFactory;
+import java.net.InetAddress;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -74,5 +84,44 @@ public final class ServerInfo {
             names.add(plugin.getName());
         }
         return names;
+    }
+
+    // ------------------------------------------------------------------ address bans
+
+    public static IpBanList ipBans() {
+        return Bukkit.getBanList(BanListType.IP);
+    }
+
+    /** An address written in digits; a host name is refused, looking it up would stop the server. */
+    public static InetAddress address(String text) {
+        if (!InetAddresses.isInetAddress(text)) {
+            throw new ScriptError("'" + text + "' is not an IP address.");
+        }
+        return InetAddresses.forString(text);
+    }
+
+    public static void banIp(String address, String reason, long durationMillis) {
+        ipBans().addBan(address(address), reason, durationMillis > 0 ? Duration.ofMillis(durationMillis) : null, "TachyonScript");
+    }
+
+    public static List<Object> bannedIps() {
+        List<Object> addresses = new ArrayList<>();
+        for (BanEntry<InetAddress> entry : ipBans().<BanEntry<InetAddress>>getEntries()) {
+            addresses.add(entry.getBanTarget().getHostAddress());
+        }
+        return addresses;
+    }
+
+    // ------------------------------------------------------------------ ticking and commands
+
+    public static ServerTickManager ticking(PaperContext context) {
+        if (context.folia()) {
+            throw new ScriptError("The tick rate cannot be changed on Folia.");
+        }
+        return Bukkit.getServerTickManager();
+    }
+
+    public static List<Object> commands() {
+        return new ArrayList<>(Bukkit.getCommandMap().getKnownCommands().values().stream().map(Command::getName).distinct().sorted().toList());
     }
 }

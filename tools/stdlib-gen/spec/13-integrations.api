@@ -328,12 +328,12 @@ fn Player.viewName(target: Entity, name: Component?) : This player alone sees th
   do: Packets.nameFor(ctx, $, target, name)
 fn Player.resetViewName(target: Entity) : Shows the target's real name to this player again.
   do: Packets.resetNameFor(ctx, $, target)
-prop Player.clientVersion: string? : The player's Minecraft version as PacketEvents sees it (e.g. "1.21.4", also through ViaVersion), or null.
+prop Player.clientVersion: string? : The player's Minecraft version as PacketEvents sees it (e.g. "26.3", also through ViaVersion), or null.
   get: Packets.clientVersion($)
 prop Player.protocolVersion: int : The protocol number of the player's client, or -1 without PacketEvents.
   get: Packets.protocolVersion($)
 
-fn packets.onReceive(types: List<string>, handler: function(PacketView)): PacketSubscription : Runs the function for each packet of these types a client sends (PacketEvents names, e.g. ["CHAT_MESSAGE", "INTERACT_ENTITY"]). It runs on the network thread: inspect or cancel the packet, and move world changes to the player with 'after 0 ticks for view.player'.
+fn packets.onReceive(types: List<string>, handler: function(PacketView)): PacketSubscription : Runs the function for each packet of these types a client sends (PacketEvents names, e.g. ["CHAT_MESSAGE", "INTERACT_ENTITY", "ATTACK"]). It runs on the network thread: inspect or cancel the packet, and move world changes to the player with 'after 0 ticks for view.player'.
   do: Packets.onReceive(ctx, types, handler)
   ex: packets.onReceive(["CHAT_COMMAND", "CHAT_COMMAND_UNSIGNED"], view => {\n    let line = view.command\n    if line != null && line.startsWith("pl") {\n        view.cancelled = true\n    }\n})
 fn packets.onSend(types: List<string>, handler: function(PacketView)): PacketSubscription : Runs the function for each packet of these types the server sends (e.g. ["SYSTEM_CHAT_MESSAGE", "SOUND_EFFECT"]), on the network thread; it may cancel the packet or rewrite its text.
@@ -353,7 +353,7 @@ prop PacketView.chatMessage: string? : The chat text of CHAT_MESSAGE, or null.
   get: $.chatMessage()
 prop PacketView.command: string? : The command without '/' of CHAT_COMMAND and CHAT_COMMAND_UNSIGNED, or null.
   get: $.command()
-prop PacketView.entityId: int : The entity id of entity packets (INTERACT_ENTITY, ENTITY_METADATA, SPAWN_ENTITY, ...), or -1.
+prop PacketView.entityId: int : The entity id of entity packets (INTERACT_ENTITY, ATTACK, ENTITY_METADATA, SPAWN_ENTITY, ...), or -1.
   get: $.entityId()
 prop PacketView.sound: string? : The sound key of SOUND_EFFECT and ENTITY_SOUND_EFFECT, or null.
   get: $.sound()

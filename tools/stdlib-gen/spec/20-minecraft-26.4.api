@@ -1,0 +1,14 @@
+# Players and events of Minecraft 26.4; on 26.3 a script gets an error that says so.
+area ModernMore
+
+prop Player.mods: List<string> : The mods a client reports, e.g. 'fabric:sodium'. Many clients report none, and a cheater can hide mods. Needs Minecraft 26.4.
+  get: Modern.mods($)
+  ex: event player.clientLoaded {\n    if player.mods.size > 0 {\n        log("{player.name} uses {player.mods}")\n    }\n}
+fn Player.mod(id: string): Map<string, string>? reads : What a client tells about one of its mods, for example its version, or null without that mod. Needs Minecraft 26.4.
+  do: Modern.mod($, id)
+
+event player.tradeResult = dev.tachyonscript.platform.paper.integration.event.TradeResultEvent entity : The result slot of a trading window changes. Needs Minecraft 26.4; never runs on 26.3.
+  var player: Player = $.getPlayer() : The player.
+  var result: ItemStack? = Items.orNull($.result()) : The item offered now, or null.
+  prop trade: Trade? : The offer matching the items put in, or null.
+    get: $.trade()

@@ -148,8 +148,9 @@ prop LivingEntity.invisible: bool rw entity : Whether the entity is invisible.
 prop LivingEntity.gliding: bool rw entity : Whether the entity glides with an elytra.
   get: $.isGliding()
   set: $.setGliding(v)
-prop LivingEntity.swimming: bool : Whether the entity swims.
+prop LivingEntity.swimming: bool rw entity : Whether the entity swims.
   get: $.isSwimming()
+  set: $.setSwimming(v)
 prop LivingEntity.climbing: bool : Whether the entity climbs a ladder or vines.
   get: $.isClimbing()
 prop LivingEntity.sleeping: bool : Whether the entity sleeps.

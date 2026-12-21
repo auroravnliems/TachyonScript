@@ -33,6 +33,40 @@ command sell {
 `chat.suffix(player)`, `permissions.group(player)` and `permissions.groups(player)`.
 Without Vault, balances are 0 and payments fail; nothing else breaks.
 
+Groups, prefixes and suffixes can be changed too: `permissions.addGroup(player, "vip")` and
+`removeGroup` return false if the permission plugin refused; `chat.setPrefix(player, "<gold>VIP ")`
+and `setSuffix` save the text there. Without such a plugin they end with an error.
+
+## Regions: WorldGuard, GriefPrevention and Residence
+
+With one of these plugins installed, `regions.at(location)` lists the regions at a place and
+`player.regions` those the player stands in. Without any, the list is empty and
+`regions.canBuild` is true.
+
+```tys
+event region.enter {
+    if region.id == "vip" && !player.hasPermission("region.vip") {
+        event.cancel()
+        player.actionBar("<red>This area is for VIPs.")
+    }
+}
+
+@playerOnly
+command whose {
+    for region in player.regions {
+        player.send("{region.plugin}: {region.id}, {region.owners.size} owners, yours: {region.isOwner(player)}")
+    }
+    player.send("You may build here: {regions.canBuild(player, player.location)}")
+}
+```
+
+`region.plugin` is `worldguard`, `griefprevention` or `residence`. A GriefPrevention claim has a
+number for its `id`. `regions.isInside(location, "spawn")` also takes `"worldguard:spawn"`.
+
+`region.enter` and `region.leave` cover walking, teleporting and riding. Cancelling stops the
+move; a player in a vehicle is put off it. Folia fires no event for a teleport, so there a
+teleport counts at the player's next step, and a refused one takes them back.
+
 ## PlaceholderAPI
 
 Scripts declare placeholders that every plugin using

@@ -59,6 +59,7 @@ FLOWER_POTTED minecraft:flower_potted
 RAID_TRIGGER minecraft:raid_trigger
 RAID_WIN minecraft:raid_win
 SLEEP_IN_BED minecraft:sleep_in_bed
+SLEEP_IN_STRAW_BED minecraft:sleep_in_straw_bed
 SNEAK_TIME minecraft:sneak_time
 SPRINT_ONE_CM minecraft:sprint_one_cm
 STRIDER_ONE_CM minecraft:strider_one_cm

@@ -6,6 +6,7 @@ BIRCH_FOREST minecraft:birch_forest
 CHERRY_GROVE minecraft:cherry_grove
 COLD_OCEAN minecraft:cold_ocean
 CRIMSON_FOREST minecraft:crimson_forest
+DAPPLED_FOREST minecraft:dappled_forest
 DARK_FOREST minecraft:dark_forest
 DEEP_COLD_OCEAN minecraft:deep_cold_ocean
 DEEP_DARK minecraft:deep_dark
@@ -51,6 +52,7 @@ SOUL_SAND_VALLEY minecraft:soul_sand_valley
 SPARSE_JUNGLE minecraft:sparse_jungle
 STONY_PEAKS minecraft:stony_peaks
 STONY_SHORE minecraft:stony_shore
+SULFUR_CAVES minecraft:sulfur_caves
 SUNFLOWER_PLAINS minecraft:sunflower_plains
 SWAMP minecraft:swamp
 TAIGA minecraft:taiga
@@ -63,3 +65,4 @@ WINDSWEPT_GRAVELLY_HILLS minecraft:windswept_gravelly_hills
 WINDSWEPT_HILLS minecraft:windswept_hills
 WINDSWEPT_SAVANNA minecraft:windswept_savanna
 WOODED_BADLANDS minecraft:wooded_badlands
+ICE_CAVES minecraft:ice_caves

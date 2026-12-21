@@ -1,0 +1,4 @@
+COMMON minecraft:common
+UNCOMMON minecraft:uncommon
+RARE minecraft:rare
+EPIC minecraft:epic

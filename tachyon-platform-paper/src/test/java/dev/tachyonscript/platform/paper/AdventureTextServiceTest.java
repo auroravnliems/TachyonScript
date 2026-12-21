@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -116,12 +117,12 @@ class AdventureTextServiceTest {
     }
 
     /** The first click action of a component tree, or null. */
-    private static ClickEvent clickOf(Component component) {
+    private static ClickEvent<?> clickOf(Component component) {
         if (component.clickEvent() != null) {
             return component.clickEvent();
         }
         for (Component child : component.children()) {
-            ClickEvent click = clickOf(child);
+            ClickEvent<?> click = clickOf(child);
             if (click != null) {
                 return click;
             }
@@ -168,6 +169,19 @@ class AdventureTextServiceTest {
         Component inserted = (Component) insert.render(new Values("Steve", "Steve"));
         assertEquals("/tp Steve", insertionOf(inserted));
         assertEquals("Steve", plain(inserted));
+    }
+
+    @Test
+    void validatesUrlsAfterSubstitutingTemplateArguments() {
+        MessageTemplate link = text.compile(List.of("<click:open_url:'https://", "/u/", "'>Profile</click>"));
+        assertEquals("TreeTemplate", link.getClass().getSimpleName());
+        assertEquals(ClickEvent.openUrl("https://example.com/u/Alex"), clickOf((Component) link.render(new Values("example.com", "Alex"))));
+        Component invalid = (Component) link.render(new Values("example.com", "a b"));
+        assertNull(clickOf(invalid));
+        assertEquals("Profile", plain(invalid));
+
+        MessageTemplate gradient = text.compile(List.of("<gradient:red:blue><click:open_url:'", "'>Hi ", "</click></gradient>"));
+        assertEquals(ClickEvent.openUrl("https://example.com"), clickOf((Component) gradient.render(new Values("https://example.com", "Alex"))));
     }
 
     @Test

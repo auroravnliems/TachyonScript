@@ -2,15 +2,22 @@
 
 ## Requirements
 
-* Paper or Folia 1.21.x (built against 1.21.11), Java 21.
+* Paper or Folia for Minecraft 26.3, or Paper 26.4.1, and Java 25. TachyonScript 2.0.0-BETA declares
+  `api-version: '26.3'`. Keep TachyonScript 1.0.0 on older 1.21.x servers.
+* For virtual entities, per-viewer views and packet listeners, install
+  [PacketEvents 2.15.1](https://github.com/retrooper/packetevents/releases/tag/v2.15.1)
+  (`packetevents-spigot-2.15.1.jar`) in `plugins/` and keep `integrations.packets` enabled.
+  Check `packets.available` before using these features in portable scripts.
+  On 26.3, `INTERACT_ENTITY` carries right clicks and `ATTACK` carries left clicks.
+  Both expose the target through `PacketView.entityId`.
 * Optional: [Vault](https://www.spigotmc.org/resources/vault.34315/) (economy, chat
   prefixes, groups) and [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/)
-  (`%tys_...%` placeholders, `papi.parse`). Nothing else is needed: the SQLite and MySQL
-  drivers come with Paper.
+  (`%tys_...%` placeholders, `papi.parse`). Paper supplies the SQLite and MySQL drivers.
 
 ## Installation
 
-1. Put `TachyonScript-<version>.jar` into `plugins/` and start the server.
+1. Stop the server and replace the old plugin jar in `plugins/` with
+   `TachyonScript-2.0.0-BETA.jar`. Replace the PacketEvents jar too if installed, then start the server.
 2. TachyonScript creates `plugins/TachyonScript/config.yml` and
    `plugins/TachyonScript/scripts/example.tys`.
 3. Write scripts in `plugins/TachyonScript/scripts/` (subfolders are fine) and run
@@ -47,9 +54,15 @@ The plugin folder then contains:
 | `/tys profile start\|stop\|report` | `tachyonscript.profile` | Measures time spent per handler, command, task, scheduled block and placeholder |
 | `/tys dump <script> [ir\|code]` | `tachyonscript.debug` | Prints the compiled form to the console |
 | `/tys version` | `tachyonscript.admin` | Versions, server type and loaded addons |
+| `/tys eval <code>` | `tachyonscript.eval` | Runs one line of code and shows its value; see below |
 | `/tys security <action>` | `tachyonscript.security.admin` | Inspect, scan, approve and quarantine; see [security](security.md) |
 
-`tachyonscript.*` grants everything. All permissions default to operators. Commands
+`/tys eval server.onlinePlayers.size` answers `3`. The line sees `sender`, `player` and the
+functions of active scripts by module name (`shop.price("stone")`). It goes through the static
+security rules, and its timers stop at the next eval. Whoever may use it controls the server, so
+`tachyonscript.eval` is given to nobody by default, operators included.
+
+`tachyonscript.*` grants everything except `tachyonscript.eval`. The other permissions default to operators. Commands
 declared by scripts have their own permissions (`@permission("...")`) and their own
 `/help` pages (description, usage, aliases, sub-commands), kept up to date across reloads.
 

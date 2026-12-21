@@ -7,6 +7,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -95,12 +96,13 @@ public final class VirtualEntity {
         if (type == EntityType.PLAYER || type == EntityType.UNKNOWN) {
             throw new ScriptError("A virtual entity cannot be of type " + type + ".");
         }
-        if (location.getWorld() == null) {
+        World world = location.getWorld();
+        if (world == null) {
             throw new ScriptError("A virtual entity needs a location with a world.");
         }
         this.layer = layer;
         this.context = context;
-        this.id = layer.nextEntityId();
+        this.id = layer.nextEntityId(world);
         this.type = type;
         this.location = location.clone();
         if (viewer == null) {

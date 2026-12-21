@@ -277,6 +277,25 @@ public final class RuntimeIntrinsics {
             }
             return sum;
         });
+        b.bind(Intrinsics.LIST_PRODUCT_LONG, (NativeFunction.OfLong) a -> {
+            long product = 1;
+            for (Object item : snapshot(list(a, 0))) {
+                product *= ((Number) item).longValue();
+            }
+            return product;
+        });
+        b.bind(Intrinsics.LIST_PRODUCT_DOUBLE, (NativeFunction.OfDouble) a -> {
+            double product = 1;
+            for (Object item : snapshot(list(a, 0))) {
+                product *= ((Number) item).doubleValue();
+            }
+            return product;
+        });
+        b.bind(Intrinsics.LIST_MEDIAN, (NativeFunction.OfDouble) a -> {
+            double[] sorted = Arrays.stream(snapshot(list(a, 0))).mapToDouble(item -> ((Number) item).doubleValue()).sorted().toArray();
+            int middle = sorted.length / 2;
+            return sorted.length == 0 ? 0 : sorted.length % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+        });
         b.bind(Intrinsics.LIST_AVERAGE, (NativeFunction.OfDouble) a -> {
             Object[] items = snapshot(list(a, 0));
             if (items.length == 0) {

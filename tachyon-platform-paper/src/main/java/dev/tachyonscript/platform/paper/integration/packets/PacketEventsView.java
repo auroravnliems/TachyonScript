@@ -6,6 +6,7 @@ import com.github.retrooper.packetevents.event.ProtocolPacketEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.packettype.PacketTypeCommon;
 import com.github.retrooper.packetevents.protocol.sound.Sound;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientAttack;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientChatCommand;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientChatCommandUnsigned;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientChatMessage;
@@ -78,6 +79,8 @@ final class PacketEventsView implements PacketView {
                 wrapper = new WrapperPlayClientChatCommand(received());
             } else if (type == PacketType.Play.Client.CHAT_COMMAND_UNSIGNED) {
                 wrapper = new WrapperPlayClientChatCommandUnsigned(received());
+            } else if (type == PacketType.Play.Client.ATTACK) {
+                wrapper = new WrapperPlayClientAttack(received());
             } else if (type == PacketType.Play.Client.INTERACT_ENTITY) {
                 wrapper = new WrapperPlayClientInteractEntity(received());
             } else if (type == PacketType.Play.Client.ENTITY_ACTION) {
@@ -167,6 +170,7 @@ final class PacketEventsView implements PacketView {
     @Override
     public int entityId() {
         return switch (wrapper()) {
+            case WrapperPlayClientAttack p -> p.getEntityId();
             case WrapperPlayClientInteractEntity p -> p.getEntityId();
             case WrapperPlayClientEntityAction p -> p.getEntityId();
             case WrapperPlayServerEntityMetadata p -> p.getEntityId();

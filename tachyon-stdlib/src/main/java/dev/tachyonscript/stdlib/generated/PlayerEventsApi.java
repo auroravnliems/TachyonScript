@@ -22,7 +22,7 @@ public final class PlayerEventsApi {
     public static final EventDeclaration PLAYER_RESPAWN_EVENT = EventDeclaration.builder("player.respawn", GeneratedTypes.PLAYER_RESPAWN_EVENT)
             .variable("player", MinecraftTypes.PLAYER, "The respawning player.")
             .threading(ThreadingRequirement.ENTITY)
-            .documentation(new Documentation("A player respawns after dying.", "", List.of("event player.respawn {\n    event.respawnLocation = server.defaultWorld.spawnLocation\n}"), "0.2.0")).build();
+            .documentation(new Documentation("A player respawns after dying. Folia does not fire it.", "", List.of("event player.respawn {\n    event.respawnLocation = server.defaultWorld.spawnLocation\n}"), "0.2.0")).build();
     // 10-events-player.api:37
     public static final EventDeclaration PLAYER_TELEPORT_EVENT = EventDeclaration.builder("player.teleport", GeneratedTypes.PLAYER_TELEPORT_EVENT)
             .variable("player", MinecraftTypes.PLAYER, "The teleporting player.")
@@ -31,7 +31,7 @@ public final class PlayerEventsApi {
             .variable("cause", GeneratedTypes.TELEPORT_CAUSE, "Why the player teleports.")
             .cancellable()
             .threading(ThreadingRequirement.ENTITY)
-            .documentation(new Documentation("A player teleports (command, ender pearl, portal, plugin, ...).", "", List.of(), "0.2.0")).build();
+            .documentation(new Documentation("A player teleports (command, ender pearl, portal, plugin, ...). Folia does not fire it for teleports by plugins and scripts.", "", List.of(), "0.2.0")).build();
     // 10-events-player.api:46
     public static final EventDeclaration PLAYER_COMMAND_EVENT = EventDeclaration.builder("player.command", GeneratedTypes.PLAYER_COMMAND_PREPROCESS_EVENT)
             .variable("player", MinecraftTypes.PLAYER, "The player.")

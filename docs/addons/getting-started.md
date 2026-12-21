@@ -5,22 +5,21 @@ properties and events. Scripts use them exactly like the standard library: the
 compiler checks their types, suggests them in "did you mean" messages, and calls
 them without reflection.
 
-> Status: the addon API is new and may still change before 1.0. TachyonScript's
-> modules are not published to a Maven repository yet; compile against the plugin
-> jar (see below).
+> Use JDK 25 and compile against the TachyonScript plugin jar.
 
 ## 1. Set up the project
 
 ```kotlin
 // build.gradle.kts of your plugin
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
-    compileOnly(files("libs/TachyonScript-1.0.0.jar"))
+    compileOnly("io.papermc.paper:paper-api:26.3.build.277-stable")
+    compileOnly(files("libs/TachyonScript-2.0.0-BETA.jar"))
 }
 ```
 
 ```yaml
 # plugin.yml of your plugin
+api-version: '26.3'
 depend: [TachyonScript]
 ```
 
@@ -179,7 +178,7 @@ public final class CoinsPlugin extends JavaPlugin {
 After the server starts, the console lists the addon:
 
 ```text
-[TachyonScript] TachyonScript 0.5.1-SNAPSHOT (...) on Paper 1.21.11; addons: Coins
+[TachyonScript] TachyonScript 2.0.0-BETA (...) on Paper 26.3; addons: Coins
 ```
 
 Scripts can now use it:

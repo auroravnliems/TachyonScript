@@ -3,6 +3,7 @@ package dev.tachyonscript.platform.paper.integration.packets;
 import dev.tachyonscript.api.natives.ScriptFunction;
 import dev.tachyonscript.platform.paper.PaperContext;
 import net.kyori.adventure.text.Component;
+import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 
@@ -25,7 +26,7 @@ public interface PacketLayer {
     // ------------------------------------------------------------------ virtual entities
 
     /** A new id that cannot collide with server entities. */
-    int nextEntityId();
+    int nextEntityId(World world);
 
     /** Starts tracking a virtual entity (it appears to its viewers on the next tracker pass). */
     void register(VirtualEntity entity);
@@ -68,7 +69,7 @@ public interface PacketLayer {
 
     // ------------------------------------------------------------------ clients
 
-    /** The client's Minecraft version (e.g. "1.21.4"), or null if unknown. */
+    /** The client's Minecraft version (e.g. "26.3"), or null if unknown. */
     String clientVersion(Player player);
 
     int protocolVersion(Player player);

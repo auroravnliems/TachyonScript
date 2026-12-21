@@ -617,5 +617,20 @@ public final class CoreBindings {
             Object value = a.getRef(0);
             return value instanceof Boolean bool ? bool : null;
         });
+        // 01-core.api:269
+        b.bind(CoreApi.STRING_SHA256, (NativeFunction.OfRef) a -> {
+            String self = a.getString(0);
+            return Core.hash("SHA-256", self);
+        });
+        // 01-core.api:272
+        b.bind(CoreApi.STRING_SHA1, (NativeFunction.OfRef) a -> {
+            String self = a.getString(0);
+            return Core.hash("SHA-1", self);
+        });
+        // 01-core.api:274
+        b.bind(CoreApi.STRING_MD5, (NativeFunction.OfRef) a -> {
+            String self = a.getString(0);
+            return Core.hash("MD5", self);
+        });
     }
 }

@@ -8,7 +8,7 @@ import org.bukkit.Bukkit;
  *
  * @param folia            whether the server runs regions on separate threads
  * @param serverName       server implementation name, e.g. {@code Paper}
- * @param minecraftVersion Minecraft version, e.g. {@code 1.21.11}
+ * @param minecraftVersion Minecraft version, e.g. {@code 26.3}
  */
 public record PlatformCapabilities(boolean folia, String serverName, String minecraftVersion) {
 

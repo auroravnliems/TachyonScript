@@ -42,6 +42,15 @@ types are reported before anything runs, and they execute many times faster.
 | `open chest with 3 rows named "Shop" to player` + inventory click events | `Menu(3, "Shop")` with click functions ([Menus](gui.md)) |
 | `%player's balance%` (Vault addon) | `economy.balance(player)` |
 | `stop` / `exit` | `return` |
+| `on region enter:` | `event region.enter { ... }` |
+| `the region at player` | `player.regions` |
+| `skull with skin ...` | `Head(texture)` |
+| `lore`, `rarity`, `max stack size` of an item | `item.lore`, `item.rarity`, `item.maxStackSize` |
+| `play sound "mypack:horn" to player` | `player.playSound("mypack:horn", 1.0, 1.0)` |
+| `ban player's ip` | `player.banIp("reason")` |
+| `connect player to "lobby"` | `player.connect("lobby")` |
+| `median(...)`, `product(...)` | `list.median()`, `list.product()` |
+| `/sk effect ...` | `/tys eval ...` |
 
 ## What is different
 

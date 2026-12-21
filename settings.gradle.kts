@@ -36,6 +36,21 @@ dependencyResolutionManagement {
             name = "lumine"
             content { includeGroup("io.lumine") }
         }
+        maven("https://maven.enginehub.org/repo/") {
+            name = "enginehub"
+            content {
+                includeGroup("com.sk89q.worldguard")
+                includeGroup("com.sk89q.worldedit")
+                includeGroup("org.enginehub.lin-bus") // BOM of the WorldEdit POM
+            }
+        }
+        maven("https://jitpack.io") {
+            name = "jitpack"
+            content {
+                includeGroup("com.github.GriefPrevention")
+                includeGroup("com.github.Zrips")
+            }
+        }
     }
 }
 

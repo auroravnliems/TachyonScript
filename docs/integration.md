@@ -1,5 +1,62 @@
 # Live Paper/Folia integration
 
+## 2.0.0-BETA
+
+Run on 2026-12-22 with Temurin 25.0.4.1 on Windows 11, all with the same plugin jar. Each server
+was new, listened on localhost only and stopped cleanly.
+
+| Server | PacketEvents 2.15.1 | Without |
+|---|---:|---:|
+| Paper 26.3 build 277 | 39 passed | 36 passed |
+| Folia 26.3 build 31 | 43 passed | 40 passed |
+| Paper 26.4.1 build 81 | 39 passed | 36 passed |
+
+The numbers are the same on the interpreter and the bytecode backend; Paper 26.3 without
+PacketEvents ran on the interpreter only. New since 1.1.0: items, blocks, mobs and server
+functions of 2.0 run by the script itself, plus the error an older server gives for 26.4 API.
+
+`player.py` joins with a small protocol client and runs `player.tys`: Tab suggestions, `/tys eval`,
+own world border, hidden entities, breaking a block with changed drops, chunk changes, death and
+respawn, quit reason, and on Paper a WorldGuard 7.0.22 region (enter, leave, lookup, build right).
+Paper 26.3 passed 17 checks, Folia 14 and Paper 26.4.1 18, on both backends. GriefPrevention
+18.0.0 was tried once by hand on Paper 26.3: the claim, its owner and the build right were right.
+Residence has not run on a server. No test used a graphical client.
+
+```sh
+./gradlew build :tachyon-integration:jar
+python tachyon-integration/run.py --project paper --packetevents --eula-file <eula.txt>
+python tachyon-integration/run.py --project paper --servers tachyon-integration/servers-26.4.json --eula-file <eula.txt>
+python tachyon-integration/player.py --project folia --eula-file <eula.txt>
+```
+
+## Minecraft 26.3
+
+TachyonScript 1.1.0 passed the isolated server probe on 2026-12-16 with Temurin
+25.0.4.1 on Windows 11. Each run used a fresh world and a localhost port. All five
+runs verified script activation, reload and rollback, SQLite persistence and clean
+shutdown. With PacketEvents installed, the probe also checked all 31 metadata
+indices, independent IDs for a hologram and an interaction entity, packet listener
+registration and cleanup on reload.
+
+| Server | PacketEvents | Interpreter | Bytecode |
+|---|---|---:|---:|
+| Paper 26.3 build 277 | 2.15.1 | 33 passed | 33 passed |
+| Folia 26.3 build 31 | 2.15.1 | 37 passed | 37 passed |
+| Paper 26.3 build 277 | absent | 30 passed | not run |
+
+A separate local protocol 777 client connected to Paper and Folia with the same
+plugin jar and PacketEvents 2.15.1. It received spawn and metadata for the two
+virtual entities, sent main-hand and off-hand interactions and a left click,
+and checked the script callbacks, target IDs, hand, sneaking and cancellation
+in the server logs. This checks protocol handling. Visual rendering was outside
+the test.
+
+The test runner and its fixture live in [tachyon-integration](../tachyon-integration/).
+The [manifest](../tachyon-integration/servers.json) pins the server and PacketEvents
+artifacts by SHA-256.
+
+## Historical results for Minecraft 1.21.11
+
 The 0.7.0-SNAPSHOT core integration probe passed locally on 2026-10-07 with
 Microsoft JDK 21.0.12.1 on Windows 11, once with each execution backend, all four runs
 on the same plugin jar (SHA-256 `2f5c0fa3d7f2024827073b8eeedf44123d655c749b53f7cc2808581ac43042d6`).
@@ -40,14 +97,15 @@ shared owner behavior. Tests cover:
 
 ## Reproduce
 
-Build the production plugin and the test-only probe with Java 21:
+Build the production plugin and the test-only probe with JDK 25. Use Python 3.11 or later.
 
 ```sh
 ./gradlew :tachyon-plugin:shadowJar :tachyon-integration:jar
-python validation/integration/run.py --project folia --eula-file /path/to/accepted/eula.txt
-python validation/integration/run.py --project paper --eula-file /path/to/accepted/eula.txt
+python tachyon-integration/run.py --project folia --packetevents --eula-file /path/to/accepted/eula.txt
+python tachyon-integration/run.py --project paper --packetevents --eula-file /path/to/accepted/eula.txt
 ```
 
+Omit `--packetevents` to test the standalone plugin.
 `--backend bytecode` runs the same probe on the bytecode backend (the default is
 `interpreter`). `--seed-security <folder>` copies a security folder into the server first
 and adds a check that it was recovered, for example one damaged by an older version.
@@ -66,11 +124,11 @@ On Windows use `gradlew.bat`; `--java` accepts an explicit Java executable. An
 existing EULA file must contain `eula=true`. `--accept-eula` is also available for
 an operator or CI environment that explicitly accepts the Minecraft EULA.
 
-`validation/integration/servers.json` pins the server URL, version, build and hash.
-Downloads use the [official PaperMC downloads service](https://docs.papermc.io/misc/downloads-service/)
-and are SHA-256 checked even when cached. The runner creates a new directory under
-`validation/integration/runs/`, binds to localhost on an available port, installs
-only the two test artifacts and fixture, and disables external AI/Discord services.
+Downloads use the [PaperMC downloads service](https://docs.papermc.io/misc/downloads-service/)
+and [PacketEvents releases](https://github.com/retrooper/packetevents/releases).
+The runner checks SHA-256 even for cached jars. It creates a new directory under
+`tachyon-integration/build/runs/`, binds to localhost on an available port, installs
+the test artifacts, fixture and optional PacketEvents plugin, and disables external AI/Discord services.
 It never loads a live server's configuration. The normal timeout is 300 seconds;
 the runner sends `stop` and allows up to 60 seconds for shutdown before termination.
 
@@ -92,12 +150,11 @@ before ownership checks, and plugin shutdown tried to schedule onto Folia's stop
 global scheduler. Both now have regression tests and passing live coverage. Failed
 attempts are evidence of those findings, not successful validation.
 
-The probe is deliberately limited. It has no player client, does not verify menus,
+The automated CI probe runs without a player client. It does not verify menus,
 player disconnection, inventories during disable, PlaceholderAPI/Vault, external
 MySQL, multi-world travel, or prolonged load/reload stress. Existing Paper GUI
 results do not establish Folia GUI coverage. The scheduler model follows the
 [PaperMC Folia guidance](https://docs.papermc.io/paper/dev/folia-support/), but a
 `folia-supported` marker is not a claim that every binding and addon is verified.
 
-Validated result snapshots are kept in
-[`validation/integration/evidence-20261006.json`](../validation/integration/evidence-20261006.json).
+The historical 2026-10-06 snapshot was recorded in `validation/integration/evidence-20261006.json`.

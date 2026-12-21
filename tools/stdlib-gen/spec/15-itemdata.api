@@ -1,0 +1,204 @@
+# Item data beyond names and enchantments: books, heads, potions, banners, fireworks, attributes, tags.
+# Helpers live in dev.tachyonscript.platform.paper.lib.ItemData.
+area ItemData
+
+type ItemRarity keyed=enum:org/bukkit/inventory/ItemRarity.java lookup=enum = org.bukkit.inventory.ItemRarity : An item's rarity: ItemRarity.COMMON, ItemRarity.UNCOMMON, ItemRarity.RARE or ItemRarity.EPIC.
+type PotionType keyed=enum:org/bukkit/potion/PotionType.java lookup=keyed-enum = org.bukkit.potion.PotionType : A vanilla potion: PotionType.HEALING, PotionType.LONG_SWIFTNESS, ...
+type PatternType keyed=fields:org/bukkit/block/banner/PatternType.java:getType lookup=registry:BANNER_PATTERN = org.bukkit.block.banner.PatternType : A banner pattern: PatternType.CREEPER, PatternType.BORDER, ...
+type BannerPattern = org.bukkit.block.banner.Pattern : A pattern in a color, as painted on a banner or shield.
+type FireworkEffect = org.bukkit.FireworkEffect : One explosion of a firework.
+
+# ------------------------------------------------------------------ general
+
+prop ItemStack.itemName: Component? rw : The base name: it is not italic, anvils cannot remove it, and a custom name covers it. Null for the material's own name.
+  get: ItemData.itemName($)
+  set: ItemData.setItemName($, v)
+prop ItemStack.rarity: ItemRarity? rw : The rarity, which colors the name; null for the material's own rarity.
+  get: ItemData.rarity($)
+  set: ItemData.setRarity($, v)
+  ex: let key = ItemStack(Material.TRIPWIRE_HOOK)\nkey.rarity = ItemRarity.EPIC\nplayer.give(key)
+prop ItemStack.fireResistant: bool rw : Whether fire and lava do not destroy the dropped item.
+  get: ItemData.fireResistant($)
+  set: ItemData.setFireResistant($, v)
+prop ItemStack.glider: bool rw : Whether the item lets its wearer glide like with elytra (it must also be equippable).
+  get: ItemData.glider($)
+  set: ItemData.setGlider($, v)
+prop ItemStack.tooltipStyle: string? rw : The resource pack's tooltip style, e.g. 'mypack:gold'; null for the normal one.
+  get: ItemData.tooltipStyle($)
+  set: ItemData.setTooltipStyle($, v)
+fn ItemStack.setFood(nutrition: int, saturation: double, alwaysEdible: bool) : Makes the item food. Nutrition counts half drumsticks.
+  do: ItemData.setFood($, nutrition, saturation, alwaysEdible)
+  ex: let candy = ItemStack(Material.SUGAR)\ncandy.setFood(4, 2.0, true)\nplayer.give(candy)
+fn ItemStack.setUseCooldown(duration: Duration, group: string?) : Gives the item a cooldown after use; items of the same group ('server:wand') share it.
+  do: ItemData.setUseCooldown($, duration, group)
+fn ItemStack.setEquippable(slot: EquipmentSlot, model: string?) : Lets players wear the item in a slot, showing an equipment model of the resource pack.
+  do: ItemData.setEquippable($, slot, model)
+  ex: let hat = ItemStack(Material.CARVED_PUMPKIN)\nhat.setEquippable(EquipmentSlot.HEAD, null)\nplayer.give(hat)
+fn ItemStack.toBase64(): string : The item with all its data as text, for databases and other servers.
+  do: ItemData.toBase64($)
+fn ItemStack.fromBase64(text: string): ItemStack? static : The item written by toBase64, or null if the text is not one.
+  do: ItemData.fromBase64(text)
+  ex: let saved = ItemStack(Material.DIAMOND, 3).toBase64()\nlet copy = ItemStack.fromBase64(saved)
+
+# ------------------------------------------------------------------ attributes
+
+fn ItemStack.addAttribute(id: string, attribute: Attribute, amount: double, operation: string, slot: string) : Adds an attribute modifier to the item.
+  do: ItemData.addAttribute($, id, attribute, amount, operation, slot)
+  details: The id ('server:boots_speed') names the modifier; adding the same id for the same attribute again replaces it. Operations: add_number, add_scalar (percent of the base, 0.1 is +10%), multiply_scalar_1 (multiplies the result by 1 + amount). Slots: any, hand, mainhand, offhand, armor, head, chest, legs, feet, body, saddle. A modifier hides the material's own attributes (such as a sword's damage), so add those back when needed.
+  ex: let boots = ItemStack(Material.LEATHER_BOOTS)\nboots.addAttribute("server:boots_speed", Attribute.MOVEMENT_SPEED, 0.1, "add_scalar", "feet")\nplayer.give(boots)
+fn ItemStack.removeAttribute(attribute: Attribute) : Removes the item's own modifiers of an attribute.
+  do: ItemData.removeAttribute($, attribute)
+fn ItemStack.clearAttributes() : Removes the item's own modifiers, giving the material's attributes back.
+  do: ItemData.clearAttributes($)
+
+# ------------------------------------------------------------------ books
+
+fn Book(title: string, author: string, pages: List<Component>): ItemStack : A written book.
+  do: ItemData.book(title, author, pages)
+  ex: player.openBook(Book("Rules", "Server", ["<bold>1.</bold> Be kind.", "<bold>2.</bold> No cheating."]))
+prop ItemStack.pages: List<Component> rw : The pages of a written book or a book and quill (empty for other items).
+  get: ItemData.pages($)
+  set: ItemData.setPages($, v)
+prop ItemStack.bookTitle: string? rw : The title of a written book, or null.
+  get: ItemData.bookTitle($)
+  set: ItemData.setBookTitle($, v)
+prop ItemStack.bookAuthor: string? rw : The author of a written book, or null.
+  get: ItemData.bookAuthor($)
+  set: ItemData.setBookAuthor($, v)
+fn Player.openBook(book: ItemStack) entity modifies : Shows a written book without giving it.
+  do: Screens.change(ctx.plugin(), $, () -> ItemData.openBook($, book))
+
+# ------------------------------------------------------------------ heads
+
+fn Head(texture: string): ItemStack : A player head with a skin texture.
+  do: ItemData.head(texture)
+  details: Takes the base64 value shown on head websites, a https://textures.minecraft.net address, or only the hash at the end of that address.
+  ex: player.give(Head("a7695f96dda626faaa010f4a5f28a53cd66f77de0cc280e7c5825ad65eedc72e"))
+prop ItemStack.skullTexture: string? rw : The base64 skin texture of a player head, or null. Setting also takes a texture address or hash.
+  get: ItemData.skullTexture($)
+  set: ItemData.setSkullTexture($, v)
+
+# ------------------------------------------------------------------ potions
+
+prop ItemStack.potionType: PotionType? rw : The vanilla potion in a bottle or tipped arrow, or null.
+  get: ItemData.potionType($)
+  set: ItemData.setPotionType($, v)
+prop ItemStack.potionEffects: List<PotionEffect> rw : The custom effects of a potion, tipped arrow or suspicious stew.
+  get: ItemData.potionEffects($)
+  set: ItemData.setPotionEffects($, v)
+  ex: let potion = ItemStack(Material.SPLASH_POTION)\npotion.potionEffects = [PotionEffect(PotionEffectType.SPEED, 30 seconds, 2)]\npotion.color = Color(0, 200, 255)\nplayer.give(potion)
+
+# ------------------------------------------------------------------ banners
+
+fn BannerPattern(color: DyeColor, type: PatternType): BannerPattern : A banner pattern in a color.
+  do: new org.bukkit.block.banner.Pattern(color, type)
+prop BannerPattern.color: DyeColor : The color.
+  get: $.getColor()
+prop BannerPattern.type: PatternType : The pattern.
+  get: $.getPattern()
+prop ItemStack.patterns: List<BannerPattern> rw : The patterns of a banner or shield, from the bottom up.
+  get: ItemData.patterns($)
+  set: ItemData.setPatterns($, v)
+  ex: let flag = ItemStack(Material.WHITE_BANNER)\nflag.patterns = [BannerPattern(DyeColor.RED, PatternType.BORDER), BannerPattern(DyeColor.BLACK, PatternType.CREEPER)]\nplayer.give(flag)
+prop PatternType.key: string : The pattern's key.
+  get: Texts.key($)
+fn PatternType.toString(): string : The key without 'minecraft:'.
+  do: Texts.keyText($)
+fn ItemRarity.toString(): string : The rarity in lower case.
+  do: Texts.enumText($)
+prop PotionType.key: string : The potion's key.
+  get: Texts.key($)
+prop PotionType.effects: List<PotionEffect> : The effects of the vanilla potion.
+  get: new ArrayList<Object>($.getPotionEffects())
+fn PotionType.toString(): string : The key without 'minecraft:'.
+  do: Texts.keyText($)
+
+# ------------------------------------------------------------------ fireworks
+
+fn FireworkEffect(shape: string, colors: List<Color>): FireworkEffect : A firework explosion. Shapes: ball, ball_large, star, burst, creeper.
+  do: ItemData.fireworkEffect(shape, colors, List.of(), false, false)
+fn FireworkEffect(shape: string, colors: List<Color>, fades: List<Color>, flicker: bool, trail: bool): FireworkEffect : A firework explosion that fades into other colors.
+  do: ItemData.fireworkEffect(shape, colors, fades, flicker, trail)
+prop FireworkEffect.shape: string : ball, ball_large, star, burst or creeper.
+  get: Texts.enumText($.getType())
+prop FireworkEffect.colors: List<Color> : The colors.
+  get: new ArrayList<Object>($.getColors())
+prop FireworkEffect.fades: List<Color> : The colors it fades into.
+  get: new ArrayList<Object>($.getFadeColors())
+prop FireworkEffect.flicker: bool : Whether it twinkles.
+  get: $.hasFlicker()
+prop FireworkEffect.trail: bool : Whether it leaves a trail.
+  get: $.hasTrail()
+prop ItemStack.fireworkEffects: List<FireworkEffect> rw : The explosions of a firework rocket or star.
+  get: ItemData.fireworkEffects($)
+  set: ItemData.setFireworkEffects($, v)
+  ex: let rocket = ItemStack(Material.FIREWORK_ROCKET)\nrocket.fireworkEffects = [FireworkEffect("star", [Color(255, 80, 80)])]\nrocket.fireworkPower = 2\nplayer.give(rocket)
+prop ItemStack.fireworkPower: int rw : How long a firework rocket flies, 0 to 255 (1 to 3 in survival).
+  get: ItemData.fireworkPower($)
+  set: ItemData.setFireworkPower($, v)
+fn Location.launchFirework(effects: List<FireworkEffect>, power: int): Entity region modifies : Launches a firework rocket.
+  do: ItemData.launchFirework($, effects, power)
+  ex: player.location.launchFirework([FireworkEffect("ball_large", [Color(255, 215, 0)])], 1)
+
+# ------------------------------------------------------------------ trims, compasses, containers
+
+prop ItemStack.trimPattern: string? : The key of the armor trim's pattern, e.g. 'minecraft:sentry', or null.
+  get: ItemData.trimPattern($)
+prop ItemStack.trimMaterial: string? : The key of the armor trim's material, e.g. 'minecraft:gold', or null.
+  get: ItemData.trimMaterial($)
+fn ItemStack.setTrim(pattern: string, material: string) : Gives armor a trim, e.g. setTrim("sentry", "gold").
+  do: ItemData.setTrim($, pattern, material)
+  ex: let chest = ItemStack(Material.IRON_CHESTPLATE)\nchest.setTrim("sentry", "gold")\nplayer.give(chest)
+fn ItemStack.removeTrim() : Removes the armor trim.
+  do: ItemData.removeTrim($)
+prop ItemStack.lodestone: Location? rw : Where a compass points, or null. No lodestone block is needed there.
+  get: ItemData.lodestone($)
+  set: ItemData.setLodestone($, v)
+prop ItemStack.contents: List<ItemStack> rw : The items inside a bundle or a shulker box item, or loaded in a crossbow.
+  get: ItemData.contents($)
+  set: ItemData.setContents($, v)
+prop ItemStack.repairCost: int rw : The extra levels an anvil asks for.
+  get: ItemData.repairCost($)
+  set: ItemData.setRepairCost($, v)
+
+# ------------------------------------------------------------------ Minecraft tags and lookups by name
+
+fn Material.isTagged(tag: string): bool : Whether a Minecraft item or block tag holds the material: isTagged("logs"), isTagged("minecraft:mineable/pickaxe").
+  do: ItemData.isTagged($, tag)
+  details: Data packs can add tags of their own. An unknown tag is false.
+  ex: event block.break {\n    if block.type.isTagged("logs") {\n        player.actionBar("<green>Timber!")\n    }\n}
+prop Material.tags: List<string> : The keys of the Minecraft item and block tags holding the material.
+  get: ItemData.tags($)
+fn Material.tagged(tag: string): List<Material> static : Every material in a Minecraft item or block tag (empty for an unknown tag).
+  do: ItemData.tagged(tag)
+fn EntityType.isTagged(tag: string): bool : Whether a Minecraft entity tag holds the type, e.g. isTagged("undead").
+  do: ItemData.isTagged($, tag)
+fn EntityType.fromKey(key: string): EntityType? static : The entity type with a key such as 'zombie', or null.
+  do: ItemData.find(io.papermc.paper.registry.RegistryKey.ENTITY_TYPE, key)
+fn EntityType.values(): List<EntityType> static : Every entity type.
+  do: ItemData.all(io.papermc.paper.registry.RegistryKey.ENTITY_TYPE)
+fn Sound.fromKey(key: string): Sound? static : The vanilla sound with a key such as 'entity.player.levelup', or null.
+  do: ItemData.find(io.papermc.paper.registry.RegistryKey.SOUND_EVENT, key)
+fn Enchantment.fromKey(key: string): Enchantment? static : The enchantment with a key such as 'sharpness' or 'mypack:lifesteal', or null.
+  do: ItemData.find(io.papermc.paper.registry.RegistryKey.ENCHANTMENT, key)
+  ex: let enchantment = Enchantment.fromKey("sharpness")
+fn Enchantment.values(): List<Enchantment> static : Every enchantment, those of data packs included.
+  do: ItemData.all(io.papermc.paper.registry.RegistryKey.ENCHANTMENT)
+fn Enchantment.conflictsWith(other: Enchantment): bool : Whether the two cannot be on one item in survival.
+  do: $.conflictsWith(other)
+fn PotionEffectType.fromKey(key: string): PotionEffectType? static : The potion effect with a key such as 'speed', or null.
+  do: ItemData.find(io.papermc.paper.registry.RegistryKey.MOB_EFFECT, key)
+fn PotionEffectType.values(): List<PotionEffectType> static : Every potion effect.
+  do: ItemData.all(io.papermc.paper.registry.RegistryKey.MOB_EFFECT)
+fn Biome.fromKey(key: string): Biome? static : The biome with a key such as 'plains', or null.
+  do: ItemData.find(io.papermc.paper.registry.RegistryKey.BIOME, key)
+fn Biome.values(): List<Biome> static : Every biome, those of data packs included.
+  do: ItemData.all(io.papermc.paper.registry.RegistryKey.BIOME)
+fn Attribute.fromKey(key: string): Attribute? static : The attribute with a key such as 'max_health', or null.
+  do: ItemData.find(io.papermc.paper.registry.RegistryKey.ATTRIBUTE, key)
+fn Particle.fromKey(key: string): Particle? static : The particle with a key such as 'flame', or null.
+  do: ItemData.find(io.papermc.paper.registry.RegistryKey.PARTICLE_TYPE, key)
+prop Material.translationKey: string : The key the client translates into the material's name.
+  get: $.translationKey()
+prop EntityType.translationKey: string : The key the client translates into the entity's name.
+  get: $.translationKey()

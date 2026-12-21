@@ -1,0 +1,11 @@
+MASTER minecraft:master
+MUSIC minecraft:music
+RECORDS minecraft:records
+WEATHER minecraft:weather
+BLOCKS minecraft:blocks
+HOSTILE minecraft:hostile
+NEUTRAL minecraft:neutral
+PLAYERS minecraft:players
+AMBIENT minecraft:ambient
+VOICE minecraft:voice
+UI minecraft:ui

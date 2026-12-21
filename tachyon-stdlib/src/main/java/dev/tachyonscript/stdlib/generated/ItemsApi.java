@@ -37,312 +37,312 @@ public final class ItemsApi {
     public static final PropertyDeclaration ITEM_STACK_AMOUNT = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "amount", Types.INT).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("How many items the stack holds.", "", List.of(), "0.2.0")).build();
     // 05-items.api:27
-    public static final PropertyDeclaration ITEM_STACK_MAX_STACK_SIZE = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "maxStackSize", Types.INT)
+    public static final PropertyDeclaration ITEM_STACK_MAX_STACK_SIZE = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "maxStackSize", Types.INT).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The largest amount a stack of this item can hold.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:29
+    // 05-items.api:30
     public static final PropertyDeclaration ITEM_STACK_NAME = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "name", Types.nullable(Types.COMPONENT)).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The custom name, or null if the item has none.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:32
+    // 05-items.api:33
     public static final PropertyDeclaration ITEM_STACK_DISPLAY_NAME = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "displayName", Types.COMPONENT)
             .documentation(new Documentation("The name shown for the item: its custom name, or the translated material name.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:34
+    // 05-items.api:35
     public static final PropertyDeclaration ITEM_STACK_LORE = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "lore", Types.list(Types.COMPONENT)).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The lines below the name.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:37
+    // 05-items.api:38
     public static final FunctionDeclaration ITEM_STACK_ADD_LORE = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "addLore").parameter("line", Types.COMPONENT)
             .documentation(new Documentation("Adds a line below the existing lore.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:39
+    // 05-items.api:40
     public static final PropertyDeclaration ITEM_STACK_ENCHANTMENTS = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "enchantments", Types.map(GeneratedTypes.ENCHANTMENT, Types.INT))
             .documentation(new Documentation("The item's enchantments and their levels.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:41
+    // 05-items.api:42
     public static final FunctionDeclaration ITEM_STACK_ENCHANT = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "enchant").parameter("enchantment", GeneratedTypes.ENCHANTMENT).parameter("level", Types.INT)
             .documentation(new Documentation("Adds an enchantment at any level (levels above the normal maximum are allowed).", "", List.of("let sword = ItemStack(Material.DIAMOND_SWORD)\nsword.enchant(Enchantment.SHARPNESS, 10)\nplayer.give(sword)"), "0.2.0")).build();
-    // 05-items.api:44
+    // 05-items.api:45
     public static final FunctionDeclaration ITEM_STACK_REMOVE_ENCHANT = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "removeEnchant").parameter("enchantment", GeneratedTypes.ENCHANTMENT)
             .documentation(new Documentation("Removes an enchantment.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:46
+    // 05-items.api:47
     public static final FunctionDeclaration ITEM_STACK_HAS_ENCHANT = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "hasEnchant").parameter("enchantment", GeneratedTypes.ENCHANTMENT).returns(Types.BOOL)
             .documentation(new Documentation("Whether the item has an enchantment.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:48
+    // 05-items.api:49
     public static final FunctionDeclaration ITEM_STACK_ENCHANT_LEVEL = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "enchantLevel").parameter("enchantment", GeneratedTypes.ENCHANTMENT).returns(Types.INT)
             .documentation(new Documentation("The level of an enchantment, or 0.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:50
+    // 05-items.api:51
     public static final PropertyDeclaration ITEM_STACK_UNBREAKABLE = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "unbreakable", Types.BOOL).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the item never loses durability.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:53
+    // 05-items.api:54
     public static final PropertyDeclaration ITEM_STACK_DAMAGE = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "damage", Types.INT).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("How much durability the item has lost.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:56
-    public static final PropertyDeclaration ITEM_STACK_MAX_DAMAGE = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "maxDamage", Types.INT)
-            .documentation(new Documentation("The durability of a new item of this material (0 if it has none).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:58
+    // 05-items.api:57
+    public static final PropertyDeclaration ITEM_STACK_MAX_DAMAGE = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "maxDamage", Types.INT).mutable().setterEffects(Effect.MODIFIES_WORLD)
+            .documentation(new Documentation("The durability of a new item (0 if it has none). Assign 0 to go back to the material's own durability.", "", List.of(), "0.2.0")).build();
+    // 05-items.api:60
     public static final PropertyDeclaration ITEM_STACK_GLOWING = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "glowing", Types.BOOL).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the item shines like an enchanted item.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:61
+    // 05-items.api:63
     public static final PropertyDeclaration ITEM_STACK_CUSTOM_MODEL_DATA = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "customModelData", Types.INT).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("A number resource packs use to change the model (0 for none).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:64
+    // 05-items.api:66
     public static final PropertyDeclaration ITEM_STACK_ITEM_MODEL = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "itemModel", Types.nullable(Types.STRING)).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The model key from a resource pack (e.g. 'myserver:ruby'), or null.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:67
+    // 05-items.api:69
     public static final PropertyDeclaration ITEM_STACK_HIDE_TOOLTIP = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "hideTooltip", Types.BOOL).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the item shows no tooltip at all.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:70
+    // 05-items.api:72
     public static final PropertyDeclaration ITEM_STACK_COLOR = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "color", Types.nullable(GeneratedTypes.COLOR)).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The color of leather armor or a potion, or null if the item cannot be dyed.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:73
+    // 05-items.api:75
     public static final PropertyDeclaration ITEM_STACK_SKULL_OWNER = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "skullOwner", Types.nullable(MinecraftTypes.OFFLINE_PLAYER)).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The player whose head this is (player heads only).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:76
+    // 05-items.api:78
     public static final FunctionDeclaration ITEM_STACK_ADD_FLAGS = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "addFlags").parameter("flag", GeneratedTypes.ITEM_FLAG)
             .documentation(new Documentation("Hides part of the tooltip.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:78
+    // 05-items.api:80
     public static final FunctionDeclaration ITEM_STACK_REMOVE_FLAGS = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "removeFlags").parameter("flag", GeneratedTypes.ITEM_FLAG)
             .documentation(new Documentation("Shows a hidden part of the tooltip again.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:80
+    // 05-items.api:82
     public static final FunctionDeclaration ITEM_STACK_HAS_FLAG = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "hasFlag").parameter("flag", GeneratedTypes.ITEM_FLAG).returns(Types.BOOL)
             .documentation(new Documentation("Whether part of the tooltip is hidden.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:82
+    // 05-items.api:84
     public static final PropertyDeclaration ITEM_STACK_IS_EMPTY = PropertyDeclaration.member(GeneratedTypes.ITEM_STACK, "isEmpty", Types.BOOL)
             .documentation(new Documentation("Whether the stack is air or has no items.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:84
+    // 05-items.api:86
     public static final FunctionDeclaration ITEM_STACK_IS_SIMILAR = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "isSimilar").parameter("other", GeneratedTypes.ITEM_STACK).returns(Types.BOOL)
             .documentation(new Documentation("Whether two stacks are the same item, ignoring the amount.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:86
+    // 05-items.api:88
     public static final FunctionDeclaration ITEM_STACK_CLONE = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "clone").returns(GeneratedTypes.ITEM_STACK)
             .documentation(new Documentation("An independent copy of the stack.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:88
+    // 05-items.api:90
     public static final FunctionDeclaration ITEM_STACK_WITH_AMOUNT = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "withAmount").parameter("amount", Types.INT).returns(GeneratedTypes.ITEM_STACK)
             .documentation(new Documentation("A copy with another amount.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:90
+    // 05-items.api:92
     public static final FunctionDeclaration ITEM_STACK_TO_STRING = FunctionDeclaration.method(GeneratedTypes.ITEM_STACK, "toString").returns(Types.STRING)
             .documentation(new Documentation("Text such as '3x diamond' or '1x Excalibur'.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:95
+    // 05-items.api:97
     public static final PropertyDeclaration MATERIAL_KEY = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "key", Types.STRING)
             .documentation(new Documentation("The material's key, e.g. 'minecraft:diamond'.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:97
+    // 05-items.api:99
     public static final PropertyDeclaration MATERIAL_IS_BLOCK = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "isBlock", Types.BOOL)
             .documentation(new Documentation("Whether the material can be placed as a block.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:99
+    // 05-items.api:101
     public static final PropertyDeclaration MATERIAL_IS_ITEM = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "isItem", Types.BOOL)
             .documentation(new Documentation("Whether the material exists as an item.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:101
+    // 05-items.api:103
     public static final PropertyDeclaration MATERIAL_IS_AIR = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "isAir", Types.BOOL)
             .documentation(new Documentation("Whether the material is a kind of air.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:103
+    // 05-items.api:105
     public static final PropertyDeclaration MATERIAL_IS_SOLID = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "isSolid", Types.BOOL)
             .documentation(new Documentation("Whether the block is solid.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:105
+    // 05-items.api:107
     public static final PropertyDeclaration MATERIAL_IS_EDIBLE = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "isEdible", Types.BOOL)
             .documentation(new Documentation("Whether the item can be eaten.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:107
+    // 05-items.api:109
     public static final PropertyDeclaration MATERIAL_IS_FLAMMABLE = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "isFlammable", Types.BOOL)
             .documentation(new Documentation("Whether the block catches fire.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:109
+    // 05-items.api:111
     public static final PropertyDeclaration MATERIAL_IS_FUEL = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "isFuel", Types.BOOL)
             .documentation(new Documentation("Whether the item burns in a furnace.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:111
+    // 05-items.api:113
     public static final PropertyDeclaration MATERIAL_HAS_GRAVITY = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "hasGravity", Types.BOOL)
             .documentation(new Documentation("Whether the block falls (sand, gravel, ...).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:113
+    // 05-items.api:115
     public static final PropertyDeclaration MATERIAL_MAX_STACK_SIZE = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "maxStackSize", Types.INT)
             .documentation(new Documentation("The largest stack of this material.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:115
+    // 05-items.api:117
     public static final PropertyDeclaration MATERIAL_MAX_DURABILITY = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "maxDurability", Types.INT)
             .documentation(new Documentation("The durability of tools and armor of this material (0 if none).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:117
+    // 05-items.api:119
     public static final PropertyDeclaration MATERIAL_HARDNESS = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "hardness", Types.DOUBLE)
             .documentation(new Documentation("How long the block takes to break.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:119
+    // 05-items.api:121
     public static final PropertyDeclaration MATERIAL_BLAST_RESISTANCE = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "blastResistance", Types.DOUBLE)
             .documentation(new Documentation("How well the block resists explosions.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:121
+    // 05-items.api:123
     public static final PropertyDeclaration MATERIAL_PRETTY_NAME = PropertyDeclaration.member(GeneratedTypes.MATERIAL, "prettyName", Types.STRING)
             .documentation(new Documentation("A readable name, e.g. 'Diamond Sword'.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:123
+    // 05-items.api:125
     public static final FunctionDeclaration MATERIAL_TO_STRING = FunctionDeclaration.method(GeneratedTypes.MATERIAL, "toString").returns(Types.STRING)
             .documentation(new Documentation("The material's key without 'minecraft:', e.g. 'diamond_sword'.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:125
+    // 05-items.api:127
     public static final FunctionDeclaration MATERIAL_MATCH_MATERIAL = FunctionDeclaration.global("Material.matchMaterial").parameter("name", Types.STRING).returns(Types.nullable(GeneratedTypes.MATERIAL))
             .documentation(new Documentation("The material with a name such as 'diamond_sword' or 'minecraft:stone', or null.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:127
+    // 05-items.api:129
     public static final FunctionDeclaration MATERIAL_VALUES = FunctionDeclaration.global("Material.values").returns(Types.list(GeneratedTypes.MATERIAL))
             .documentation(new Documentation("Every material (without legacy ones).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:129
+    // 05-items.api:131
     public static final PropertyDeclaration ENCHANTMENT_KEY = PropertyDeclaration.member(GeneratedTypes.ENCHANTMENT, "key", Types.STRING)
             .documentation(new Documentation("The enchantment's key, e.g. 'minecraft:sharpness'.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:131
+    // 05-items.api:133
     public static final PropertyDeclaration ENCHANTMENT_MAX_LEVEL = PropertyDeclaration.member(GeneratedTypes.ENCHANTMENT, "maxLevel", Types.INT)
             .documentation(new Documentation("The highest normal level.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:133
+    // 05-items.api:135
     public static final PropertyDeclaration ENCHANTMENT_IS_CURSED = PropertyDeclaration.member(GeneratedTypes.ENCHANTMENT, "isCursed", Types.BOOL)
             .documentation(new Documentation("Whether the enchantment is a curse.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:135
+    // 05-items.api:137
     public static final FunctionDeclaration ENCHANTMENT_CAN_ENCHANT_ITEM = FunctionDeclaration.method(GeneratedTypes.ENCHANTMENT, "canEnchantItem").parameter("item", GeneratedTypes.ITEM_STACK).returns(Types.BOOL)
             .documentation(new Documentation("Whether the enchantment normally applies to an item.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:137
+    // 05-items.api:139
     public static final FunctionDeclaration ENCHANTMENT_TO_STRING = FunctionDeclaration.method(GeneratedTypes.ENCHANTMENT, "toString").returns(Types.STRING)
             .documentation(new Documentation("The enchantment's key without 'minecraft:'.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:142
+    // 05-items.api:144
     public static final FunctionDeclaration INVENTORY = FunctionDeclaration.global("Inventory").parameter("rows", Types.INT).parameter("title", Types.COMPONENT).returns(GeneratedTypes.INVENTORY)
             .documentation(new Documentation("A new chest inventory with 1 to 6 rows (it belongs to no block).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:144
+    // 05-items.api:146
     public static final FunctionDeclaration INVENTORY_2 = FunctionDeclaration.global("Inventory").parameter("type", GeneratedTypes.INVENTORY_TYPE).parameter("title", Types.COMPONENT).returns(GeneratedTypes.INVENTORY)
             .documentation(new Documentation("A new inventory of a kind (hopper, dispenser, ...).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:146
+    // 05-items.api:148
     public static final PropertyDeclaration INVENTORY_SIZE = PropertyDeclaration.member(GeneratedTypes.INVENTORY, "size", Types.INT)
             .documentation(new Documentation("The number of slots.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:148
+    // 05-items.api:150
     public static final PropertyDeclaration INVENTORY_TYPE = PropertyDeclaration.member(GeneratedTypes.INVENTORY, "type", GeneratedTypes.INVENTORY_TYPE)
             .documentation(new Documentation("The kind of inventory.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:150
+    // 05-items.api:152
     public static final PropertyDeclaration INVENTORY_CONTENTS = PropertyDeclaration.member(GeneratedTypes.INVENTORY, "contents", Types.list(Types.nullable(GeneratedTypes.ITEM_STACK))).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Every slot, with null for empty slots.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:153
+    // 05-items.api:155
     public static final PropertyDeclaration INVENTORY_IS_EMPTY = PropertyDeclaration.member(GeneratedTypes.INVENTORY, "isEmpty", Types.BOOL)
             .documentation(new Documentation("Whether every slot is empty.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:155
+    // 05-items.api:157
     public static final PropertyDeclaration INVENTORY_FIRST_EMPTY = PropertyDeclaration.member(GeneratedTypes.INVENTORY, "firstEmpty", Types.INT)
             .documentation(new Documentation("The first empty slot, or -1 if the inventory is full.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:157
+    // 05-items.api:159
     public static final PropertyDeclaration INVENTORY_VIEWERS = PropertyDeclaration.member(GeneratedTypes.INVENTORY, "viewers", Types.list(MinecraftTypes.PLAYER))
             .documentation(new Documentation("The players looking at the inventory.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:159
+    // 05-items.api:161
     public static final PropertyDeclaration INVENTORY_LOCATION = PropertyDeclaration.member(GeneratedTypes.INVENTORY, "location", Types.nullable(MinecraftTypes.LOCATION))
             .documentation(new Documentation("Where the inventory's block or entity is, or null.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:161
+    // 05-items.api:163
     public static final FunctionDeclaration INVENTORY_GET = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "get").parameter("slot", Types.INT).returns(Types.nullable(GeneratedTypes.ITEM_STACK))
             .documentation(new Documentation("The items in a slot, or null if it is empty.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:163
+    // 05-items.api:165
     public static final FunctionDeclaration INVENTORY_SET = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "set").parameter("slot", Types.INT).parameter("item", Types.nullable(GeneratedTypes.ITEM_STACK))
             .documentation(new Documentation("Puts items in a slot (null empties it).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:165
+    // 05-items.api:167
     public static final FunctionDeclaration INVENTORY_ADD = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "add").parameter("item", GeneratedTypes.ITEM_STACK).returns(Types.INT)
             .documentation(new Documentation("Adds items where they fit; returns how many did not fit.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:167
+    // 05-items.api:169
     public static final FunctionDeclaration INVENTORY_REMOVE = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "remove").parameter("material", GeneratedTypes.MATERIAL).parameter("amount", Types.INT).returns(Types.INT)
             .documentation(new Documentation("Removes up to an amount of a material; returns how many were removed.", "", List.of("if player.inventory.count(Material.GOLD_INGOT) >= 10 {\n    player.inventory.remove(Material.GOLD_INGOT, 10)\n    player.give(ItemStack(Material.DIAMOND))\n}"), "0.2.0")).build();
-    // 05-items.api:170
+    // 05-items.api:172
     public static final FunctionDeclaration INVENTORY_REMOVE_ITEM = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "removeItem").parameter("item", GeneratedTypes.ITEM_STACK).returns(Types.INT)
             .documentation(new Documentation("Removes items similar to a stack, up to its amount; returns how many were removed.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:172
+    // 05-items.api:174
     public static final FunctionDeclaration INVENTORY_CONTAINS = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "contains").parameter("material", GeneratedTypes.MATERIAL).returns(Types.BOOL)
             .documentation(new Documentation("Whether the inventory holds a material.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:174
+    // 05-items.api:176
     public static final FunctionDeclaration INVENTORY_CONTAINS_2 = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "contains").parameter("material", GeneratedTypes.MATERIAL).parameter("amount", Types.INT).returns(Types.BOOL)
             .documentation(new Documentation("Whether the inventory holds at least an amount of a material.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:176
+    // 05-items.api:178
     public static final FunctionDeclaration INVENTORY_CONTAINS_AT_LEAST = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "containsAtLeast").parameter("item", GeneratedTypes.ITEM_STACK).parameter("amount", Types.INT).returns(Types.BOOL)
             .documentation(new Documentation("Whether the inventory holds at least an amount of items similar to a stack.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:178
+    // 05-items.api:180
     public static final FunctionDeclaration INVENTORY_COUNT = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "count").parameter("material", GeneratedTypes.MATERIAL).returns(Types.INT)
             .documentation(new Documentation("How many items of a material the inventory holds.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:180
+    // 05-items.api:182
     public static final FunctionDeclaration INVENTORY_HAS_SPACE = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "hasSpace").parameter("item", GeneratedTypes.ITEM_STACK).returns(Types.BOOL)
             .documentation(new Documentation("Whether all the items would fit.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:182
+    // 05-items.api:184
     public static final FunctionDeclaration INVENTORY_CLEAR = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "clear")
             .documentation(new Documentation("Empties every slot.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:184
+    // 05-items.api:186
     public static final FunctionDeclaration INVENTORY_CLEAR_2 = FunctionDeclaration.method(GeneratedTypes.INVENTORY, "clear").parameter("slot", Types.INT)
             .documentation(new Documentation("Empties a slot.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:186
+    // 05-items.api:188
     public static final PropertyDeclaration PLAYER_INVENTORY_HELD_SLOT = PropertyDeclaration.member(GeneratedTypes.PLAYER_INVENTORY, "heldSlot", Types.INT).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The selected hotbar slot, 0 to 8.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:192
+    // 05-items.api:194
     public static final FunctionDeclaration MENU = FunctionDeclaration.global("Menu").parameter("rows", Types.INT).parameter("title", Types.COMPONENT).returns(GeneratedTypes.MENU)
             .documentation(new Documentation("A chest menu with 1 to 6 rows. Clicks are cancelled unless allowTaking is set.", "A menu belongs to the script that created it: reloading the script closes it. Slots count from 0 (top left) to rows * 9 - 1.", List.of("let menu = Menu(3, \"<dark_green>Shop\")\nmenu.set(13, ItemStack(Material.BREAD, 16), click => {\n    click.player.give(ItemStack(Material.BREAD, 16))\n    click.close()\n})\nmenu.open(player)"), "0.2.0")).build();
-    // 05-items.api:196
+    // 05-items.api:198
     public static final FunctionDeclaration MENU_2 = FunctionDeclaration.global("Menu").parameter("type", GeneratedTypes.INVENTORY_TYPE).parameter("title", Types.COMPONENT).returns(GeneratedTypes.MENU)
             .documentation(new Documentation("A menu of another shape (hopper, dispenser, ...).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:198
+    // 05-items.api:200
     public static final FunctionDeclaration MENU_SLOT = FunctionDeclaration.global("Menu.slot").parameter("row", Types.INT).parameter("column", Types.INT).returns(Types.INT)
             .documentation(new Documentation("The slot index of a row and a column, both counted from 0.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:200
+    // 05-items.api:202
     public static final PropertyDeclaration MENU_TITLE = PropertyDeclaration.member(GeneratedTypes.MENU, "title", Types.COMPONENT)
             .documentation(new Documentation("The menu's title.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:202
+    // 05-items.api:204
     public static final PropertyDeclaration MENU_SIZE = PropertyDeclaration.member(GeneratedTypes.MENU, "size", Types.INT)
             .documentation(new Documentation("The number of slots.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:204
+    // 05-items.api:206
     public static final PropertyDeclaration MENU_ROWS = PropertyDeclaration.member(GeneratedTypes.MENU, "rows", Types.INT)
             .documentation(new Documentation("The number of rows.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:206
+    // 05-items.api:208
     public static final PropertyDeclaration MENU_INVENTORY = PropertyDeclaration.member(GeneratedTypes.MENU, "inventory", GeneratedTypes.INVENTORY)
             .documentation(new Documentation("The menu's inventory.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:208
+    // 05-items.api:210
     public static final PropertyDeclaration MENU_VIEWERS = PropertyDeclaration.member(GeneratedTypes.MENU, "viewers", Types.list(MinecraftTypes.PLAYER))
             .documentation(new Documentation("The players looking at the menu.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:210
+    // 05-items.api:212
     public static final PropertyDeclaration MENU_ALLOW_TAKING = PropertyDeclaration.member(GeneratedTypes.MENU, "allowTaking", Types.BOOL).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether players may take and put items (false: every click is cancelled).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:213
+    // 05-items.api:215
     public static final FunctionDeclaration MENU_SET = FunctionDeclaration.method(GeneratedTypes.MENU, "set").parameter("slot", Types.INT).parameter("item", Types.nullable(GeneratedTypes.ITEM_STACK))
             .documentation(new Documentation("Puts an item in a slot without a click handler.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:215
+    // 05-items.api:217
     public static final FunctionDeclaration MENU_SET_2 = FunctionDeclaration.method(GeneratedTypes.MENU, "set").parameter("slot", Types.INT).parameter("item", Types.nullable(GeneratedTypes.ITEM_STACK)).parameter("onClick", Types.function(java.util.List.of(GeneratedTypes.MENU_CLICK), Types.VOID))
             .documentation(new Documentation("Puts an item in a slot; the function runs when it is clicked.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:217
+    // 05-items.api:219
     public static final FunctionDeclaration MENU_ON_CLICK = FunctionDeclaration.method(GeneratedTypes.MENU, "onClick").parameter("slot", Types.INT).parameter("onClick", Types.function(java.util.List.of(GeneratedTypes.MENU_CLICK), Types.VOID))
             .documentation(new Documentation("Sets the click handler of a slot.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:219
+    // 05-items.api:221
     public static final FunctionDeclaration MENU_GET = FunctionDeclaration.method(GeneratedTypes.MENU, "get").parameter("slot", Types.INT).returns(Types.nullable(GeneratedTypes.ITEM_STACK))
             .documentation(new Documentation("The item in a slot, or null.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:221
+    // 05-items.api:223
     public static final FunctionDeclaration MENU_FILL = FunctionDeclaration.method(GeneratedTypes.MENU, "fill").parameter("item", GeneratedTypes.ITEM_STACK)
             .documentation(new Documentation("Puts an item in every empty slot.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:223
+    // 05-items.api:225
     public static final FunctionDeclaration MENU_FILL_BORDER = FunctionDeclaration.method(GeneratedTypes.MENU, "fillBorder").parameter("item", GeneratedTypes.ITEM_STACK)
             .documentation(new Documentation("Puts an item in every empty slot of the outer rows and columns.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:225
+    // 05-items.api:227
     public static final FunctionDeclaration MENU_CLEAR = FunctionDeclaration.method(GeneratedTypes.MENU, "clear")
             .documentation(new Documentation("Empties every slot and removes the click handlers.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:227
+    // 05-items.api:229
     public static final FunctionDeclaration MENU_ON_OPEN = FunctionDeclaration.method(GeneratedTypes.MENU, "onOpen").parameter("handler", Types.function(java.util.List.of(MinecraftTypes.PLAYER), Types.VOID))
             .documentation(new Documentation("Runs a function when a player opens the menu.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:229
+    // 05-items.api:231
     public static final FunctionDeclaration MENU_ON_CLOSE = FunctionDeclaration.method(GeneratedTypes.MENU, "onClose").parameter("handler", Types.function(java.util.List.of(MinecraftTypes.PLAYER), Types.VOID))
             .documentation(new Documentation("Runs a function when a player closes the menu.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:231
+    // 05-items.api:233
     public static final FunctionDeclaration MENU_OPEN = FunctionDeclaration.method(GeneratedTypes.MENU, "open").parameter("player", MinecraftTypes.PLAYER).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.ENTITY, 1)
             .documentation(new Documentation("Shows the menu to a player.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:233
+    // 05-items.api:235
     public static final FunctionDeclaration MENU_CLOSE = FunctionDeclaration.method(GeneratedTypes.MENU, "close")
             .documentation(new Documentation("Closes the menu for every viewer.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:235
+    // 05-items.api:237
     public static final PropertyDeclaration MENU_CLICK_PLAYER = PropertyDeclaration.member(GeneratedTypes.MENU_CLICK, "player", MinecraftTypes.PLAYER)
             .documentation(new Documentation("The player who clicked.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:237
+    // 05-items.api:239
     public static final PropertyDeclaration MENU_CLICK_SLOT = PropertyDeclaration.member(GeneratedTypes.MENU_CLICK, "slot", Types.INT)
             .documentation(new Documentation("The clicked slot.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:239
+    // 05-items.api:241
     public static final PropertyDeclaration MENU_CLICK_CLICK = PropertyDeclaration.member(GeneratedTypes.MENU_CLICK, "click", GeneratedTypes.CLICK_TYPE)
             .documentation(new Documentation("How the slot was clicked.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:241
+    // 05-items.api:243
     public static final PropertyDeclaration MENU_CLICK_ITEM = PropertyDeclaration.member(GeneratedTypes.MENU_CLICK, "item", Types.nullable(GeneratedTypes.ITEM_STACK))
             .documentation(new Documentation("The item in the clicked slot, or null.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:243
+    // 05-items.api:245
     public static final PropertyDeclaration MENU_CLICK_CURSOR = PropertyDeclaration.member(GeneratedTypes.MENU_CLICK, "cursor", Types.nullable(GeneratedTypes.ITEM_STACK))
             .documentation(new Documentation("The item on the player's cursor, or null.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:245
+    // 05-items.api:247
     public static final PropertyDeclaration MENU_CLICK_MENU = PropertyDeclaration.member(GeneratedTypes.MENU_CLICK, "menu", GeneratedTypes.MENU)
             .documentation(new Documentation("The menu.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:247
+    // 05-items.api:249
     public static final PropertyDeclaration MENU_CLICK_LEFT = PropertyDeclaration.member(GeneratedTypes.MENU_CLICK, "left", Types.BOOL)
             .documentation(new Documentation("Whether it was a left click.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:249
+    // 05-items.api:251
     public static final PropertyDeclaration MENU_CLICK_RIGHT = PropertyDeclaration.member(GeneratedTypes.MENU_CLICK, "right", Types.BOOL)
             .documentation(new Documentation("Whether it was a right click.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:251
+    // 05-items.api:253
     public static final PropertyDeclaration MENU_CLICK_SHIFT = PropertyDeclaration.member(GeneratedTypes.MENU_CLICK, "shift", Types.BOOL)
             .documentation(new Documentation("Whether shift was held.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:253
+    // 05-items.api:255
     public static final PropertyDeclaration MENU_CLICK_HOTBAR_BUTTON = PropertyDeclaration.member(GeneratedTypes.MENU_CLICK, "hotbarButton", Types.INT)
             .documentation(new Documentation("The number key pressed (0 to 8), or -1.", "", List.of(), "0.2.0")).build();
-    // 05-items.api:255
+    // 05-items.api:257
     public static final PropertyDeclaration MENU_CLICK_CANCELLED = PropertyDeclaration.member(GeneratedTypes.MENU_CLICK, "cancelled", Types.BOOL).mutable().setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the click is cancelled (the item stays in place).", "", List.of(), "0.2.0")).build();
-    // 05-items.api:258
+    // 05-items.api:260
     public static final FunctionDeclaration MENU_CLICK_CLOSE = FunctionDeclaration.method(GeneratedTypes.MENU_CLICK, "close")
             .documentation(new Documentation("Closes the menu for this player (right after the click).", "", List.of(), "0.2.0")).build();
 

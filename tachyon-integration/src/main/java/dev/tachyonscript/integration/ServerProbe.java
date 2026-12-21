@@ -5,6 +5,7 @@ import dev.tachyonscript.api.natives.ScriptFunction;
 import dev.tachyonscript.engine.ScriptEngine;
 import dev.tachyonscript.language.source.SourceFile;
 import dev.tachyonscript.platform.paper.PlatformCapabilities;
+import dev.tachyonscript.platform.paper.integration.Integrations;
 import dev.tachyonscript.runtime.error.ScriptRuntimeException;
 import dev.tachyonscript.runtime.interpreter.Interpreter;
 import org.bukkit.Bukkit;
@@ -36,6 +37,7 @@ public final class ServerProbe extends JavaPlugin {
     private final AtomicBoolean finished = new AtomicBoolean();
     private ScriptEngine engine;
     private boolean folia;
+    private final String packetEvents = System.getProperty("tachyon.integration.packetevents", "");
     private String source;
     private ScriptFunction retiredCallback;
 
@@ -63,10 +65,23 @@ public final class ServerProbe extends JavaPlugin {
             }
             source = Files.readString(Path.of("plugins/TachyonScript/scripts/integration.tys"));
             check("platform-detection", folia == Boolean.getBoolean("tachyon.integration.folia"));
+            check("minecraft-version", Bukkit.getMinecraftVersion().equals(System.getProperty("tachyon.integration.minecraft")));
             check("plugin-script-activation", engine.generation().scripts().size() == 1);
+            var layer = Integrations.current().packets();
+            if (packetEvents.isEmpty()) {
+                check("no-packet-dependency", layer == null);
+            } else {
+                var installed = Bukkit.getPluginManager().getPlugin("packetevents");
+                check("packetevents-active", installed != null && installed.isEnabled()
+                        && installed.getPluginMeta().getVersion().equals(packetEvents) && layer != null);
+                var indices = layer.indices();
+                check("packet-metadata", indices.calibratedCount() == indices.size());
+                getLogger().info("Server metadata indices " + indices.values());
+            }
             World world = Bukkit.getWorlds().getFirst();
             prepare(world, 0).thenCombine(prepare(world, 2048), Sites::new)
                     .thenCompose(this::ownedAndCrossRegion)
+                    .thenCompose(this::features)
                     .thenCompose(this::asyncReadAndTeleport)
                     .thenCompose(this::scheduledAndAsync)
                     .thenCompose(this::reloadAndRetirement)
@@ -80,6 +95,9 @@ public final class ServerProbe extends JavaPlugin {
                         return null;
                     }))
                     .thenCompose(ignored -> global(() -> {
+                        if (!packetEvents.isEmpty()) {
+                            check("virtual-entities-released", Integrations.current().packets().virtualCount() == 0);
+                        }
                         check("stack-recovers-after-timeout", Integer.valueOf(5).equals(call("savedValue()")));
                         check("script-active-before-server-stop", engine.generation().scripts().size() == 1);
                         return null;
@@ -108,6 +126,9 @@ public final class ServerProbe extends JavaPlugin {
         return entity(sites.local().entity(), 1, () -> {
             check("entity-owner-thread", Bukkit.isOwnedByCurrentRegion(sites.local().entity()));
             check("separate-regions", !folia || !Bukkit.isOwnedByCurrentRegion(sites.remote().entity()));
+            if (!packetEvents.isEmpty()) {
+                check("virtual-entities-and-listener", Boolean.TRUE.equals(call("packetProbe(Location)", sites.local().location())));
+            }
             check("owned-read-write", Boolean.TRUE.equals(call("owned(LivingEntity, Block)",
                     sites.local().entity(), sites.local().block())));
             call("deferred(LivingEntity, Block)", sites.remote().entity(), sites.remote().block());
@@ -131,6 +152,45 @@ public final class ServerProbe extends JavaPlugin {
             check("deferred-block-write", value.remote().block().getType() == Material.GOLD_BLOCK);
             return value;
         }));
+    }
+
+    /** What 2.0 added, run by the script itself; each function returns the names of its failed checks. */
+    private CompletableFuture<Sites> features(Sites sites) {
+        Location at = sites.local().location().clone().add(4, 5, 4);
+        return region(at, () -> {
+            feature("item-features", "itemFeatures()");
+            feature("block-features", "blockFeatures(Location)", at);
+            feature("mob-features", "mobFeatures(Location)", at);
+            boolean modern = !Bukkit.getMinecraftVersion().equals("26.3");
+            supported("jukebox-playlist-needs-26.4", modern, Boolean.TRUE, "playlist(Location)", at);
+            return sites;
+        }).thenCompose(value -> global(() -> {
+            feature("server-features", "serverFeatures(World)", at.getWorld());
+            supported("tick-rate-not-on-folia", !folia, 40.0, "tickRate(double)", 40.0);
+            return value;
+        }));
+    }
+
+    private void feature(String name, String function, Object... arguments) {
+        Object problems;
+        try {
+            problems = call(function, arguments);
+        } catch (ScriptRuntimeException error) {
+            problems = error.getMessage();
+        }
+        // Recorded without stopping, so one run shows what is wrong in every group.
+        checks.put(name, "".equals(problems));
+        getLogger().info((problems.equals("") ? "PASS " : "FAIL ") + name + " " + problems);
+    }
+
+    /** The function returns the expected value where the server supports it and throws a script error elsewhere. */
+    private void supported(String name, boolean supported, Object expected, String function, Object... arguments) {
+        try {
+            check(name, expected.equals(call(function, arguments)) && supported);
+        } catch (ScriptRuntimeException error) {
+            getLogger().info(name + ": " + error.getMessage());
+            check(name, !supported);
+        }
     }
 
     private CompletableFuture<Sites> asyncReadAndTeleport(Sites sites) {
@@ -166,10 +226,18 @@ public final class ServerProbe extends JavaPlugin {
             check("entity-scheduled-block", value.local().entity().getHealth() == 7);
             call("roundTrip(LivingEntity)", value.local().entity());
             return value;
-        })).thenCompose(value -> entity(value.local().entity(), 8, () -> {
-            check("async-global-entity-handoff", value.local().entity().getHealth() == 9);
-            return value;
-        }));
+        })).thenCompose(value -> awaitHandoff(value, 0));
+    }
+
+    /** A lagging server catches up with ticks faster than the async thread gets its turn, so no fixed tick will do. */
+    private CompletableFuture<Sites> awaitHandoff(Sites sites, int attempt) {
+        return entity(sites.local().entity(), 2, () -> sites.local().entity().getHealth() == 9)
+                .thenCompose(arrived -> {
+                    if (!arrived && attempt < 50) return awaitHandoff(sites, attempt + 1);
+                    getLogger().info("Handoff after " + 2 * (attempt + 1) + " ticks");
+                    check("async-global-entity-handoff", arrived);
+                    return CompletableFuture.completedFuture(sites);
+                });
     }
 
     private CompletableFuture<Sites> reloadAndRetirement(Sites sites) {

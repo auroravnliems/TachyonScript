@@ -282,7 +282,7 @@ final class LanguageServer {
         }
         if (line.stripLeading().startsWith("@")) {
             for (String annotation : List.of("permission", "permissionMessage", "playerOnly", "priority", "ignoreCancelled", "async",
-                    "cooldown", "cooldownMessage", "cooldownBypass", "aliases", "description", "usage"))
+                    "cooldown", "cooldownMessage", "cooldownBypass", "aliases", "description", "usage", "suggest"))
                 items.add(item(annotation, 14, "annotation", ""));
             return items;
         }

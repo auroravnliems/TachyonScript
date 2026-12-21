@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.UnaryOperator;
+import java.util.regex.Pattern;
 
 /**
  * MiniMessage-based text for Paper.
@@ -36,6 +37,18 @@ public final class AdventureTextService implements TextService {
     /** Private-use characters that cannot appear in script text by accident. */
     private static final char MARKER_OPEN = '\uE000';
     private static final char MARKER_CLOSE = '\uE001';
+    // Adventure 5 validates URLs before MiniMessage returns the tree. Keep the placeholder
+    // brackets out of the URI until the actual argument values are available.
+    private static final Pattern URL_ARGUMENT = Pattern.compile("<" + TAG_PREFIX + "([0-9]+)>");
+    private static final TagResolver TEMPLATE_URL = TagResolver.resolver("click", (args, context) -> {
+        if (!args.hasNext() || !args.peek().lowerValue().equals("open_url")) {
+            return null;
+        }
+        args.pop();
+        String url = args.popOr("An open_url click requires a URL").value();
+        String marked = URL_ARGUMENT.matcher(url).replaceAll(MARKER_OPEN + TAG_PREFIX + "$1" + MARKER_CLOSE);
+        return Tag.styling(ClickEvent.openUrl(marked));
+    });
     private static final PlainTextComponentSerializer PLAIN = PlainTextComponentSerializer.plainText();
 
     private final MiniMessage miniMessage = MiniMessage.miniMessage();
@@ -66,7 +79,7 @@ public final class AdventureTextService implements TextService {
         for (int i = 0; i < count; i++) {
             markers.tag(TAG_PREFIX + i, Tag.selfClosingInserting(Component.text(marker(i))));
         }
-        Component tree = templateParser.deserialize(text, markers.build());
+        Component tree = templateParser.deserialize(text, markers.build(), TEMPLATE_URL);
         // MiniMessage keeps tag arguments as text, so a value inside '<click:run_command:...>' or
         // '<insert:...>' is still its argument tag there; rendering puts the value in as plain text.
         boolean[] inPayload = new boolean[count];
@@ -128,8 +141,12 @@ public final class AdventureTextService implements TextService {
 
     /** The text of a component's click action (command, URL, copied text...), or null. */
     private static String clickText(Component component) {
-        ClickEvent click = component.clickEvent();
-        return click != null && click.payload() instanceof ClickEvent.Payload.Text text ? text.value() : null;
+        ClickEvent<?> click = component.clickEvent();
+        if (click == null || !(click.payload() instanceof ClickEvent.Payload.Text text)) {
+            return null;
+        }
+        return click.action() == ClickEvent.Action.OPEN_URL
+                ? text.value().replace(MARKER_OPEN, '<').replace(MARKER_CLOSE, '>') : text.value();
     }
 
     /** The index of the argument tag starting at {@code from}, or -1 if there is none. */
@@ -168,9 +185,11 @@ public final class AdventureTextService implements TextService {
     static Component fillPayloads(Component node, Arguments arguments) {
         Component result = node;
         String click = clickText(node);
-        if (click != null && click.contains("<" + TAG_PREFIX)) {
-            result = result.clickEvent(ClickEvent.clickEvent(node.clickEvent().action(),
-                    ClickEvent.Payload.string(fillPayload(click, arguments))));
+        if (click != null && click.contains("<" + TAG_PREFIX)
+                && node.clickEvent().action() instanceof ClickEvent.Action.TextCarrier action) {
+            var payload = ClickEvent.Payload.string(fillPayload(click, arguments));
+            // Leave the label visible but inert if the substituted URL is invalid.
+            result = result.clickEvent(action.isValid(payload) ? ClickEvent.clickEvent(action, payload) : null);
         }
         String insertion = node.insertion();
         if (insertion != null && insertion.contains("<" + TAG_PREFIX)) {
@@ -265,7 +284,7 @@ public final class AdventureTextService implements TextService {
             for (int i = 0; i < count; i++) {
                 resolvers.tag(TAG_PREFIX + i, Tag.selfClosingInserting(argument(arguments.getRef(i))));
             }
-            Component rendered = miniMessage.deserialize(text, resolvers.build());
+            Component rendered = miniMessage.deserialize(text, resolvers.build(), TEMPLATE_URL);
             return payloads ? fillPayloads(rendered, arguments) : rendered;
         }
     }

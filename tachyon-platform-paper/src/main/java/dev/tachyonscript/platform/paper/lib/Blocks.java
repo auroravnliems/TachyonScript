@@ -75,30 +75,52 @@ public final class Blocks {
         if (!material.isBlock()) {
             throw new ScriptError(Texts.keyText(material.getKey()) + " is not a block.");
         }
-        int minX = Math.min(from.getBlockX(), to.getBlockX());
-        int minY = Math.max(world.getMinHeight(), Math.min(from.getBlockY(), to.getBlockY()));
-        int minZ = Math.min(from.getBlockZ(), to.getBlockZ());
-        int maxX = Math.max(from.getBlockX(), to.getBlockX());
-        int maxY = Math.min(world.getMaxHeight() - 1, Math.max(from.getBlockY(), to.getBlockY()));
-        int maxZ = Math.max(from.getBlockZ(), to.getBlockZ());
-        long volume = (long) (maxX - minX + 1) * Math.max(0, maxY - minY + 1) * (maxZ - minZ + 1);
-        if (volume > FILL_LIMIT) {
-            throw new ScriptError("fill changes at most " + Values.toString(FILL_LIMIT) + " blocks at once, not "
-                    + volume + ". Split the area.");
+        int[] changed = {0};
+        box(world, from, to, "fill changes").forEach((x, y, z) -> {
+            Block block = world.getBlockAt(x, y, z);
+            if (block.getType() != material) {
+                block.setType(material, false);
+                changed[0]++;
+            }
+        });
+        return changed[0];
+    }
+
+    /** The blocks between two corners, inside the world's height. */
+    record Box(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+
+        interface Visitor {
+            void visit(int x, int y, int z);
         }
-        int changed = 0;
-        for (int x = minX; x <= maxX; x++) {
-            for (int y = minY; y <= maxY; y++) {
-                for (int z = minZ; z <= maxZ; z++) {
-                    Block block = world.getBlockAt(x, y, z);
-                    if (block.getType() != material) {
-                        block.setType(material, false);
-                        changed++;
+
+        long volume() {
+            return (long) (maxX - minX + 1) * Math.max(0, maxY - minY + 1) * (maxZ - minZ + 1);
+        }
+
+        void forEach(Visitor visitor) {
+            for (int x = minX; x <= maxX; x++) {
+                for (int y = minY; y <= maxY; y++) {
+                    for (int z = minZ; z <= maxZ; z++) {
+                        visitor.visit(x, y, z);
                     }
                 }
             }
         }
-        return changed;
+    }
+
+    /** The box between two corners; {@code operation} ("fill changes") names the caller when it is too large. */
+    static Box box(World world, Location from, Location to, String operation) {
+        Box box = new Box(Math.min(from.getBlockX(), to.getBlockX()),
+                Math.max(world.getMinHeight(), Math.min(from.getBlockY(), to.getBlockY())),
+                Math.min(from.getBlockZ(), to.getBlockZ()),
+                Math.max(from.getBlockX(), to.getBlockX()),
+                Math.min(world.getMaxHeight() - 1, Math.max(from.getBlockY(), to.getBlockY())),
+                Math.max(from.getBlockZ(), to.getBlockZ()));
+        if (box.volume() > FILL_LIMIT) {
+            throw new ScriptError(operation + " at most " + Values.toString(FILL_LIMIT) + " blocks at once, not "
+                    + box.volume() + ". Split the area.");
+        }
+        return box;
     }
 
     /** Blocks within a distance of a location (a sphere). */

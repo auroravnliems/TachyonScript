@@ -16,10 +16,12 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.TextDisplay;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.util.Vector;
 
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /** World and location helpers of the standard library bindings. */
 @SuppressWarnings({"deprecation", "removal", "unchecked"})
@@ -123,6 +125,11 @@ public final class Worlds {
     }
 
     public static Entity spawn(World world, EntityType type, Location location) {
+        return spawn(world, type, location, null);
+    }
+
+    /** @param setup prepares the entity before it is in the world, or null */
+    public static Entity spawn(World world, EntityType type, Location location, Consumer<Entity> setup) {
         if (!type.isSpawnable() || type.getEntityClass() == null) {
             throw new ScriptError(Texts.keyText(type) + " cannot be spawned.");
         }
@@ -130,7 +137,7 @@ public final class Worlds {
         if (target.getWorld() == null) {
             target.setWorld(world);
         }
-        return world.spawnEntity(target, type);
+        return world.spawnEntity(target, type, CreatureSpawnEvent.SpawnReason.CUSTOM, setup);
     }
 
     public static TextDisplay spawnText(Location location, Component text) {

@@ -91,7 +91,7 @@ let total = [3, 4, 5].sum()
 ```
 
 Lists have about fifty operations (`filter`, `map`, `sortedBy`, `groupBy`, `random`,
-`shuffle`, `sum`, `average`, `maxBy`, `join`, ...); see the [reference](reference.md).
+`shuffle`, `sum`, `product`, `average`, `median`, `maxBy`, `join`, ...); see the [reference](reference.md).
 Reading or writing outside the list (`names[5]` when it has 2 elements) is a runtime
 error that names the index and the size.
 

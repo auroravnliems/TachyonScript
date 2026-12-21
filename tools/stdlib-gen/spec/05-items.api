@@ -24,8 +24,9 @@ prop ItemStack.type: Material rw : The item's material.
 prop ItemStack.amount: int rw : How many items the stack holds.
   get: $.getAmount()
   set: $.setAmount(Math.max(0, Math.min(99, v)))
-prop ItemStack.maxStackSize: int : The largest amount a stack of this item can hold.
+prop ItemStack.maxStackSize: int rw : The largest amount a stack of this item can hold.
   get: $.getMaxStackSize()
+  set: ItemData.setMaxStackSize($, v)
 prop ItemStack.name: Component? rw : The custom name, or null if the item has none.
   get: Items.name($)
   set: Items.setName($, v)
@@ -53,8 +54,9 @@ prop ItemStack.unbreakable: bool rw : Whether the item never loses durability.
 prop ItemStack.damage: int rw : How much durability the item has lost.
   get: Items.damage($)
   set: Items.setDamage($, v)
-prop ItemStack.maxDamage: int : The durability of a new item of this material (0 if it has none).
-  get: $.getType().getMaxDurability()
+prop ItemStack.maxDamage: int rw : The durability of a new item (0 if it has none). Assign 0 to go back to the material's own durability.
+  get: ItemData.maxDamage($)
+  set: ItemData.setMaxDamage($, v)
 prop ItemStack.glowing: bool rw : Whether the item shines like an enchanted item.
   get: Items.glowing($)
   set: Items.setGlowing($, v)

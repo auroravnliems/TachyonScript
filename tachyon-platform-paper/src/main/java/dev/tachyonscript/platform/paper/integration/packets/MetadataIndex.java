@@ -11,11 +11,11 @@ import java.util.Map;
  * Entity metadata indices used by virtual entities and per-viewer views, read from the
  * running server's own {@code EntityDataAccessor} fields (Paper runs Mojang-mapped), so the
  * packets match whatever protocol this server speaks. Each index falls back to the
- * Minecraft 1.21.x value when the field cannot be read.
+ * Minecraft 26.3 value when the field cannot be read.
  */
 public final class MetadataIndex {
 
-    /** Where an index comes from: an NMS class, its accessor field and the 1.21.x value. */
+    /** Where an index comes from: an NMS class, its accessor field and the 26.3 value. */
     private record Source(String owner, String field, int fallback) {
     }
 
@@ -124,7 +124,7 @@ public final class MetadataIndex {
             value = (Integer) id.invoke(accessor);
             fromServer = true;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
-            // Not a Mojang-mapped server (or a renamed field): use the 1.21.x index.
+            // Not a Mojang-mapped server (or a renamed field): use the 26.3 index.
         }
         calibrated.put(name, fromServer);
         values.put(name, value);

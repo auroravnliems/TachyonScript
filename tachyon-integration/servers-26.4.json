@@ -1,0 +1,23 @@
+{
+  "minecraft": "26.4.1",
+  "protocol": 779,
+  "play_packet_shift": 1,
+  "paper": {
+    "build": 81,
+    "sha256": "4fb4350f1b0f19aab3b0f0467b7f0c2607b2d14f4b2920b8605eef35b2c28e20",
+    "url": "https://fill-data.papermc.io/v1/objects/4fb4350f1b0f19aab3b0f0467b7f0c2607b2d14f4b2920b8605eef35b2c28e20/paper-26.4.1-81.jar"
+  },
+  "packetevents": {
+    "version": "2.15.1",
+    "sha256": "7574f06ce5bbe2fc6c342c220465eeba4bae95b1aa9765d7ae2c636f370ddd53",
+    "url": "https://github.com/retrooper/packetevents/releases/download/v2.15.1/packetevents-spigot-2.15.1.jar"
+  },
+  "worldedit": {
+    "sha256": "2c93b35abf43251dc82f07cdf22fc1c9496498228359a31267b797970ad0883e",
+    "url": "https://cdn.modrinth.com/data/1u6JkXh5/versions/zKJ4fmA9/worldedit-bukkit-7.4.7-beta-01.jar"
+  },
+  "worldguard": {
+    "sha256": "63cd44720f57312dc23bdeddab8996c4a9453f977ed7fece546fedb916e42291",
+    "url": "https://cdn.modrinth.com/data/DKY9btbd/versions/dsmlZDF4/worldguard-bukkit-7.0.22.jar"
+  }
+}

@@ -11,9 +11,10 @@ import org.gradle.api.tasks.compile.JavaCompile;
 import org.gradle.api.tasks.testing.Test;
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat;
 import org.gradle.api.tasks.testing.logging.TestLogEvent;
+import org.gradle.jvm.toolchain.JavaLanguageVersion;
 
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Shared configuration for every TachyonScript Java module.
@@ -23,18 +24,22 @@ import java.util.Map;
  */
 public final class JavaConventionsPlugin implements Plugin<Project> {
 
-    /** Java release every module is compiled for. */
-    private static final int JAVA_RELEASE = 21;
-
     @Override
     public void apply(Project project) {
         project.getPluginManager().apply(JavaLibraryPlugin.class);
 
         JavaPluginExtension java = project.getExtensions().getByType(JavaPluginExtension.class);
+        java.getToolchain().getLanguageVersion().set(JavaLanguageVersion.of(25));
         java.withSourcesJar();
 
+        // Only modules that load Paper 26.3 require Java 25. Keep the standalone CLI and engine on 21.
+        int release = switch (project.getName()) {
+            case "tachyon-platform-paper", "tachyon-plugin", "tachyon-integration", "tachyon-benchmarks" -> 25;
+            default -> 21;
+        };
+
         project.getTasks().withType(JavaCompile.class).configureEach(compile -> {
-            compile.getOptions().getRelease().set(JAVA_RELEASE);
+            compile.getOptions().getRelease().set(release);
             compile.getOptions().setEncoding("UTF-8");
             // All lints on and warnings fatal: the code base must stay warning-free.
             // 'serial' is irrelevant (nothing is Java-serialized) and 'processing'
@@ -49,9 +54,11 @@ public final class JavaConventionsPlugin implements Plugin<Project> {
             // Reproducible archives: same inputs, same bytes.
             jar.setPreserveFileTimestamps(false);
             jar.setReproducibleFileOrder(true);
-            jar.getManifest().attributes(Map.of(
-                    "Implementation-Title", project.getName(),
-                    "Implementation-Version", String.valueOf(project.getVersion())));
+            // Map.of can iterate in a different order in another Gradle daemon.
+            var attributes = new LinkedHashMap<String, String>();
+            attributes.put("Implementation-Title", project.getName());
+            attributes.put("Implementation-Version", String.valueOf(project.getVersion()));
+            jar.getManifest().attributes(attributes);
         });
 
         VersionCatalog libs = project.getExtensions().getByType(VersionCatalogsExtension.class).named("libs");

@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   server:
-    name: ${{ matrix.server }} 1.21.11
+    name: ${{ matrix.server }} 26.3
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -27,19 +27,19 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
       - uses: gradle/actions/setup-gradle@v6
       - name: Build production plugin and test probe
         run: ./gradlew :tachyon-plugin:shadowJar :tachyon-integration:jar --stacktrace
       - name: Run isolated server probe
-        run: python3 validation/integration/run.py --project ${{ matrix.server }} --accept-eula
+        run: python3 tachyon-integration/run.py --packetevents --project ${{ matrix.server }} --accept-eula
       - name: Upload integration evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: integration-${{ matrix.server }}
           path: |
-            validation/integration/runs/*/result.json
-            validation/integration/runs/*/probe-result.json
-            validation/integration/runs/*/server.log
+            tachyon-integration/build/runs/*/result.json
+            tachyon-integration/build/runs/*/probe-result.json
+            tachyon-integration/build/runs/*/server.log
           if-no-files-found: warn

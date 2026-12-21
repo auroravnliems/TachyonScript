@@ -69,7 +69,7 @@ event and cancellation API. See [menus](gui.md).
 
 ## Available events
 
-More than a hundred events are available; the [reference](reference.md#events) lists
+259 events are available; the [reference](reference.md#events) lists
 each one with its variables. The most used:
 
 | Area      | Events |
@@ -80,6 +80,7 @@ each one with its variables. The most used:
 | Entities  | `entity.damage`, `entity.damageByEntity`, `entity.death`, `entity.spawn`, `entity.target`, `entity.tame`, `entity.breed`, `entity.explode`, `entity.regainHealth`, `entity.shootBow`, `entity.combust`, `entity.changeBlock`, `entity.teleport`, `entity.mount`, `entity.dismount`, `entity.transform`, `entity.potionEffect`, `projectile.launch`, `projectile.hit`, `item.spawn`, `item.despawn`, `vehicle.enter`, `vehicle.exit` |
 | World     | `world.weatherChange`, `world.thunderChange`, `world.lightning`, `world.timeSkip`, `world.load`, `world.unload`, `chunk.load`, `chunk.unload`, `world.structureGrow`, `world.portalCreate` |
 | Server    | `server.ping` (the server list), `server.command` (console commands) |
+| Added in 2.0 | `region.enter`, `region.leave`, `player.chunkChange`, `player.trade`, `player.tradeResult` (26.4), `inventory.prepareAnvil`, `inventory.prepareCraft`, `inventory.prepareEnchant`, `brewing.finish`, `furnace.extract`, `block.dropItems`, `block.note`, `entity.move`, `entity.leash`, `creeper.power`, `villager.career`, `piglin.barter`, `potion.splash`, `loot.generate`, `raid.finish`, `world.gameRuleChange`, `server.unknownCommand`, `server.load` and about 120 more |
 
 Addons can add more events.
 

@@ -9,22 +9,32 @@ import dev.tachyonscript.api.registry.Bindings;
 import dev.tachyonscript.platform.paper.PaperContext;
 import dev.tachyonscript.stdlib.generated.WorldsApi;
 import dev.tachyonscript.platform.paper.lib.Bars;
+import dev.tachyonscript.platform.paper.lib.BlockStates;
 import dev.tachyonscript.platform.paper.lib.Blocks;
 import dev.tachyonscript.platform.paper.lib.Content;
 import dev.tachyonscript.platform.paper.lib.Effects;
 import dev.tachyonscript.platform.paper.lib.Entities;
 import dev.tachyonscript.platform.paper.lib.Extensions;
+import dev.tachyonscript.platform.paper.lib.Feedback;
+import dev.tachyonscript.platform.paper.lib.ItemData;
 import dev.tachyonscript.platform.paper.lib.Items;
+import dev.tachyonscript.platform.paper.lib.Loot;
 import dev.tachyonscript.platform.paper.lib.MenuClick;
+import dev.tachyonscript.platform.paper.lib.Mobs;
+import dev.tachyonscript.platform.paper.lib.Modern;
+import dev.tachyonscript.platform.paper.lib.MoreEvents;
 import dev.tachyonscript.platform.paper.lib.Mythic;
 import dev.tachyonscript.platform.paper.lib.Packets;
 import dev.tachyonscript.platform.paper.lib.Papi;
 import dev.tachyonscript.platform.paper.lib.Players;
+import dev.tachyonscript.platform.paper.lib.Recipes;
+import dev.tachyonscript.platform.paper.lib.Regions;
 import dev.tachyonscript.platform.paper.lib.Screens;
 import dev.tachyonscript.platform.paper.lib.ScriptMenu;
 import dev.tachyonscript.platform.paper.lib.ServerInfo;
 import dev.tachyonscript.platform.paper.lib.Sidebar;
 import dev.tachyonscript.platform.paper.lib.Tags;
+import dev.tachyonscript.platform.paper.lib.Terrain;
 import dev.tachyonscript.platform.paper.lib.Texts;
 import dev.tachyonscript.platform.paper.lib.Ticks;
 import dev.tachyonscript.platform.paper.lib.Vault;
@@ -538,142 +548,184 @@ public final class WorldsBindings {
             return ctx.callRegion(self, () -> Worlds.spawn(Worlds.world(self), type, self));
         });
         // 06-world.api:169
+        b.bind(WorldsApi.LOCATION_SPAWN_2, (NativeFunction.OfRef) a -> {
+            org.bukkit.Location self = (org.bukkit.Location) a.getRef(0);
+            org.bukkit.entity.EntityType type = (org.bukkit.entity.EntityType) a.getRef(1);
+            dev.tachyonscript.api.natives.ScriptFunction setup = (dev.tachyonscript.api.natives.ScriptFunction) a.getRef(2);
+            return ctx.callRegion(self, () -> Worlds.spawn(Worlds.world(self), type, self, entity -> ctx.callback(setup, entity)));
+        });
+        // 06-world.api:172
         b.bind(WorldsApi.LOCATION_DROP_ITEM, (NativeFunction.OfRef) a -> {
             org.bukkit.Location self = (org.bukkit.Location) a.getRef(0);
             org.bukkit.inventory.ItemStack item = (org.bukkit.inventory.ItemStack) a.getRef(1);
             return ctx.callRegion(self, () -> Worlds.world(self).dropItem(self, item.clone()));
         });
-        // 06-world.api:171
+        // 06-world.api:174
         b.bind(WorldsApi.LOCATION_STRIKE_LIGHTNING, (NativeFunction.OfVoid) a -> {
             org.bukkit.Location self = (org.bukkit.Location) a.getRef(0);
             ctx.forRegion(self, () -> Worlds.world(self).strikeLightning(self));
         });
-        // 06-world.api:173
+        // 06-world.api:176
         b.bind(WorldsApi.LOCATION_CREATE_EXPLOSION, (NativeFunction.OfVoid) a -> {
             org.bukkit.Location self = (org.bukkit.Location) a.getRef(0);
             double power = a.getDouble(1);
             ctx.forRegion(self, () -> Worlds.world(self).createExplosion(self, (float) power));
         });
-        // 06-world.api:175
+        // 06-world.api:178
         b.bind(WorldsApi.LOCATION_SPAWN_TEXT, (NativeFunction.OfRef) a -> {
             org.bukkit.Location self = (org.bukkit.Location) a.getRef(0);
             net.kyori.adventure.text.Component text = (net.kyori.adventure.text.Component) a.getRef(1);
             return ctx.callRegion(self, () -> Worlds.spawnText(self, text));
         });
-        // 06-world.api:181
+        // 06-world.api:184
         b.bind(WorldsApi.VECTOR, (NativeFunction.OfRef) a -> {
             double x = a.getDouble(0);
             double y = a.getDouble(1);
             double z = a.getDouble(2);
             return new Vector(x, y, z);
         });
-        // 06-world.api:183
+        // 06-world.api:186
         b.bindGetter(WorldsApi.VECTOR_X, (NativeFunction.OfDouble) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             return self.getX();
         });
-        // 06-world.api:185
+        // 06-world.api:188
         b.bindGetter(WorldsApi.VECTOR_Y, (NativeFunction.OfDouble) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             return self.getY();
         });
-        // 06-world.api:187
+        // 06-world.api:190
         b.bindGetter(WorldsApi.VECTOR_Z, (NativeFunction.OfDouble) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             return self.getZ();
         });
-        // 06-world.api:189
+        // 06-world.api:192
         b.bindGetter(WorldsApi.VECTOR_LENGTH, (NativeFunction.OfDouble) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             return self.length();
         });
-        // 06-world.api:191
+        // 06-world.api:194
         b.bindGetter(WorldsApi.VECTOR_LENGTH_SQUARED, (NativeFunction.OfDouble) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             return self.lengthSquared();
         });
-        // 06-world.api:193
+        // 06-world.api:196
         b.bindGetter(WorldsApi.VECTOR_IS_ZERO, (NativeFunction.OfBool) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             return self.isZero();
         });
-        // 06-world.api:195
+        // 06-world.api:198
         b.bind(WorldsApi.VECTOR_NORMALIZE, (NativeFunction.OfRef) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             return self.isZero() ? self.clone() : self.clone().normalize();
         });
-        // 06-world.api:197
+        // 06-world.api:200
         b.bind(WorldsApi.VECTOR_ADD, (NativeFunction.OfRef) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             org.bukkit.util.Vector other = (org.bukkit.util.Vector) a.getRef(1);
             return self.clone().add(other);
         });
-        // 06-world.api:199
+        // 06-world.api:202
         b.bind(WorldsApi.VECTOR_SUBTRACT, (NativeFunction.OfRef) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             org.bukkit.util.Vector other = (org.bukkit.util.Vector) a.getRef(1);
             return self.clone().subtract(other);
         });
-        // 06-world.api:201
+        // 06-world.api:204
         b.bind(WorldsApi.VECTOR_MULTIPLY, (NativeFunction.OfRef) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             double factor = a.getDouble(1);
             return self.clone().multiply(factor);
         });
-        // 06-world.api:203
+        // 06-world.api:206
         b.bind(WorldsApi.VECTOR_DOT, (NativeFunction.OfDouble) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             org.bukkit.util.Vector other = (org.bukkit.util.Vector) a.getRef(1);
             return self.dot(other);
         });
-        // 06-world.api:205
+        // 06-world.api:208
         b.bind(WorldsApi.VECTOR_CROSS, (NativeFunction.OfRef) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             org.bukkit.util.Vector other = (org.bukkit.util.Vector) a.getRef(1);
             return self.clone().crossProduct(other);
         });
-        // 06-world.api:207
+        // 06-world.api:210
         b.bind(WorldsApi.VECTOR_DISTANCE, (NativeFunction.OfDouble) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             org.bukkit.util.Vector other = (org.bukkit.util.Vector) a.getRef(1);
             return self.distance(other);
         });
-        // 06-world.api:209
+        // 06-world.api:212
         b.bind(WorldsApi.VECTOR_ANGLE, (NativeFunction.OfDouble) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             org.bukkit.util.Vector other = (org.bukkit.util.Vector) a.getRef(1);
             return self.angle(other);
         });
-        // 06-world.api:211
+        // 06-world.api:214
         b.bind(WorldsApi.VECTOR_ROTATE_AROUND_X, (NativeFunction.OfRef) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             double angle = a.getDouble(1);
             return self.clone().rotateAroundX(angle);
         });
-        // 06-world.api:213
+        // 06-world.api:216
         b.bind(WorldsApi.VECTOR_ROTATE_AROUND_Y, (NativeFunction.OfRef) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             double angle = a.getDouble(1);
             return self.clone().rotateAroundY(angle);
         });
-        // 06-world.api:215
+        // 06-world.api:218
         b.bind(WorldsApi.VECTOR_ROTATE_AROUND_Z, (NativeFunction.OfRef) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             double angle = a.getDouble(1);
             return self.clone().rotateAroundZ(angle);
         });
-        // 06-world.api:217
+        // 06-world.api:220
+        b.bind(WorldsApi.VECTOR_ROTATE_AROUND, (NativeFunction.OfRef) a -> {
+            org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
+            org.bukkit.util.Vector axis = (org.bukkit.util.Vector) a.getRef(1);
+            double angle = a.getDouble(2);
+            return Terrain.rotate(self, axis, angle);
+        });
+        // 06-world.api:222
+        b.bind(WorldsApi.VECTOR_PROJECT, (NativeFunction.OfRef) a -> {
+            org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
+            org.bukkit.util.Vector onto = (org.bukkit.util.Vector) a.getRef(1);
+            return Terrain.project(self, onto);
+        });
+        // 06-world.api:224
+        b.bind(WorldsApi.VECTOR_MIDPOINT, (NativeFunction.OfRef) a -> {
+            org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
+            org.bukkit.util.Vector other = (org.bukkit.util.Vector) a.getRef(1);
+            return self.getMidpoint(other);
+        });
+        // 06-world.api:226
+        b.bindGetter(WorldsApi.VECTOR_YAW, (NativeFunction.OfDouble) a -> {
+            org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
+            return Terrain.direction(self).getYaw();
+        });
+        // 06-world.api:228
+        b.bindGetter(WorldsApi.VECTOR_PITCH, (NativeFunction.OfDouble) a -> {
+            org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
+            return Terrain.direction(self).getPitch();
+        });
+        // 06-world.api:230
+        b.bind(WorldsApi.VECTOR_FROM_ANGLES, (NativeFunction.OfRef) a -> {
+            double yaw = a.getDouble(0);
+            double pitch = a.getDouble(1);
+            return new Location(null, 0, 0, 0, (float) yaw, (float) pitch).getDirection();
+        });
+        // 06-world.api:233
         b.bind(WorldsApi.VECTOR_TO_LOCATION, (NativeFunction.OfRef) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             org.bukkit.World world = (org.bukkit.World) a.getRef(1);
             return self.toLocation(world);
         });
-        // 06-world.api:219
+        // 06-world.api:235
         b.bind(WorldsApi.VECTOR_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.util.Vector self = (org.bukkit.util.Vector) a.getRef(0);
             return Worlds.vectorText(self);
         });
-        // 06-world.api:224
+        // 06-world.api:240
         b.bindGetter(WorldsApi.BLOCK_TYPE, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getType();
@@ -683,22 +735,22 @@ public final class WorldsBindings {
             org.bukkit.Material v = (org.bukkit.Material) a.getRef(1);
             ctx.forRegion(self, () -> self.setType(v));
         });
-        // 06-world.api:228
+        // 06-world.api:244
         b.bindGetter(WorldsApi.BLOCK_X, (NativeFunction.OfInt) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getX();
         });
-        // 06-world.api:230
+        // 06-world.api:246
         b.bindGetter(WorldsApi.BLOCK_Y, (NativeFunction.OfInt) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getY();
         });
-        // 06-world.api:232
+        // 06-world.api:248
         b.bindGetter(WorldsApi.BLOCK_Z, (NativeFunction.OfInt) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getZ();
         });
-        // 06-world.api:234
+        // 06-world.api:250
         b.bindGetter(WorldsApi.BLOCK_BLOCK_DATA, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getBlockData().getAsString();
@@ -708,17 +760,17 @@ public final class WorldsBindings {
             String v = a.getString(1);
             ctx.forRegion(self, () -> Blocks.setData(self, v));
         });
-        // 06-world.api:237
+        // 06-world.api:253
         b.bindGetter(WorldsApi.BLOCK_LIGHT_LEVEL, (NativeFunction.OfInt) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getLightLevel();
         });
-        // 06-world.api:239
+        // 06-world.api:255
         b.bindGetter(WorldsApi.BLOCK_SKY_LIGHT, (NativeFunction.OfInt) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getLightFromSky();
         });
-        // 06-world.api:241
+        // 06-world.api:257
         b.bindGetter(WorldsApi.BLOCK_BIOME, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getBiome();
@@ -728,68 +780,68 @@ public final class WorldsBindings {
             org.bukkit.block.Biome v = (org.bukkit.block.Biome) a.getRef(1);
             ctx.forRegion(self, () -> self.setBiome(v));
         });
-        // 06-world.api:244
+        // 06-world.api:260
         b.bindGetter(WorldsApi.BLOCK_IS_EMPTY, (NativeFunction.OfBool) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.isEmpty();
         });
-        // 06-world.api:246
+        // 06-world.api:262
         b.bindGetter(WorldsApi.BLOCK_IS_LIQUID, (NativeFunction.OfBool) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.isLiquid();
         });
-        // 06-world.api:248
+        // 06-world.api:264
         b.bindGetter(WorldsApi.BLOCK_IS_SOLID, (NativeFunction.OfBool) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.isSolid();
         });
-        // 06-world.api:250
+        // 06-world.api:266
         b.bindGetter(WorldsApi.BLOCK_IS_PASSABLE, (NativeFunction.OfBool) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.isPassable();
         });
-        // 06-world.api:252
+        // 06-world.api:268
         b.bindGetter(WorldsApi.BLOCK_HARDNESS, (NativeFunction.OfDouble) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getType().getHardness();
         });
-        // 06-world.api:254
+        // 06-world.api:270
         b.bindGetter(WorldsApi.BLOCK_IS_POWERED, (NativeFunction.OfBool) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.isBlockPowered();
         });
-        // 06-world.api:256
+        // 06-world.api:272
         b.bindGetter(WorldsApi.BLOCK_REDSTONE_POWER, (NativeFunction.OfInt) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getBlockPower();
         });
-        // 06-world.api:258
+        // 06-world.api:274
         b.bindGetter(WorldsApi.BLOCK_DROPS, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return new ArrayList<Object>(self.getDrops());
         });
-        // 06-world.api:260
+        // 06-world.api:276
         b.bindGetter(WorldsApi.BLOCK_CENTER, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getLocation().toCenterLocation();
         });
-        // 06-world.api:262
+        // 06-world.api:278
         b.bindGetter(WorldsApi.BLOCK_CHUNK, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return self.getChunk();
         });
-        // 06-world.api:264
+        // 06-world.api:280
         b.bindGetter(WorldsApi.BLOCK_INVENTORY, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return Blocks.inventory(self);
         });
-        // 06-world.api:266
+        // 06-world.api:282
         b.bind(WorldsApi.BLOCK_RELATIVE, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             org.bukkit.block.BlockFace face = (org.bukkit.block.BlockFace) a.getRef(1);
             return self.getRelative(face);
         });
-        // 06-world.api:268
+        // 06-world.api:284
         b.bind(WorldsApi.BLOCK_RELATIVE_2, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             int x = a.getInt(1);
@@ -797,67 +849,67 @@ public final class WorldsBindings {
             int z = a.getInt(3);
             return self.getRelative(x, y, z);
         });
-        // 06-world.api:270
+        // 06-world.api:286
         b.bind(WorldsApi.BLOCK_DROPS_WITH, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             org.bukkit.inventory.ItemStack tool = (org.bukkit.inventory.ItemStack) a.getRef(1);
             return new ArrayList<Object>(self.getDrops(tool));
         });
-        // 06-world.api:272
+        // 06-world.api:288
         b.bind(WorldsApi.BLOCK_BREAK_NATURALLY, (NativeFunction.OfBool) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return ctx.callRegion(self, () -> self.breakNaturally());
         });
-        // 06-world.api:274
+        // 06-world.api:290
         b.bind(WorldsApi.BLOCK_BREAK_NATURALLY_2, (NativeFunction.OfBool) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             org.bukkit.inventory.ItemStack tool = (org.bukkit.inventory.ItemStack) a.getRef(1);
             return ctx.callRegion(self, () -> self.breakNaturally(tool));
         });
-        // 06-world.api:276
+        // 06-world.api:292
         b.bind(WorldsApi.BLOCK_SIGN_LINE, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             int index = a.getInt(1);
             return Blocks.signLine(self, index);
         });
-        // 06-world.api:278
+        // 06-world.api:294
         b.bind(WorldsApi.BLOCK_SET_SIGN_LINE, (NativeFunction.OfVoid) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             int index = a.getInt(1);
             net.kyori.adventure.text.Component text = (net.kyori.adventure.text.Component) a.getRef(2);
             ctx.forRegion(self, () -> Blocks.setSignLine(self, index, text));
         });
-        // 06-world.api:280
+        // 06-world.api:296
         b.bind(WorldsApi.BLOCK_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Block self = (org.bukkit.block.Block) a.getRef(0);
             return Blocks.describe(self);
         });
-        // 06-world.api:285
+        // 06-world.api:301
         b.bindGetter(WorldsApi.CHUNK_X, (NativeFunction.OfInt) a -> {
             org.bukkit.Chunk self = (org.bukkit.Chunk) a.getRef(0);
             return self.getX();
         });
-        // 06-world.api:287
+        // 06-world.api:303
         b.bindGetter(WorldsApi.CHUNK_Z, (NativeFunction.OfInt) a -> {
             org.bukkit.Chunk self = (org.bukkit.Chunk) a.getRef(0);
             return self.getZ();
         });
-        // 06-world.api:289
+        // 06-world.api:305
         b.bindGetter(WorldsApi.CHUNK_WORLD, (NativeFunction.OfRef) a -> {
             org.bukkit.Chunk self = (org.bukkit.Chunk) a.getRef(0);
             return self.getWorld();
         });
-        // 06-world.api:291
+        // 06-world.api:307
         b.bindGetter(WorldsApi.CHUNK_IS_LOADED, (NativeFunction.OfBool) a -> {
             org.bukkit.Chunk self = (org.bukkit.Chunk) a.getRef(0);
             return self.isLoaded();
         });
-        // 06-world.api:293
+        // 06-world.api:309
         b.bindGetter(WorldsApi.CHUNK_ENTITIES, (NativeFunction.OfRef) a -> {
             org.bukkit.Chunk self = (org.bukkit.Chunk) a.getRef(0);
             return new ArrayList<Object>(List.of(self.getEntities()));
         });
-        // 06-world.api:295
+        // 06-world.api:311
         b.bindGetter(WorldsApi.CHUNK_FORCE_LOADED, (NativeFunction.OfBool) a -> {
             org.bukkit.Chunk self = (org.bukkit.Chunk) a.getRef(0);
             return self.isForceLoaded();
@@ -867,124 +919,124 @@ public final class WorldsBindings {
             boolean v = a.getBool(1);
             ctx.global(() -> self.setForceLoaded(v));
         });
-        // 06-world.api:298
+        // 06-world.api:314
         b.bind(WorldsApi.CHUNK_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.Chunk self = (org.bukkit.Chunk) a.getRef(0);
             return self.getWorld().getName() + " " + self.getX() + ", " + self.getZ();
         });
-        // 06-world.api:303
+        // 06-world.api:319
         b.bind(WorldsApi.COLOR, (NativeFunction.OfRef) a -> {
             int red = a.getInt(0);
             int green = a.getInt(1);
             int blue = a.getInt(2);
             return org.bukkit.Color.fromRGB(Math.max(0, Math.min(255, red)), Math.max(0, Math.min(255, green)), Math.max(0, Math.min(255, blue)));
         });
-        // 06-world.api:305
+        // 06-world.api:321
         b.bind(WorldsApi.COLOR_FROM_HEX, (NativeFunction.OfRef) a -> {
             String hex = a.getString(0);
             return Worlds.color(hex);
         });
-        // 06-world.api:307
+        // 06-world.api:323
         b.bindGetter(WorldsApi.COLOR_RED, (NativeFunction.OfInt) a -> {
             org.bukkit.Color self = (org.bukkit.Color) a.getRef(0);
             return self.getRed();
         });
-        // 06-world.api:309
+        // 06-world.api:325
         b.bindGetter(WorldsApi.COLOR_GREEN, (NativeFunction.OfInt) a -> {
             org.bukkit.Color self = (org.bukkit.Color) a.getRef(0);
             return self.getGreen();
         });
-        // 06-world.api:311
+        // 06-world.api:327
         b.bindGetter(WorldsApi.COLOR_BLUE, (NativeFunction.OfInt) a -> {
             org.bukkit.Color self = (org.bukkit.Color) a.getRef(0);
             return self.getBlue();
         });
-        // 06-world.api:313
+        // 06-world.api:329
         b.bindGetter(WorldsApi.COLOR_HEX, (NativeFunction.OfRef) a -> {
             org.bukkit.Color self = (org.bukkit.Color) a.getRef(0);
             return String.format("#%06x", self.asRGB());
         });
-        // 06-world.api:315
+        // 06-world.api:331
         b.bind(WorldsApi.COLOR_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.Color self = (org.bukkit.Color) a.getRef(0);
             return String.format("#%06x", self.asRGB());
         });
-        // 06-world.api:317
+        // 06-world.api:333
         b.bindGetter(WorldsApi.COLOR_WHITE, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.WHITE;
         });
-        // 06-world.api:319
+        // 06-world.api:335
         b.bindGetter(WorldsApi.COLOR_SILVER, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.SILVER;
         });
-        // 06-world.api:321
+        // 06-world.api:337
         b.bindGetter(WorldsApi.COLOR_GRAY, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.GRAY;
         });
-        // 06-world.api:323
+        // 06-world.api:339
         b.bindGetter(WorldsApi.COLOR_BLACK, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.BLACK;
         });
-        // 06-world.api:325
+        // 06-world.api:341
         b.bindGetter(WorldsApi.COLOR_RED_2, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.RED;
         });
-        // 06-world.api:327
+        // 06-world.api:343
         b.bindGetter(WorldsApi.COLOR_MAROON, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.MAROON;
         });
-        // 06-world.api:329
+        // 06-world.api:345
         b.bindGetter(WorldsApi.COLOR_YELLOW, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.YELLOW;
         });
-        // 06-world.api:331
+        // 06-world.api:347
         b.bindGetter(WorldsApi.COLOR_OLIVE, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.OLIVE;
         });
-        // 06-world.api:333
+        // 06-world.api:349
         b.bindGetter(WorldsApi.COLOR_LIME, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.LIME;
         });
-        // 06-world.api:335
+        // 06-world.api:351
         b.bindGetter(WorldsApi.COLOR_GREEN_2, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.GREEN;
         });
-        // 06-world.api:337
+        // 06-world.api:353
         b.bindGetter(WorldsApi.COLOR_AQUA, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.AQUA;
         });
-        // 06-world.api:339
+        // 06-world.api:355
         b.bindGetter(WorldsApi.COLOR_TEAL, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.TEAL;
         });
-        // 06-world.api:341
+        // 06-world.api:357
         b.bindGetter(WorldsApi.COLOR_BLUE_2, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.BLUE;
         });
-        // 06-world.api:343
+        // 06-world.api:359
         b.bindGetter(WorldsApi.COLOR_NAVY, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.NAVY;
         });
-        // 06-world.api:345
+        // 06-world.api:361
         b.bindGetter(WorldsApi.COLOR_FUCHSIA, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.FUCHSIA;
         });
-        // 06-world.api:347
+        // 06-world.api:363
         b.bindGetter(WorldsApi.COLOR_PURPLE, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.PURPLE;
         });
-        // 06-world.api:349
+        // 06-world.api:365
         b.bindGetter(WorldsApi.COLOR_ORANGE, (NativeFunction.OfRef) a -> {
             return org.bukkit.Color.ORANGE;
         });
-        // 06-world.api:354
+        // 06-world.api:370
         b.bind(WorldsApi.POTION_EFFECT, (NativeFunction.OfRef) a -> {
             org.bukkit.potion.PotionEffectType type = (org.bukkit.potion.PotionEffectType) a.getRef(0);
             long duration = a.getLong(1);
             int level = a.getInt(2);
             return Effects.of(type, duration, level);
         });
-        // 06-world.api:356
+        // 06-world.api:372
         b.bind(WorldsApi.POTION_EFFECT_2, (NativeFunction.OfRef) a -> {
             org.bukkit.potion.PotionEffectType type = (org.bukkit.potion.PotionEffectType) a.getRef(0);
             long duration = a.getLong(1);
@@ -993,177 +1045,187 @@ public final class WorldsBindings {
             boolean particles = a.getBool(4);
             return Effects.of(type, duration, level, ambient, particles);
         });
-        // 06-world.api:358
+        // 06-world.api:374
+        b.bind(WorldsApi.POTION_EFFECT_3, (NativeFunction.OfRef) a -> {
+            org.bukkit.potion.PotionEffectType type = (org.bukkit.potion.PotionEffectType) a.getRef(0);
+            long duration = a.getLong(1);
+            int level = a.getInt(2);
+            boolean ambient = a.getBool(3);
+            boolean particles = a.getBool(4);
+            boolean icon = a.getBool(5);
+            return Effects.of(type, duration, level, ambient, particles).withIcon(icon);
+        });
+        // 06-world.api:376
         b.bindGetter(WorldsApi.POTION_EFFECT_TYPE, (NativeFunction.OfRef) a -> {
             org.bukkit.potion.PotionEffect self = (org.bukkit.potion.PotionEffect) a.getRef(0);
             return self.getType();
         });
-        // 06-world.api:360
+        // 06-world.api:378
         b.bindGetter(WorldsApi.POTION_EFFECT_DURATION, (NativeFunction.OfLong) a -> {
             org.bukkit.potion.PotionEffect self = (org.bukkit.potion.PotionEffect) a.getRef(0);
             return self.isInfinite() ? -1L : self.getDuration() * 50L;
         });
-        // 06-world.api:362
+        // 06-world.api:380
         b.bindGetter(WorldsApi.POTION_EFFECT_LEVEL, (NativeFunction.OfInt) a -> {
             org.bukkit.potion.PotionEffect self = (org.bukkit.potion.PotionEffect) a.getRef(0);
             return self.getAmplifier() + 1;
         });
-        // 06-world.api:364
+        // 06-world.api:382
         b.bindGetter(WorldsApi.POTION_EFFECT_AMBIENT, (NativeFunction.OfBool) a -> {
             org.bukkit.potion.PotionEffect self = (org.bukkit.potion.PotionEffect) a.getRef(0);
             return self.isAmbient();
         });
-        // 06-world.api:366
+        // 06-world.api:384
         b.bindGetter(WorldsApi.POTION_EFFECT_PARTICLES, (NativeFunction.OfBool) a -> {
             org.bukkit.potion.PotionEffect self = (org.bukkit.potion.PotionEffect) a.getRef(0);
             return self.hasParticles();
         });
-        // 06-world.api:368
+        // 06-world.api:386
         b.bind(WorldsApi.POTION_EFFECT_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.potion.PotionEffect self = (org.bukkit.potion.PotionEffect) a.getRef(0);
             return Effects.describe(self);
         });
-        // 06-world.api:373
+        // 06-world.api:391
         b.bindGetter(WorldsApi.ENTITY_TYPE_KEY, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.EntityType self = (org.bukkit.entity.EntityType) a.getRef(0);
             return Texts.key(self);
         });
-        // 06-world.api:375
+        // 06-world.api:393
         b.bindGetter(WorldsApi.ENTITY_TYPE_IS_ALIVE, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.EntityType self = (org.bukkit.entity.EntityType) a.getRef(0);
             return self.isAlive();
         });
-        // 06-world.api:377
+        // 06-world.api:395
         b.bindGetter(WorldsApi.ENTITY_TYPE_IS_SPAWNABLE, (NativeFunction.OfBool) a -> {
             org.bukkit.entity.EntityType self = (org.bukkit.entity.EntityType) a.getRef(0);
             return self.isSpawnable();
         });
-        // 06-world.api:379
+        // 06-world.api:397
         b.bind(WorldsApi.ENTITY_TYPE_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.entity.EntityType self = (org.bukkit.entity.EntityType) a.getRef(0);
             return Texts.keyText(self);
         });
-        // 06-world.api:381
+        // 06-world.api:399
         b.bindGetter(WorldsApi.SOUND_KEY, (NativeFunction.OfRef) a -> {
             org.bukkit.Sound self = (org.bukkit.Sound) a.getRef(0);
             return Texts.key(self);
         });
-        // 06-world.api:383
+        // 06-world.api:401
         b.bind(WorldsApi.SOUND_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.Sound self = (org.bukkit.Sound) a.getRef(0);
             return Texts.keyText(self);
         });
-        // 06-world.api:385
+        // 06-world.api:403
         b.bindGetter(WorldsApi.PARTICLE_KEY, (NativeFunction.OfRef) a -> {
             org.bukkit.Particle self = (org.bukkit.Particle) a.getRef(0);
             return Texts.key(self);
         });
-        // 06-world.api:387
+        // 06-world.api:405
         b.bind(WorldsApi.PARTICLE_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.Particle self = (org.bukkit.Particle) a.getRef(0);
             return Texts.keyText(self);
         });
-        // 06-world.api:389
+        // 06-world.api:407
         b.bindGetter(WorldsApi.POTION_EFFECT_TYPE_KEY, (NativeFunction.OfRef) a -> {
             org.bukkit.potion.PotionEffectType self = (org.bukkit.potion.PotionEffectType) a.getRef(0);
             return Texts.key(self);
         });
-        // 06-world.api:391
+        // 06-world.api:409
         b.bindGetter(WorldsApi.POTION_EFFECT_TYPE_IS_INSTANT, (NativeFunction.OfBool) a -> {
             org.bukkit.potion.PotionEffectType self = (org.bukkit.potion.PotionEffectType) a.getRef(0);
             return self.isInstant();
         });
-        // 06-world.api:393
+        // 06-world.api:411
         b.bind(WorldsApi.POTION_EFFECT_TYPE_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.potion.PotionEffectType self = (org.bukkit.potion.PotionEffectType) a.getRef(0);
             return Texts.keyText(self);
         });
-        // 06-world.api:395
+        // 06-world.api:413
         b.bindGetter(WorldsApi.BIOME_KEY, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Biome self = (org.bukkit.block.Biome) a.getRef(0);
             return Texts.key(self);
         });
-        // 06-world.api:397
+        // 06-world.api:415
         b.bind(WorldsApi.BIOME_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.block.Biome self = (org.bukkit.block.Biome) a.getRef(0);
             return Texts.keyText(self);
         });
-        // 06-world.api:399
+        // 06-world.api:417
         b.bindGetter(WorldsApi.ATTRIBUTE_KEY, (NativeFunction.OfRef) a -> {
             org.bukkit.attribute.Attribute self = (org.bukkit.attribute.Attribute) a.getRef(0);
             return Texts.key(self);
         });
-        // 06-world.api:401
+        // 06-world.api:419
         b.bind(WorldsApi.ATTRIBUTE_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.attribute.Attribute self = (org.bukkit.attribute.Attribute) a.getRef(0);
             return Texts.keyText(self);
         });
-        // 06-world.api:403
+        // 06-world.api:421
         b.bind(WorldsApi.BLOCK_FACE_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.block.BlockFace self = (org.bukkit.block.BlockFace) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:405
+        // 06-world.api:423
         b.bindGetter(WorldsApi.BLOCK_FACE_OPPOSITE, (NativeFunction.OfRef) a -> {
             org.bukkit.block.BlockFace self = (org.bukkit.block.BlockFace) a.getRef(0);
             return self.getOppositeFace();
         });
-        // 06-world.api:407
+        // 06-world.api:425
         b.bind(WorldsApi.ITEM_FLAG_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.ItemFlag self = (org.bukkit.inventory.ItemFlag) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:409
+        // 06-world.api:427
         b.bind(WorldsApi.EQUIPMENT_SLOT_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.inventory.EquipmentSlot self = (org.bukkit.inventory.EquipmentSlot) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:411
+        // 06-world.api:429
         b.bind(WorldsApi.CLICK_TYPE_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.event.inventory.ClickType self = (org.bukkit.event.inventory.ClickType) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:413
+        // 06-world.api:431
         b.bind(WorldsApi.INVENTORY_TYPE_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.event.inventory.InventoryType self = (org.bukkit.event.inventory.InventoryType) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:415
+        // 06-world.api:433
         b.bind(WorldsApi.ACTION_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.event.block.Action self = (org.bukkit.event.block.Action) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:417
+        // 06-world.api:435
         b.bind(WorldsApi.DAMAGE_CAUSE_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.event.entity.EntityDamageEvent.DamageCause self = (org.bukkit.event.entity.EntityDamageEvent.DamageCause) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:419
+        // 06-world.api:437
         b.bind(WorldsApi.SPAWN_REASON_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason self = (org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:421
+        // 06-world.api:439
         b.bind(WorldsApi.TELEPORT_CAUSE_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.event.player.PlayerTeleportEvent.TeleportCause self = (org.bukkit.event.player.PlayerTeleportEvent.TeleportCause) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:423
+        // 06-world.api:441
         b.bind(WorldsApi.DIFFICULTY_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.Difficulty self = (org.bukkit.Difficulty) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:425
+        // 06-world.api:443
         b.bind(WorldsApi.ENVIRONMENT_TO_STRING, (NativeFunction.OfRef) a -> {
             org.bukkit.World.Environment self = (org.bukkit.World.Environment) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:427
+        // 06-world.api:445
         b.bind(WorldsApi.BAR_COLOR_TO_STRING, (NativeFunction.OfRef) a -> {
             net.kyori.adventure.bossbar.BossBar.Color self = (net.kyori.adventure.bossbar.BossBar.Color) a.getRef(0);
             return Texts.enumText(self);
         });
-        // 06-world.api:429
+        // 06-world.api:447
         b.bind(WorldsApi.BAR_STYLE_TO_STRING, (NativeFunction.OfRef) a -> {
             net.kyori.adventure.bossbar.BossBar.Overlay self = (net.kyori.adventure.bossbar.BossBar.Overlay) a.getRef(0);
             return Texts.enumText(self);

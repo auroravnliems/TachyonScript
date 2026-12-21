@@ -102,13 +102,17 @@ class IntegrationsTest {
         final List<VirtualEntity> registered = new ArrayList<>();
         final List<VirtualEntity> unregistered = new ArrayList<>();
         final List<PacketSubscription> subscriptions = new ArrayList<>();
+        World allocationWorld;
         int metadataUpdates;
         int cancelled;
 
         @Override public void start() { }
         @Override public void stop() { }
         @Override public MetadataIndex indices() { return null; }
-        @Override public int nextEntityId() { return ids.incrementAndGet(); }
+        @Override public int nextEntityId(World world) {
+            allocationWorld = world;
+            return ids.incrementAndGet();
+        }
         @Override public void register(VirtualEntity entity) { registered.add(entity); }
         @Override public void unregister(VirtualEntity entity) { unregistered.add(entity); }
         @Override public void sendMetadata(VirtualEntity entity) { metadataUpdates++; }
@@ -119,8 +123,8 @@ class IntegrationsTest {
         @Override public int virtualCount() { return registered.size() - unregistered.size(); }
         @Override public Object viewGlowing(PaperContext context, Player viewer, Entity target, Boolean glowing) { return new Object(); }
         @Override public Object viewName(PaperContext context, Player viewer, Entity target, Component name, boolean clear) { return new Object(); }
-        @Override public String clientVersion(Player player) { return "1.21.11"; }
-        @Override public int protocolVersion(Player player) { return 774; }
+        @Override public String clientVersion(Player player) { return "26.3"; }
+        @Override public int protocolVersion(Player player) { return 777; }
 
         @Override
         public PacketSubscription subscribe(PaperContext context, boolean outgoing, List<String> types, ScriptFunction handler) {
@@ -272,6 +276,7 @@ class IntegrationsTest {
         assertEquals(true, call("available()"));
         int id = (Integer) call("hologram(Location)", at);
         assertEquals(1001, id);
+        assertSame(at.getWorld(), layer.allocationWorld);
         VirtualEntity hologram = layer.registered.getFirst();
         assertEquals("Hello", PlainTextComponentSerializer.plainText().serialize(hologram.text()));
         assertEquals(128, hologram.textOpacity());

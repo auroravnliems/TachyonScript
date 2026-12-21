@@ -1,6 +1,6 @@
 name: TachyonIntegrationProbe
 version: '${version}'
 main: dev.tachyonscript.integration.ServerProbe
-api-version: '1.21'
+api-version: '26.3'
 folia-supported: true
 depend: [TachyonScript]

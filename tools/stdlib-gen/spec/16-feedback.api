@@ -1,0 +1,242 @@
+# What players see and hear, and more player state: sounds by name, particles with data, resource packs,
+# screens, keys pressed, proxies. Helpers live in dev.tachyonscript.platform.paper.lib.Feedback.
+area Feedback
+
+type SoundCategory keyed=enum:org/bukkit/SoundCategory.java lookup=enum = org.bukkit.SoundCategory : A volume slider of the client: SoundCategory.MUSIC, SoundCategory.PLAYERS, ...
+type DamageType keyed=fields:org/bukkit/damage/DamageType.java:getDamageType lookup=registry:DAMAGE_TYPE = org.bukkit.damage.DamageType : A kind of damage: DamageType.LAVA, DamageType.PLAYER_ATTACK, ...
+type Input = org.bukkit.Input : The movement keys a player holds down.
+
+# ------------------------------------------------------------------ sounds
+
+fn Player.playSound(sound: Sound, category: SoundCategory, volume: double, pitch: double) : Plays a sound on one of the client's volume sliders.
+  do: $.playSound($.getLocation(), sound, category, (float) volume, (float) pitch)
+  ex: player.playSound(Sound.MUSIC_DISC_CAT, SoundCategory.MUSIC, 1, 1)
+fn Player.playSound(key: string, volume: double, pitch: double) : Plays a sound by key, such as one of your resource pack: "mypack:horn".
+  do: $.playSound($.getLocation(), Feedback.soundKey(key), (float) volume, (float) pitch)
+  ex: player.playSound("mypack:horn", 1, 1)
+fn Player.playSound(key: string, category: SoundCategory, volume: double, pitch: double) : Plays a sound by key on one of the client's volume sliders.
+  do: $.playSound($.getLocation(), Feedback.soundKey(key), category, (float) volume, (float) pitch)
+fn Player.playSound(key: string, location: Location, volume: double, pitch: double) : Plays a sound by key at a location that only this player hears.
+  do: $.playSound(location, Feedback.soundKey(key), (float) volume, (float) pitch)
+fn Player.stopSound(key: string) : Stops a sound by key for this player.
+  do: $.stopSound(Feedback.soundKey(key))
+fn Player.stopSounds(category: SoundCategory) : Stops every sound of a volume slider for this player.
+  do: $.stopSound(category)
+fn Location.playSound(sound: Sound, category: SoundCategory, volume: double, pitch: double) region : Plays a sound on one of the clients' volume sliders for everyone nearby.
+  do: Worlds.world($).playSound($, sound, category, (float) volume, (float) pitch)
+fn Location.playSound(key: string, volume: double, pitch: double) region : Plays a sound by key for everyone nearby.
+  do: Worlds.world($).playSound($, Feedback.soundKey(key), (float) volume, (float) pitch)
+fn Location.playSound(key: string, category: SoundCategory, volume: double, pitch: double) region : Plays a sound by key on one of the clients' volume sliders for everyone nearby.
+  do: Worlds.world($).playSound($, Feedback.soundKey(key), category, (float) volume, (float) pitch)
+fn Entity.emitSound(sound: Sound, volume: double, pitch: double) entity : Plays a sound that follows the entity, for everyone nearby.
+  do: $.getWorld().playSound($, sound, (float) volume, (float) pitch)
+fn Entity.emitSound(key: string, volume: double, pitch: double) entity : Plays a sound by key that follows the entity, for everyone nearby.
+  do: $.getWorld().playSound($, Feedback.soundKey(key), (float) volume, (float) pitch)
+fn SoundCategory.toString(): string : The slider in lower case.
+  do: Texts.enumText($)
+
+# ------------------------------------------------------------------ particles with data
+
+prop Particle.dataType: string : The data the particle needs: none, block, item, color, dust, dust_transition, float, int, spell, trail or another type.
+  get: Effects.dataType($)
+fn Player.spawnParticle(particle: Particle, location: Location, count: int, data: any) : Shows particles that need data only to this player.
+  do: Effects.particle($, particle, location, count, 0, 0, 0, 0, data)
+fn Player.spawnParticle(particle: Particle, location: Location, count: int, offsetX: double, offsetY: double, offsetZ: double, speed: double, data: any) : Shows spread-out particles that need data only to this player.
+  do: Effects.particle($, particle, location, count, offsetX, offsetY, offsetZ, speed, data)
+fn Location.spawnParticle(particle: Particle, count: int, data: any) region : Shows particles that need data to everyone nearby.
+  do: Effects.particle(null, particle, $, count, 0, 0, 0, 0, data)
+  details: What data is depends on the particle: a Material or BlockData for BLOCK, FALLING_DUST, BLOCK_MARKER, DUST_PILLAR and BLOCK_CRUMBLE; a Material or ItemStack for ITEM; a Color for DUST, ENTITY_EFFECT, FLASH, EFFECT and TINTED_LEAVES; a list of two Colors for DUST_COLOR_TRANSITION; a number for SCULK_CHARGE, SHRIEK and DRAGON_BREATH; a target Location for TRAIL and VIBRATION.
+  ex: player.location.center.spawnParticle(Particle.BLOCK, 30, Material.DIAMOND_BLOCK)
+fn Location.spawnParticle(particle: Particle, count: int, offsetX: double, offsetY: double, offsetZ: double, speed: double, data: any) region : Shows spread-out particles that need data to everyone nearby.
+  do: Effects.particle(null, particle, $, count, offsetX, offsetY, offsetZ, speed, data)
+  ex: player.location.spawnParticle(Particle.ITEM, 20, 0.3, 0.3, 0.3, 0.1, ItemStack(Material.APPLE))
+
+# ------------------------------------------------------------------ fake blocks, entities and tab
+
+fn Player.sendBlockChange(location: Location, data: BlockData) : Makes a block look different for this player only (until it updates).
+  do: $.sendBlockChange(location, data)
+fn Player.sendBlockDamage(location: Location, progress: double) : Shows breaking cracks on a block, from 0 (none) to 1.
+  do: $.sendBlockDamage(location, (float) Math.clamp(progress, 0.0, 1.0))
+fn Player.sendEquipment(target: LivingEntity, slot: EquipmentSlot, item: ItemStack?) : Makes an entity's equipment look different for this player only.
+  do: $.sendEquipmentChange(target, slot, item)
+fn Player.hideEntity(target: Entity) entity : Hides an entity from this player.
+  do: $.hideEntity(ctx.plugin(), target)
+fn Player.showEntity(target: Entity) entity : Shows an entity hidden with hideEntity, or not visible by default.
+  do: $.showEntity(ctx.plugin(), target)
+fn Player.canSee(target: Entity): bool : Whether the player can see an entity.
+  do: $.canSee(target)
+fn Player.canSeeInTab(other: Player): bool : Whether another player is in this player's tab list.
+  do: $.isListed(other)
+fn Player.hideFromTab(other: Player) entity : Removes another player from this player's tab list; the player stays visible in the world.
+  do: $.unlistPlayer(other)
+fn Player.showInTab(other: Player) entity : Puts another player back into this player's tab list.
+  do: $.listPlayer(other)
+prop Player.playerListOrder: int rw : Where the player is in the tab list: higher numbers come first.
+  get: $.getPlayerListOrder()
+  set: $.setPlayerListOrder(Math.max(0, v))
+fn Player.setChatSuggestions(words: List<string>) : Adds words the client suggests with Tab while writing in chat.
+  do: $.setCustomChatCompletions(Feedback.strings(words))
+
+# ------------------------------------------------------------------ resource packs
+
+fn Player.sendResourcePack(url: string) entity : Asks the player to load a resource pack; its address is its id. The player may refuse.
+  do: Feedback.sendPack($, url, url, null, false, null)
+fn Player.sendResourcePack(id: string, url: string, sha1: string, required: bool, prompt: Component?) entity : Asks the player to load a resource pack in addition to the ones loaded.
+  do: Feedback.sendPack($, id, url, sha1, required, prompt)
+  details: The id is any name you choose; sending the same id again replaces that pack, and removeResourcePack takes it. The url must be a direct https download. sha1 is the file's SHA-1 hash (40 characters): the client then downloads the file only when it changed. Players who refuse a required pack are kicked. The event player.resourcePack tells what the player did.
+  ex: player.sendResourcePack("main", "https://example.com/pack.zip", "da39a3ee5e6b4b0d3255bfef95601890afd80709", false, "<yellow>Our pack adds new items.")
+fn Player.removeResourcePack(id: string) entity : Unloads a pack sent with sendResourcePack.
+  do: $.removeResourcePack(Feedback.packId(id))
+fn Player.removeResourcePacks() entity : Unloads every pack the server sent.
+  do: $.removeResourcePacks()
+prop Player.resourcePackStatus: string? : What the player did with the last pack: accepted, declined, successfully_loaded, failed_download, ...; null before any.
+  get: $.getResourcePackStatus() == null ? null : Texts.enumText($.getResourcePackStatus())
+
+# ------------------------------------------------------------------ screens
+
+fn Player.openAnvil() entity modifies : Opens an anvil anywhere.
+  do: Screens.change(ctx.plugin(), $, () -> $.openAnvil(null, true))
+fn Player.openEnchanting() entity modifies : Opens an enchanting table anywhere.
+  do: Screens.change(ctx.plugin(), $, () -> $.openEnchanting(null, true))
+fn Player.openGrindstone() entity modifies : Opens a grindstone anywhere.
+  do: Screens.change(ctx.plugin(), $, () -> $.openGrindstone(null, true))
+fn Player.openLoom() entity modifies : Opens a loom anywhere.
+  do: Screens.change(ctx.plugin(), $, () -> $.openLoom(null, true))
+fn Player.openSmithingTable() entity modifies : Opens a smithing table anywhere.
+  do: Screens.change(ctx.plugin(), $, () -> $.openSmithingTable(null, true))
+fn Player.openStonecutter() entity modifies : Opens a stonecutter anywhere.
+  do: Screens.change(ctx.plugin(), $, () -> $.openStonecutter(null, true))
+fn Player.openCartographyTable() entity modifies : Opens a cartography table anywhere.
+  do: Screens.change(ctx.plugin(), $, () -> $.openCartographyTable(null, true))
+fn Player.openSign(block: Block, side: SignSide) entity modifies : Opens a placed sign for editing.
+  do: Screens.change(ctx.plugin(), $, () -> Feedback.openSign($, block, side))
+
+# ------------------------------------------------------------------ player state
+
+prop Player.currentInput: Input : The movement keys the player holds down.
+  get: $.getCurrentInput()
+  ex: if player.currentInput.jump {\n    player.actionBar("<aqua>Boing!")\n}
+prop Input.forward: bool : The forward key.
+  get: $.isForward()
+prop Input.backward: bool : The backward key.
+  get: $.isBackward()
+prop Input.left: bool : The left key.
+  get: $.isLeft()
+prop Input.right: bool : The right key.
+  get: $.isRight()
+prop Input.jump: bool : The jump key.
+  get: $.isJump()
+prop Input.sneak: bool : The sneak key.
+  get: $.isSneak()
+prop Input.sprint: bool : The sprint key.
+  get: $.isSprint()
+prop Player.attackCooldown: double : How charged the next attack is, from 0 to 1.
+  get: $.getAttackCooldown()
+prop Player.clientViewDistance: int : The view distance in the player's settings, in chunks.
+  get: $.getClientViewDistance()
+prop Player.viewDistance: int rw : How many chunks around the player are sent, 2 to 32.
+  get: $.getViewDistance()
+  set: $.setViewDistance(Math.clamp(v, 2, 32))
+prop Player.simulationDistance: int rw : How many chunks around the player are active, 2 to 32.
+  get: $.getSimulationDistance()
+  set: $.setSimulationDistance(Math.clamp(v, 2, 32))
+prop Player.idleTime: Duration : How long the player has not moved, clicked or typed.
+  get: $.getIdleDuration().toMillis()
+prop Player.fishHook: FishHook? : The player's fishing hook in the world, or null.
+  get: $.getFishHook()
+prop Player.takesFlyingFallDamage: bool rw entity : Whether a player who may fly takes fall damage.
+  get: $.hasFlyingFallDamage() == net.kyori.adventure.util.TriState.TRUE
+  set: $.setFlyingFallDamage(net.kyori.adventure.util.TriState.byBoolean(v))
+fn Player.breakBlock(block: Block): bool entity modifies : Breaks a block as the player would, with the tool in hand, drops, experience and protection plugins; false if something stopped it.
+  do: $.breakBlock(block)
+fn Player.respawn() entity modifies : Respawns a dead player, as if they clicked the button.
+  do: $.spigot().respawn()
+  details: Do it within a second of the death: after that Folia runs nothing for a dead player.
+  ex: event player.death {\n    after 5 ticks for victim {\n        victim.respawn()\n    }\n}
+fn Player.sleep(location: Location, force: bool): bool entity modifies : Puts the player into the bed at a location; force skips the vanilla rules. False if it did not work.
+  do: $.sleep(location, force)
+fn Player.wakeUp() entity modifies : Wakes a sleeping player.
+  do: Feedback.wakeUp($)
+fn Player.boostElytra(rocket: ItemStack) entity modifies : Boosts a gliding player as a firework rocket does.
+  do: Feedback.boost($, rocket)
+fn Player.dropHeldItem(all: bool) entity modifies : Makes the player drop the item in their main hand, or the whole stack.
+  do: $.dropItem(all)
+fn Player.setCooldown(item: ItemStack, duration: Duration) entity modifies : Puts an item, or its cooldown group, on cooldown.
+  do: $.setCooldown(item, Ticks.of(duration))
+fn Player.cooldown(item: ItemStack): Duration : The cooldown left on an item or its cooldown group.
+  do: $.getCooldown(item) * 50L
+fn Player.discoverRecipe(id: string): bool entity modifies : Unlocks a recipe in the recipe book; false if the player had it.
+  do: $.discoverRecipe(Recipes.key(id))
+fn Player.forgetRecipe(id: string): bool entity modifies : Locks a recipe in the recipe book; false if the player did not have it.
+  do: $.undiscoverRecipe(Recipes.key(id))
+fn Player.hasRecipe(id: string): bool : Whether the player has unlocked a recipe.
+  do: $.hasDiscoveredRecipe(Recipes.key(id))
+
+# ------------------------------------------------------------------ offline players
+
+prop OfflinePlayer.lastDeathLocation: Location? : Where the player last died, or null.
+  get: $.getLastDeathLocation()
+fn OfflinePlayer.statistic(statistic: Statistic): int : A statistic of a player who may be offline. Reads the player's file, so avoid calling it in a loop.
+  do: $.getStatistic(statistic)
+  ex: let deaths = server.offlinePlayer("Notch").statistic(Statistic.DEATHS)
+fn OfflinePlayer.statistic(statistic: Statistic, material: Material): int : A statistic of an item or block for a player who may be offline.
+  do: $.getStatistic(statistic, material)
+fn OfflinePlayer.statistic(statistic: Statistic, entity: EntityType): int : A statistic of a mob for a player who may be offline.
+  do: $.getStatistic(statistic, entity)
+
+# ------------------------------------------------------------------ other servers
+
+fn Player.transfer(host: string, port: int) entity : Sends the player to another server by address, without a proxy. That server must have accepts-transfers=true.
+  do: $.transfer(host, port)
+prop Player.transferred: bool : Whether another server sent the player here with transfer.
+  get: $.isTransferred()
+fn Player.connect(serverName: string) entity : Moves the player to another server of the BungeeCord or Velocity network, by its name in the proxy's config.
+  do: Feedback.connect(ctx.plugin(), $, serverName)
+  details: Velocity needs bungee-plugin-message-channel = true in velocity.toml (the default).
+  ex: player.connect("lobby")
+fn Player.sendProxyMessage(arguments: List<string>) entity : Sends a message on the BungeeCord channel, e.g. ["Message", "ALL", "Hello"].
+  do: Feedback.proxyMessage(ctx.plugin(), $, arguments)
+
+# ------------------------------------------------------------------ damage with a type
+
+fn LivingEntity.damage(amount: double, type: DamageType) entity modifies : Hurts the entity with a kind of damage, which decides whether armor helps and what the death message says.
+  do: Feedback.damage($, amount, type, null)
+  ex: player.damage(4, DamageType.LAVA)
+fn LivingEntity.damage(amount: double, type: DamageType, attacker: Entity?) entity modifies : Hurts the entity with a kind of damage, caused by an attacker.
+  do: Feedback.damage($, amount, type, attacker)
+prop DamageType.key: string : The damage type's key.
+  get: Texts.key($)
+fn DamageType.toString(): string : The key without 'minecraft:'.
+  do: Texts.keyText($)
+fn DamageType.fromKey(key: string): DamageType? static : The damage type with a key, those of data packs included, or null.
+  do: ItemData.find(io.papermc.paper.registry.RegistryKey.DAMAGE_TYPE, key)
+
+# ------------------------------------------------------------------ more on the built-in events
+
+prop EntityDamageEvent.damageType: DamageType : The exact kind of damage.
+  get: $.getDamageSource().getDamageType()
+prop EntityDamageEvent.directEntity: Entity? : What touched the entity: the arrow, not the archer. Null for damage without an entity.
+  get: $.getDamageSource().getDirectEntity()
+prop EntityDamageEvent.causingEntity: Entity? : Who is responsible: the archer, not the arrow. Null for damage without an entity.
+  get: $.getDamageSource().getCausingEntity()
+prop EntityDamageEvent.damageLocation: Location? : Where the damage came from, or null.
+  get: $.getDamageSource().getSourceLocation()
+prop EntityDeathEvent.damageType: DamageType : The kind of damage that killed the entity.
+  get: $.getDamageSource().getDamageType()
+prop EntityDeathEvent.causingEntity: Entity? : Who killed the entity (mobs included), or null.
+  get: $.getDamageSource().getCausingEntity()
+prop PlayerChatEvent.viewers: List<Player> rw : The players who will see the message. Assign a list to choose them.
+  get: Feedback.viewers($)
+  set: Feedback.setViewers($, v)
+  ex: event player.chat {\n    // local chat: only players of the same world\n    let world = player.world\n    event.viewers = event.viewers.filter(other => other.world == world)\n}
+fn PlayerChatEvent.setLine(line: Component) : Replaces the whole chat line (name and message) everyone sees.
+  do: $.renderer((source, name, message, viewer) -> line)
+  ex: event player.chat {\n    event.setLine("<gold>{player.name}</gold> <gray>»</gray> {event.message}")\n}
+prop PlayerQuitEvent.reason: string : Why the player left: disconnected, kicked, timed_out or erroneous_state.
+  get: Texts.enumText($.getReason())
+prop PlayerDeathEvent.showDeathMessages: bool rw : Whether the death message appears in chat.
+  get: $.getShowDeathMessages()
+  set: $.setShowDeathMessages(v)
+prop PlayerDeathEvent.itemsToKeep: List<ItemStack> rw : Items the player keeps although the rest drops.
+  get: new ArrayList<Object>($.getItemsToKeep())
+  set: Feedback.setItemsToKeep($, v)

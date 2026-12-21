@@ -1,7 +1,7 @@
 # The standard library generator
 
-Most of the standard library — about 150 types, more than 780 functions and
-properties, 104 events and the constant tables of `Material`, `Sound` and the other
+Most of the standard library — about 400 types, 1,600 functions and
+properties, 259 events and the constant tables of `Material`, `Sound` and the other
 keyed types — is generated from compact specifications by
 [`tools/stdlib-gen/generate.py`](../tools/stdlib-gen/generate.py). One line describes
 one declaration: its script signature, documentation, threading and side effects, and
@@ -17,7 +17,10 @@ python tools/stdlib-gen/generate.py --paper-sources <dir> # also regenerate them
 ```
 
 `<dir>` is a folder with the Paper API sources (`org/bukkit/...`), for example the
-content of the `paper-api-<version>-sources.jar`.
+content of `paper-api-26.3.build.277-stable-sources.jar`. When upgrading Paper, regenerate
+these tables from the matching source jar so the offline CLI recognizes new constants.
+Repeat `--paper-sources` for each newer version the plugin also runs on: constants only that
+version has are added at the end of the table.
 
 ## Outputs
 

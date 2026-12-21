@@ -1,0 +1,631 @@
+// What Skript 2.17.2 can do, written in TachyonScript: one function or handler per effect, condition, expression or event
+// of the comparison made for 2.0. Never installed on a server; `tys check` must accept it.
+
+function p_CTRL_ok(player: Player) {
+    player.send("x")
+    player.health=2.0
+}
+
+function p_hash(player: Player) {
+    let a = "x".sha256()
+}
+
+function p_book(player: Player) {
+    let i = ItemStack(Material.WRITTEN_BOOK)
+    i.pages = ["a"]
+}
+
+function p_openBook(player: Player) {
+    player.openBook(ItemStack(Material.WRITTEN_BOOK))
+}
+
+function p_skullTexture(player: Player) {
+    let i = ItemStack(Material.PLAYER_HEAD)
+    i.skullTexture = "x"
+}
+
+function p_borderWarning(player: Player) {
+    player.world.borderWarningDistance = 5
+}
+
+function p_borderExpand(player: Player) {
+    player.world.setBorderSize(100.0, 10 seconds)
+}
+
+function p_playerBorder(player: Player) {
+    let b = player.worldBorder
+}
+
+function p_leash(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Mob { e.leashHolder = player }
+}
+
+function p_firework(player: Player) {
+    let t = EntityType.FIREWORK_ROCKET
+    let e = player.location.spawn(t)
+    if e is Firework { log("x") }
+}
+
+function p_type_Villager(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Villager { log("x") }
+}
+
+function p_type_Creeper(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Creeper { log("x") }
+}
+
+function p_type_Horse(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Horse { log("x") }
+}
+
+function p_type_Sheep(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Sheep { log("x") }
+}
+
+function p_type_Slime(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Slime { log("x") }
+}
+
+function p_type_Wolf(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Wolf { log("x") }
+}
+
+function p_type_Panda(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Panda { log("x") }
+}
+
+function p_type_Allay(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Allay { log("x") }
+}
+
+function p_type_Interaction(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Interaction { log("x") }
+}
+
+function p_type_AreaEffectCloud(player: Player) {
+    let e = player.targetEntity(5)
+    if e is AreaEffectCloud { log("x") }
+}
+
+function p_type_ItemFrame(player: Player) {
+    let e = player.targetEntity(5)
+    if e is ItemFrame { log("x") }
+}
+
+function p_type_Minecart(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Minecart { log("x") }
+}
+
+function p_type_Firework(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Firework { log("x") }
+}
+
+function p_type_Warden(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Warden { log("x") }
+}
+
+function p_type_Goat(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Goat { log("x") }
+}
+
+function p_type_Enderman(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Enderman { log("x") }
+}
+
+function p_type_Bee(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Bee { log("x") }
+}
+
+function p_type_Vehicle(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Vehicle { log("x") }
+}
+
+function p_type_Hanging(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Hanging { log("x") }
+}
+
+function p_type_AbstractArrow(player: Player) {
+    let e = player.targetEntity(5)
+    if e is AbstractArrow { log("x") }
+}
+
+function p_type_Arrow(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Arrow { log("x") }
+}
+
+function p_type_Trident(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Trident { log("x") }
+}
+
+function p_type_Fireball(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Fireball { log("x") }
+}
+
+function p_type_FishHook(player: Player) {
+    let e = player.targetEntity(5)
+    if e is FishHook { log("x") }
+}
+
+function p_tagMaterial(player: Player) {
+    let b = "minecraft:logs" in player.location.block.type.tags
+}
+
+function p_tagMaterial2(player: Player) {
+    let b = player.location.block.type.isTagged("minecraft:logs")
+}
+
+function p_tabPriority(player: Player) {
+    player.playerListOrder = 1
+}
+
+function p_banIp(player: Player) {
+    server.banIp("1.1.1.1", "x")
+}
+
+function p_damageSource(player: Player) {
+    player.damage(1.0, DamageType.FALL)
+}
+
+function p_itemRarity(player: Player) {
+    let i = ItemStack(Material.STONE)
+    i.rarity = ItemRarity.EPIC
+}
+
+function p_bannerPattern(player: Player) {
+    let i = ItemStack(Material.WHITE_BANNER)
+    i.patterns = []
+}
+
+function p_fireResistant(player: Player) {
+    let i = ItemStack(Material.STONE)
+    i.fireResistant = true
+}
+
+function p_maxStackSet(player: Player) {
+    let i = ItemStack(Material.STONE)
+    i.maxStackSize = 99
+}
+
+function p_potionItem(player: Player) {
+    let i = ItemStack(Material.POTION)
+    i.potionEffects
+}
+
+function p_median(player: Player) {
+    let r = [1,2].median()
+}
+
+function p_product(player: Player) {
+    let r = [1,2].product()
+}
+
+function p_swimSet(player: Player) {
+    player.swimming = true
+}
+
+function p_playerInput(player: Player) {
+    let k = player.currentInput
+}
+
+function p_riptide(player: Player) {
+    let k = player.riptiding
+}
+
+function p_blocking(player: Player) {
+    let k = player.blocking
+}
+
+function p_activeItem(player: Player) {
+    let k = player.activeItem
+}
+
+function p_attackCooldown(player: Player) {
+    let k = player.attackCooldown
+}
+
+function p_clientViewDistance(player: Player) {
+    let k = player.clientViewDistance
+}
+
+function p_viewDistanceP(player: Player) {
+    player.viewDistance = 5
+}
+
+function p_moon(player: Player) {
+    let k = player.world.moonPhase
+}
+
+function p_slimeChunk(player: Player) {
+    let k = player.location.chunk.isSlimeChunk
+}
+
+function p_growTree(player: Player) {
+    player.location.growTree("OAK")
+}
+
+function p_blockAge(player: Player) {
+    let k = player.location.block.age
+}
+
+function p_biomeSet(player: Player) {
+    player.location.block.biome = Biome.PLAINS
+}
+
+function p_temperature(player: Player) {
+    let k = player.location.block.temperature
+}
+
+function p_spawner(player: Player) {
+    player.location.block.spawnerType = EntityType.ZOMBIE
+}
+
+function p_beacon(player: Player) {
+    let k = player.location.block.beaconTier
+}
+
+function p_respawn(player: Player) {
+    player.respawn()
+}
+
+function p_wake(player: Player) {
+    player.wakeUp()
+}
+
+function p_openAnvil(player: Player) {
+    player.openAnvil()
+}
+
+function p_elytra(player: Player) {
+    player.gliding = true
+}
+
+function p_arrowStuck(player: Player) {
+    player.arrowsInBody = 3
+}
+
+function p_entSound(player: Player) {
+    let k = player.hurtSound
+}
+
+function p_blockSound(player: Player) {
+    let k = player.location.block.breakSound
+}
+
+function p_speedBreak(player: Player) {
+    let k = player.location.block.breakSpeed(player)
+}
+
+function p_oplist(player: Player) {
+    let k = server.operators
+}
+
+function p_commandsAll(player: Player) {
+    let k = server.commands
+}
+
+function p_whitelistSet(player: Player) {
+    server.whitelist = true
+    server.whitelistedPlayers
+}
+
+function p_whitelistP(player: Player) {
+    player.whitelisted = true
+}
+
+function p_enforceWl(player: Player) {
+    server.enforceWhitelist = true
+}
+
+function p_project(player: Player) {
+    let k = Vector(1.0,0.0,0.0).project(Vector(0.0,1.0,0.0))
+}
+
+function p_lineBlocks(player: Player) {
+    let k = player.location.blocksTo(player.location)
+}
+
+function p_offlineStat(player: Player) {
+    let o = server.offlinePlayer("a")
+    let k = o.statistic(Statistic.DEATHS)
+}
+
+function p_offlineData(player: Player) {
+    let o = server.offlinePlayer("a")
+    let k = o.lastDeathLocation
+}
+
+function p_lastDeath(player: Player) {
+    let k = player.lastDeathLocation
+}
+
+function p_groupSet(player: Player) {
+    permissions.addGroup(player, "vip")
+}
+
+function p_prefixSet(player: Player) {
+    chat.setPrefix(player, "x")
+}
+
+function p_chunkTagInt(player: Player) {
+    player.location.chunk.setTag("x", 1)
+}
+
+function p_particleData(player: Player) {
+    player.spawnParticle(Particle.BLOCK, player.location, 5, Material.STONE)
+}
+
+function p_soundCustom(player: Player) {
+    player.playSound("mypack:foo", 1.0, 1.0)
+}
+
+function p_soundCat(player: Player) {
+    player.playSound(Sound.ENTITY_CAT_HURT, SoundCategory.MASTER, 1.0, 1.0)
+}
+
+function p_soundSeed(player: Player) {
+    player.location.playSound("mypack:foo", 1.0, 1.0)
+}
+
+function p_entityEffect(player: Player) {
+    player.playHurtAnimation()
+}
+
+function p_customEnch(player: Player) {
+    let k = Enchantment.fromKey("minecraft:sharpness")
+}
+
+function p_knock(player: Player) {
+    player.setCooldown(ItemStack(Material.STONE), 1 second)
+}
+
+function p_glideBoost(player: Player) {
+    player.boostElytra(ItemStack(Material.FIREWORK_ROCKET))
+}
+
+function p_transfer(player: Player) {
+    player.transfer("a", 1)
+}
+
+function p_connectBungee(player: Player) {
+    player.connect("lobby")
+}
+
+function p_dateCompare(player: Player) {
+    let k = time.now - 5 minutes
+}
+
+function p_pvpToggle(player: Player) {
+    player.world.pvp = false
+}
+
+function p_ban(player: Player) {
+    player.ban("x", 1 day)
+}
+
+function p_loot(player: Player) {
+    let l = loot.items("chests/simple_dungeon", player.location)
+}
+
+function p_hiddenFromTab(player: Player) {
+    player.hideFromTab(player)
+}
+
+function p_knockback(player: Player) {
+    player.knockback(1.0, player.location)
+}
+
+function p_equippable(player: Player) {
+    let i = ItemStack(Material.STONE)
+    i.setEquippable(EquipmentSlot.HEAD, null)
+}
+
+function p_storedEnch(player: Player) {
+    let i = ItemStack(Material.ENCHANTED_BOOK)
+    i.enchant(Enchantment.SHARPNESS, 5)
+}
+
+function p_trim(player: Player) {
+    let i = ItemStack(Material.STONE)
+    i.setUseCooldown(1 second, "x")
+}
+
+function p_itemAttr(player: Player) {
+    let i = ItemStack(Material.STONE)
+    i.addAttribute("x", Attribute.MAX_HEALTH, 5.0, "add_number", "any")
+}
+
+function p_potionInfinite(player: Player) {
+    let p = PotionEffect(PotionEffectType.SPEED, -1 seconds, 1)
+}
+
+function p_region(player: Player) {
+    let r = regions.at(player.location)
+}
+
+function p_worldguard(player: Player) {
+    let r = player.regions
+}
+
+function p_jumping(player: Player) {
+    let x = player.jumping
+}
+
+function p_handRaised(player: Player) {
+    let k = player.usingItem
+}
+
+function p_bonemeal(player: Player) {
+    player.location.block.boneMeal()
+}
+
+function p_furnaceTime(player: Player) {
+    player.location.block.cookTicks = 5
+}
+
+function p_brewing(player: Player) {
+    player.location.block.brewTicks = 5
+}
+
+function p_lid(player: Player) {
+    player.location.block.lidOpen = true
+}
+
+function p_commandBlock(player: Player) {
+    player.location.block.command = "say x"
+}
+
+function p_lock(player: Player) {
+    player.location.block.setLock(ItemStack(Material.TRIPWIRE_HOOK))
+}
+
+function p_entSnapshot(player: Player) {
+    let k = player.location.spawn(EntityType.COW).copy(player.location)
+}
+
+function p_sleep(player: Player) {
+    player.sleep(player.location, true)
+}
+
+function p_chatColor(player: Player) {
+    let k = text.stripTags("x")
+}
+
+function p_rot(player: Player) {
+    let k = Vector(1.0,0.0,0.0).rotateAround(Vector(0.0,1.0,0.0), 1.0)
+}
+
+function p_vecSpherical(player: Player) {
+    let k = Vector.fromAngles(90.0, 0.0)
+}
+
+function p_cuboid(player: Player) {
+    let k = player.location.blocksTo(player.location)
+}
+
+function p_totem(player: Player) {
+    player.playTotemEffect()
+}
+
+function p_dynEnum(player: Player) {
+    let k = EntityType.fromKey("zombie")
+}
+
+function p_dynSound(player: Player) {
+    let k = Sound.fromKey("entity.cow.ambient")
+}
+
+function p_interactionDims(player: Player) {
+    let e = player.targetEntity(5)
+    if e is Interaction { e.boxWidth = 2.0 }
+}
+
+function p_projWithItem(player: Player) {
+    let e = player.launchProjectile(EntityType.ARROW)
+}
+
+function p_pluginMsg(player: Player) {
+    player.sendProxyMessage(["Connect", "lobby"])
+}
+
+function p_recipe(player: Player) {
+    recipes.shapeless("x", ItemStack(Material.DIAMOND), [Material.DIRT])
+}
+
+function p_sendResourcePack(player: Player) {
+    player.sendResourcePack("http://x")
+}
+
+function p_potionIcon(player: Player) {
+    let p = PotionEffect(PotionEffectType.SPEED, 1 second, 1, true, false, false)
+}
+
+function p_simDistance(player: Player) {
+    player.world.simulationDistance = 5
+}
+
+function p_viewDistance(player: Player) {
+    player.world.viewDistance = 5
+}
+
+function p_allPerms(player: Player) {
+    let k = player.permissions
+}
+
+function p_spawnWith(player: Player) {
+    let e = player.location.spawn(EntityType.ZOMBIE, z => { z.glowing = true })
+}
+
+// playerSwim
+event entity.toggleSwim { }
+
+// chatView
+event player.chat { event.viewers }
+
+// fishHook
+event player.fish { let h = event.hook }
+
+// closeReason
+event player.inventoryClose { let h = event.reason }
+
+// quitReason
+event player.quit { let h = event.reason }
+
+// spawnReasonCancel
+event entity.spawn { event.cancel() }
+
+// deathDrops
+event player.death { event.clearDrops()
+ event.droppedExp = 0 }
+
+// respawnReason
+event player.respawn { let s = event.reason }
+
+// interactCancelItem
+event player.interact { event.useItem = false }
+
+// extraVar
+playerdata var x: int = 0
+command z1(p: OfflinePlayer) { p.x = 5 }
+
+// suggest
+@suggest(target, ["a", "b"])
+command p_suggest(target: string) { }
+
+// commandUnknown
+event server.unknownCommand { }
+
+// chatRecip
+event player.chat { let v = event.viewers }
+
+// invAction
+event player.inventoryClick { let h = event.inventoryAction }
+
+// blockDrops
+event block.dropItems { event.setDrops([]) }
+
+// dmgSource
+event entity.damage { let s = event.damageType }
+
+// expDrop
+event block.break { event.exp = 0 }

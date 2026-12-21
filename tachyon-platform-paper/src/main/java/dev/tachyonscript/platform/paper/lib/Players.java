@@ -10,10 +10,13 @@ import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.permissions.PermissionAttachment;
+import org.bukkit.permissions.PermissionAttachmentInfo;
 
 import java.net.InetSocketAddress;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -82,6 +85,15 @@ public final class Players {
         if (online != null) {
             context.forEntity(online, () -> online.kick(Component.text(reason)));
         }
+    }
+
+    public static List<Object> permissions(Player player) {
+        return new ArrayList<>(player.getEffectivePermissions().stream().filter(PermissionAttachmentInfo::getValue)
+                .map(PermissionAttachmentInfo::getPermission).sorted().toList());
+    }
+
+    public static void banIp(Player player, String reason, long durationMillis) {
+        player.banIp(reason, durationMillis > 0 ? Duration.ofMillis(durationMillis) : null, "TachyonScript", true);
     }
 
     public static void pardon(OfflinePlayer player) {

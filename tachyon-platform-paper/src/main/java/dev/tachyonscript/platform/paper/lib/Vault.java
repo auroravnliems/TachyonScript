@@ -148,4 +148,36 @@ public final class Vault {
         }
         return groups;
     }
+
+    private static Service required(String name, String what) {
+        Service service = service(name);
+        if (service == null) {
+            throw new ScriptError("Changing " + what + " needs Vault and a permission plugin that supports it.");
+        }
+        return service;
+    }
+
+    private static boolean group(String method, Player player, String group) {
+        return (Boolean) call(required(PERMISSION, "permission groups"), method, new Class<?>[] {Player.class, String.class}, player, group);
+    }
+
+    public static boolean inGroup(Player player, String group) {
+        return service(PERMISSION) != null && group("playerInGroup", player, group);
+    }
+
+    public static boolean addGroup(Player player, String group) {
+        return group("playerAddGroup", player, group);
+    }
+
+    public static boolean removeGroup(Player player, String group) {
+        return group("playerRemoveGroup", player, group);
+    }
+
+    public static void setPrefix(Player player, String prefix) {
+        call(required(CHAT, "prefixes"), "setPlayerPrefix", new Class<?>[] {Player.class, String.class}, player, prefix);
+    }
+
+    public static void setSuffix(Player player, String suffix) {
+        call(required(CHAT, "suffixes"), "setPlayerSuffix", new Class<?>[] {Player.class, String.class}, player, suffix);
+    }
 }

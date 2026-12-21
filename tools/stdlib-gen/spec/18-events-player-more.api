@@ -1,0 +1,390 @@
+# More player, crafting, trading and brewing events.
+area PlayerEventsMore
+
+# ------------------------------------------------------------------ moving and looking
+
+event player.input = org.bukkit.event.player.PlayerInputEvent entity : A player presses or releases a movement key.
+  var player: Player = $.getPlayer() : The player.
+  var input: Input = $.getInput() : The keys held down now.
+  ex: event player.input {\n    let vehicle = player.vehicle\n    if input.jump && vehicle != null {\n        vehicle.velocity = Vector(0, 0.6, 0)\n    }\n}
+
+event player.chunkChange = dev.tachyonscript.platform.paper.integration.event.PlayerChunkChangeEvent entity : A player walks, flies or teleports into another chunk.
+  var player: Player = $.getPlayer() : The player.
+  var from: Chunk = $.from() : The chunk left.
+  var to: Chunk = $.to() : The chunk entered.
+  details: On Folia a teleport counts when the player next moves.
+  ex: event player.chunkChange {\n    player.actionBar("Chunk {to.x}, {to.z}")\n}
+
+event player.armSwing = io.papermc.paper.event.player.PlayerArmSwingEvent cancellable entity : A player swings an arm.
+  var player: Player = $.getPlayer() : The player.
+  var hand: EquipmentSlot = $.getHand() : The hand (HAND or OFF_HAND).
+
+event player.riptide = org.bukkit.event.player.PlayerRiptideEvent cancellable entity : A player launches with a riptide trident.
+  var player: Player = $.getPlayer() : The player.
+  var item: ItemStack = $.getItem() : The trident.
+  var velocity: Vector = $.getVelocity() : The speed gained.
+
+event player.velocity = org.bukkit.event.player.PlayerVelocityEvent cancellable entity : The server pushes a player.
+  var player: Player = $.getPlayer() : The player.
+  prop velocity: Vector rw : The new speed.
+    get: $.getVelocity()
+    set: $.setVelocity(v)
+
+event player.elytraBoost = com.destroystokyo.paper.event.player.PlayerElytraBoostEvent cancellable entity : A gliding player uses a firework rocket.
+  var player: Player = $.getPlayer() : The player.
+  var item: ItemStack = $.getItemStack() : The rocket item.
+  var firework: Firework = $.getFirework() : The rocket boosting the player.
+  prop consume: bool rw : Whether the rocket is used up.
+    get: $.shouldConsume()
+    set: $.setShouldConsume(v)
+
+event player.spectateStart = com.destroystokyo.paper.event.player.PlayerStartSpectatingEntityEvent cancellable entity : A spectator starts looking through an entity's eyes.
+  var player: Player = $.getPlayer() : The spectator.
+  var target: Entity = $.getNewSpectatorTarget() : The entity.
+
+event player.spectateStop = com.destroystokyo.paper.event.player.PlayerStopSpectatingEntityEvent cancellable entity : A spectator leaves an entity's eyes.
+  var player: Player = $.getPlayer() : The spectator.
+  var target: Entity = $.getSpectatorTarget() : The entity.
+
+event player.trackEntity = io.papermc.paper.event.player.PlayerTrackEntityEvent cancellable entity : An entity comes close enough for a player's client to show it. Fires very often.
+  var player: Player = $.getPlayer() : The player.
+  var entity: Entity = $.getEntity() : The entity.
+
+event player.untrackEntity = io.papermc.paper.event.player.PlayerUntrackEntityEvent entity : An entity goes out of a player's sight. Fires very often.
+  var player: Player = $.getPlayer() : The player.
+  var entity: Entity = $.getEntity() : The entity.
+
+# ------------------------------------------------------------------ joining, spawning, settings
+
+event player.clientLoaded = io.papermc.paper.event.player.PlayerClientLoadedWorldEvent entity : A player's client finished loading the world and shows it.
+  var player: Player = $.getPlayer() : The player.
+  var timeout: bool = $.isTimeout() : Whether the client never answered and the server stopped waiting.
+  ex: event player.clientLoaded {\n    player.title("<gold>Welcome", "<gray>{player.name}")\n}
+
+event player.postRespawn = com.destroystokyo.paper.event.player.PlayerPostRespawnEvent entity : A player has respawned and is in the world again. Folia does not fire it.
+  var player: Player = $.getPlayer() : The player.
+  var location: Location = $.getRespawnedLocation() : Where the player respawned.
+  ex: event player.postRespawn {\n    player.give(ItemStack(Material.BREAD, 5))\n}
+
+event player.spawnChange = com.destroystokyo.paper.event.player.PlayerSetSpawnEvent cancellable entity : A player's respawn place changes (a bed, a respawn anchor, a command).
+  var player: Player = $.getPlayer() : The player.
+  var cause: string = Texts.enumText($.getCause()) : bed, respawn_anchor, player_respawn, command, plugin or unknown.
+  prop location: Location? rw : The new respawn place, or null when it is removed.
+    get: $.getLocation()
+    set: $.setLocation(v)
+
+event player.localeChange = org.bukkit.event.player.PlayerLocaleChangeEvent entity : A player changes the game language.
+  var player: Player = $.getPlayer() : The player.
+  var locale: string = $.locale().toString() : The new language, e.g. en_US.
+
+event player.deepSleep = io.papermc.paper.event.player.PlayerDeepSleepEvent cancellable entity : A player has slept long enough to count for skipping the night.
+  var player: Player = $.getPlayer() : The player.
+
+event player.bedFail = io.papermc.paper.event.player.PlayerBedFailEnterEvent cancellable entity : A player could not go to bed.
+  var player: Player = $.getPlayer() : The player.
+  var bed: Block = $.getBed() : The bed.
+  prop message: Component? rw : The message shown to the player.
+    get: $.getMessage()
+    set: $.setMessage(v)
+  prop willExplode: bool rw : Whether the bed explodes, as in the nether.
+    get: $.getWillExplode()
+    set: $.setWillExplode(v)
+
+event player.statistic = org.bukkit.event.player.PlayerStatisticIncrementEvent cancellable entity : A statistic of a player goes up. Fires often.
+  var player: Player = $.getPlayer() : The player.
+  var statistic: Statistic = $.getStatistic() : The statistic.
+  var oldValue: int = $.getPreviousValue() : The value before.
+  var newValue: int = $.getNewValue() : The value after.
+  prop material: Material? : The item or block counted, or null.
+    get: $.getMaterial()
+  prop entityType: EntityType? : The mob counted, or null.
+    get: $.getEntityType()
+
+event player.recipeDiscover = org.bukkit.event.player.PlayerRecipeDiscoverEvent cancellable entity : A player unlocks a recipe.
+  var player: Player = $.getPlayer() : The player.
+  var recipe: string = $.getRecipe().asString() : The recipe's id.
+
+event player.customClick = io.papermc.paper.event.player.PlayerCustomClickEvent async : A player clicks a text or dialog button with a custom click action.
+  var player: Player? = Entities.player($.getCommonConnection() instanceof io.papermc.paper.connection.PlayerGameConnection game ? game.getPlayer(): null) : The player, or null while they are still joining.
+  var key: string = $.getIdentifier().asString() : The key of the action, e.g. 'server:accept'.
+  prop data: string? : The data sent with the click, as SNBT, or null.
+    get: $.getTag() == null ? null : $.getTag().string()
+
+# ------------------------------------------------------------------ items
+
+event player.pickupArrow = org.bukkit.event.player.PlayerPickupArrowEvent cancellable entity : A player picks up an arrow or trident.
+  var player: Player = $.getPlayer() : The player.
+  var arrow: AbstractArrow = $.getArrow() : The arrow.
+  var item: ItemStack = $.getItem().getItemStack() : The item picked up.
+
+event player.pickupExperience = com.destroystokyo.paper.event.player.PlayerPickupExperienceEvent cancellable entity : A player picks up an experience orb.
+  var player: Player = $.getPlayer() : The player.
+  var orb: ExperienceOrb = $.getExperienceOrb() : The orb.
+
+event player.mend = org.bukkit.event.player.PlayerItemMendEvent cancellable entity : Experience repairs an item with Mending.
+  var player: Player = $.getPlayer() : The player.
+  var item: ItemStack = $.getItem() : The item.
+  prop repair: int rw : The durability repaired.
+    get: $.getRepairAmount()
+    set: $.setRepairAmount(Math.max(0, v))
+
+event player.stopUsingItem = io.papermc.paper.event.player.PlayerStopUsingItemEvent entity : A player lets go of an item being used (a bow, food, a shield).
+  var player: Player = $.getPlayer() : The player.
+  var item: ItemStack = $.getItem() : The item.
+  var ticks: int = $.getTicksHeldFor() : How long it was used, in ticks.
+
+event player.itemCooldown = io.papermc.paper.event.player.PlayerItemGroupCooldownEvent cancellable entity : An item of a player goes on cooldown.
+  var player: Player = $.getPlayer() : The player.
+  var group: string = $.getCooldownGroup().asString() : The cooldown group: the item's key unless the item names another.
+  prop duration: Duration rw : How long the cooldown lasts.
+    get: $.getCooldown() * 50L
+    set: $.setCooldown(Ticks.of(v))
+
+event player.readyArrow = com.destroystokyo.paper.event.player.PlayerReadyArrowEvent cancellable entity : A player starts drawing a bow; cancel to skip the arrow for the next kind.
+  var player: Player = $.getPlayer() : The player.
+  var bow: ItemStack = $.getBow() : The bow.
+  var arrow: ItemStack = $.getArrow() : The arrow item.
+
+event player.shieldDisable = io.papermc.paper.event.player.PlayerShieldDisableEvent cancellable entity : An axe disables a player's shield.
+  var player: Player = $.getPlayer() : The player with the shield.
+  var attacker: Entity = $.getDamager() : The attacker.
+  prop duration: Duration rw : How long the shield is disabled.
+    get: $.getCooldown() * 50L
+    set: $.setCooldown(Ticks.of(v))
+
+event player.pickBlock = io.papermc.paper.event.player.PlayerPickBlockEvent cancellable entity : A player middle-clicks a block to get its item.
+  var player: Player = $.getPlayer() : The player.
+  var block: Block = $.getBlock() : The block.
+
+event player.editBook = org.bukkit.event.player.PlayerEditBookEvent cancellable entity : A player saves or signs a book and quill.
+  var player: Player = $.getPlayer() : The player.
+  prop signing: bool rw : Whether the book is signed.
+    get: $.isSigning()
+    set: $.setSigning(v)
+  prop pages: List<Component> rw : The pages written.
+    get: new ArrayList<Object>($.getNewBookMeta().pages())
+    set: MoreEvents.setPages($, v)
+  prop title: string? : The title of a signed book, or null.
+    get: $.getNewBookMeta().getTitle()
+
+# ------------------------------------------------------------------ entities
+
+event player.attack = io.papermc.paper.event.player.PrePlayerAttackEntityEvent cancellable entity : A player hits an entity, before any damage is worked out.
+  var player: Player = $.getPlayer() : The player.
+  var target: Entity = $.getAttacked() : The entity hit.
+  prop willHurt: bool : Whether the entity can be attacked at all.
+    get: $.willAttack()
+
+event player.interactAtEntity = org.bukkit.event.player.PlayerInteractAtEntityEvent cancellable entity : A player right-clicks a point of an entity (needed for armor stands). Fires with player.interactEntity.
+  var player: Player = $.getPlayer() : The player.
+  var entity: Entity = $.getRightClicked() : The entity.
+  var hand: EquipmentSlot = $.getHand() : The hand used.
+  prop position: Vector : The clicked point, measured from the entity's feet.
+    get: $.getClickedPosition()
+
+event player.armorStand = org.bukkit.event.player.PlayerArmorStandManipulateEvent cancellable entity : A player puts an item on an armor stand or takes one.
+  var player: Player = $.getPlayer() : The player.
+  var stand: ArmorStand = $.getRightClicked() : The armor stand.
+  var slot: EquipmentSlot = $.getSlot() : The slot of the stand.
+  prop playerItem: ItemStack? : The item in the player's hand, or null.
+    get: Items.orNull($.getPlayerItem())
+  prop standItem: ItemStack? : The item on the stand, or null.
+    get: Items.orNull($.getArmorStandItem())
+
+event player.itemFrame = io.papermc.paper.event.player.PlayerItemFrameChangeEvent cancellable entity : A player puts an item into an item frame, takes it or turns it.
+  var player: Player = $.getPlayer() : The player.
+  var frame: ItemFrame = $.getItemFrame() : The frame.
+  var action: string = Texts.enumText($.getAction()) : place, remove or rotate.
+  prop item: ItemStack? rw : The item.
+    get: Items.orNull($.getItemStack())
+    set: $.setItemStack(v)
+
+event player.nameEntity = io.papermc.paper.event.player.PlayerNameEntityEvent cancellable entity : A player uses a name tag on a mob.
+  var player: Player = $.getPlayer() : The player.
+  var entity: LivingEntity = $.getEntity() : The mob.
+  prop name: Component? rw : The name.
+    get: $.getName()
+    set: $.setName(v)
+
+event player.bucketEntity = org.bukkit.event.player.PlayerBucketEntityEvent cancellable entity : A player catches a fish, axolotl or tadpole in a bucket.
+  var player: Player = $.getPlayer() : The player.
+  var entity: Entity = $.getEntity() : The animal.
+  var item: ItemStack = $.getEntityBucket() : The bucket with the animal.
+
+# ------------------------------------------------------------------ blocks used by players
+
+event player.openSign = io.papermc.paper.event.player.PlayerOpenSignEvent cancellable entity : A player opens a sign for editing.
+  var player: Player = $.getPlayer() : The player.
+  var block: Block = $.getSign().getBlock() : The sign.
+  var side: SignSide = $.getSide() : The side.
+  var cause: string = Texts.enumText($.getCause()) : place, plugin, interact or unknown.
+
+event player.flowerPot = io.papermc.paper.event.player.PlayerFlowerPotManipulateEvent cancellable entity : A player puts a plant into a flower pot or takes it.
+  var player: Player = $.getPlayer() : The player.
+  var block: Block = $.getFlowerpot() : The pot.
+  var item: ItemStack = $.getItem() : The plant.
+  var placing: bool = $.isPlacing() : Whether the plant is put in.
+
+event player.lecternInsert = io.papermc.paper.event.player.PlayerInsertLecternBookEvent cancellable entity : A player puts a book on a lectern.
+  var player: Player = $.getPlayer() : The player.
+  var block: Block = $.getBlock() : The lectern.
+  var book: ItemStack = $.getBook() : The book.
+
+event player.lecternTake = org.bukkit.event.player.PlayerTakeLecternBookEvent cancellable entity : A player takes the book off a lectern.
+  var player: Player = $.getPlayer() : The player.
+  var block: Block = $.getLectern().getBlock() : The lectern.
+  var book: ItemStack? = Items.orNull($.getBook()) : The book.
+
+event player.lecternPage = io.papermc.paper.event.player.PlayerLecternPageChangeEvent cancellable entity : A player turns a page on a lectern.
+  var player: Player = $.getPlayer() : The player.
+  var block: Block = $.getLectern().getBlock() : The lectern.
+  var oldPage: int = $.getOldPage() : The page before, from 0.
+  prop newPage: int rw : The page after.
+    get: $.getNewPage()
+    set: $.setNewPage(Math.max(0, v))
+
+event player.beaconEffect = io.papermc.paper.event.player.PlayerChangeBeaconEffectEvent cancellable entity : A player picks the effects of a beacon.
+  var player: Player = $.getPlayer() : The player.
+  var block: Block = $.getBeacon() : The beacon.
+  prop primary: PotionEffectType? rw : The first effect.
+    get: $.getPrimary()
+    set: $.setPrimary(v)
+  prop secondary: PotionEffectType? rw : The second effect.
+    get: $.getSecondary()
+    set: $.setSecondary(v)
+
+# ------------------------------------------------------------------ crafting, anvils, enchanting
+
+event inventory.prepareAnvil = org.bukkit.event.inventory.PrepareAnvilEvent entity : An anvil works out its result. Fires several times for one change.
+  var player: Player = Players.of($.getView().getPlayer()) : The player.
+  var inventory: Inventory = $.getInventory() : The anvil.
+  var first: ItemStack? = Items.orNull($.getInventory().getFirstItem()) : The left item.
+  var second: ItemStack? = Items.orNull($.getInventory().getSecondItem()) : The right item.
+  prop result: ItemStack? rw : The item shown as the result; null shows nothing.
+    get: Items.orNull($.getResult())
+    set: $.setResult(v)
+  prop renameText: string? : The text in the name field.
+    get: $.getView().getRenameText()
+  prop cost: int rw : The levels the anvil asks for.
+    get: $.getView().getRepairCost()
+    set: $.getView().setRepairCost(Math.max(0, v))
+  prop maximumCost: int rw : From this cost on the anvil says "Too expensive!" (40 is normal).
+    get: $.getView().getMaximumRepairCost()
+    set: $.getView().setMaximumRepairCost(Math.max(1, v))
+  ex: event inventory.prepareAnvil {\n    if first != null && first.type == Material.DIAMOND_SWORD && second?.type == Material.NETHER_STAR {\n        let sword = first.clone()\n        sword.enchant(Enchantment.SHARPNESS, 6)\n        event.result = sword\n        event.cost = 30\n    }\n}
+
+event inventory.prepareCraft = org.bukkit.event.inventory.PrepareItemCraftEvent entity : A crafting grid works out its result.
+  var player: Player = Players.of($.getView().getPlayer()) : The player.
+  var inventory: Inventory = $.getInventory() : The crafting inventory.
+  var repair: bool = $.isRepair() : Whether two damaged tools are combined.
+  prop result: ItemStack? rw : The item shown as the result; null shows nothing.
+    get: Items.orNull($.getInventory().getResult())
+    set: $.getInventory().setResult(v)
+  prop recipe: string? : The recipe's id, or null when nothing matches.
+    get: $.getRecipe() instanceof org.bukkit.Keyed keyed ? keyed.getKey().asString() : null
+  prop ingredients: List<ItemStack> : The items in the grid, without empty slots.
+    get: MoreEvents.ingredients($)
+  ex: event inventory.prepareCraft {\n    if event.result?.type == Material.TNT && !player.hasPermission("craft.tnt") {\n        event.result = null\n    }\n}
+
+event inventory.prepareSmithing = org.bukkit.event.inventory.PrepareSmithingEvent entity : A smithing table works out its result.
+  var player: Player = Players.of($.getView().getPlayer()) : The player.
+  var inventory: Inventory = $.getInventory() : The smithing table: template, base and addition in slots 0 to 2.
+  prop result: ItemStack? rw : The item shown as the result.
+    get: Items.orNull($.getResult())
+    set: $.setResult(v)
+
+event inventory.prepareGrindstone = org.bukkit.event.inventory.PrepareGrindstoneEvent entity : A grindstone works out its result.
+  var player: Player = Players.of($.getView().getPlayer()) : The player.
+  var inventory: Inventory = $.getInventory() : The grindstone.
+  prop result: ItemStack? rw : The item shown as the result.
+    get: Items.orNull($.getResult())
+    set: $.setResult(v)
+
+event inventory.prepareEnchant = org.bukkit.event.enchantment.PrepareItemEnchantEvent cancellable entity : An enchanting table works out its three offers.
+  var player: Player = $.getEnchanter() : The player.
+  var block: Block = $.getEnchantBlock() : The enchanting table.
+  var item: ItemStack = $.getItem() : The item.
+  var bookshelves: int = $.getEnchantmentBonus() : The bookshelves that count, 0 to 15.
+  fn setOffer(slot: int, enchantment: Enchantment, level: int, cost: int) : Changes an offer (slot 0 to 2) and the levels it needs.
+    do: MoreEvents.setOffer($, slot, enchantment, level, cost)
+  fn removeOffer(slot: int) : Takes an offer (slot 0 to 2) away.
+    do: MoreEvents.removeOffer($, slot)
+
+event player.smith = org.bukkit.event.inventory.SmithItemEvent cancellable entity : A player takes the result of a smithing table.
+  var player: Player = Players.of($.getWhoClicked()) : The player.
+  var item: ItemStack? = Items.orNull($.getCurrentItem()) : The result.
+  var inventory: Inventory = $.getInventory() : The smithing table.
+
+event furnace.extract = org.bukkit.event.inventory.FurnaceExtractEvent entity : A player takes cooked items out of a furnace.
+  var player: Player = $.getPlayer() : The player.
+  var block: Block = $.getBlock() : The furnace.
+  var type: Material = $.getItemType() : The kind of item.
+  var amount: int = $.getItemAmount() : How many.
+  prop exp: int rw : The experience the player gets.
+    get: $.getExpToDrop()
+    set: $.setExpToDrop(Math.max(0, v))
+  ex: event furnace.extract {\n    if type == Material.IRON_INGOT {\n        event.exp *= 2\n    }\n}
+
+event furnace.start = org.bukkit.event.inventory.FurnaceStartSmeltEvent region : A furnace starts cooking an item.
+  var block: Block = $.getBlock() : The furnace.
+  var item: ItemStack = $.getSource() : The item cooked.
+  prop duration: Duration rw : How long it takes.
+    get: $.getTotalCookTime() * 50L
+    set: $.setTotalCookTime(Math.max(1, Ticks.of(v)))
+
+event brewing.finish = org.bukkit.event.inventory.BrewEvent cancellable region : A brewing stand finishes.
+  var block: Block = $.getBlock() : The brewing stand.
+  var inventory: Inventory = $.getContents() : The brewing stand's inventory, still with the old potions.
+  prop ingredient: ItemStack? : The ingredient used.
+    get: Items.orNull($.getContents().getIngredient())
+  prop results: List<ItemStack> rw : The potions brewed.
+    get: new ArrayList<Object>($.getResults())
+    set: MoreEvents.setResults($, v)
+
+event brewing.fuel = org.bukkit.event.inventory.BrewingStandFuelEvent cancellable region : A brewing stand takes blaze powder.
+  var block: Block = $.getBlock() : The brewing stand.
+  var item: ItemStack = $.getFuel() : The fuel.
+  prop power: int rw : How many potions the fuel is good for (20 is normal).
+    get: $.getFuelPower()
+    set: $.setFuelPower(Math.max(0, v))
+  prop consume: bool rw : Whether the item is used up.
+    get: $.isConsuming()
+    set: $.setConsuming(v)
+
+# ------------------------------------------------------------------ trading
+
+event player.trade = io.papermc.paper.event.player.PlayerPurchaseEvent cancellable entity : A player takes the result of a trade, from a villager, a trader or an openTrades window.
+  var player: Player = $.getPlayer() : The player.
+  var villager: AbstractVillager? = $.getMerchant() instanceof org.bukkit.entity.AbstractVillager villager ? villager: null : The villager or trader, or null for an openTrades window.
+  prop trade: Trade rw : The offer.
+    get: $.getTrade()
+    set: $.setTrade(v)
+  prop rewardExp: bool rw : Whether the player gets experience.
+    get: $.isRewardingExp()
+    set: $.setRewardExp(v)
+  prop countUse: bool rw : Whether the offer counts as used once more.
+    get: $.willIncreaseTradeUses()
+    set: $.setIncreaseTradeUses(v)
+  ex: event player.trade {\n    player.actionBar("<green>You bought {event.trade.result.amount}x {event.trade.result.type.prettyName}")\n}
+
+event player.tradeSelect = org.bukkit.event.inventory.TradeSelectEvent cancellable entity : A player clicks an offer in the list of a trading window.
+  var player: Player = Players.of($.getWhoClicked()) : The player.
+  var index: int = $.getIndex() : The offer's number, from 0.
+  var inventory: Inventory = $.getInventory() : The trading window.
+
+# ------------------------------------------------------------------ more on earlier events
+
+prop PlayerFishEvent.hook: FishHook : The fishing hook.
+  get: $.getHook()
+prop PlayerInteractEvent.useItem: bool rw : Whether the item in the hand does its normal work (a bow is drawn, food is eaten).
+  get: $.useItemInHand() != org.bukkit.event.Event.Result.DENY
+  set: $.setUseItemInHand(v ? org.bukkit.event.Event.Result.DEFAULT : org.bukkit.event.Event.Result.DENY)
+prop PlayerInteractEvent.useBlock: bool rw : Whether the clicked block does its normal work (a door opens, a button is pressed).
+  get: $.useInteractedBlock() != org.bukkit.event.Event.Result.DENY
+  set: $.setUseInteractedBlock(v ? org.bukkit.event.Event.Result.DEFAULT : org.bukkit.event.Event.Result.DENY)
+prop InventoryClickEvent.inventoryAction: string : What the click does: pickup_all, place_one, move_to_other_inventory, hotbar_swap, nothing, ...
+  get: Texts.enumText($.getAction())
+prop InventoryCloseEvent.reason: string : Why the inventory closed: player, open_new, plugin, teleport, disconnect, death, ...
+  get: Texts.enumText($.getReason())
+prop PlayerRespawnEvent.reason: string : Why the player respawns: death, end_portal or plugin.
+  get: Texts.enumText($.getRespawnReason())

@@ -166,6 +166,9 @@ fn Location.spawnDust(color: Color, size: double, count: int) : Shows colored du
 fn Location.spawn(type: EntityType): Entity region modifies : Spawns an entity at the location.
   do: Worlds.spawn(Worlds.world($), type, $)
   ex: let zombie = player.location.spawn(EntityType.ZOMBIE) as Mob\nzombie.target = player
+fn Location.spawn(type: EntityType, setup: function(Entity)): Entity region modifies : Spawns an entity after a function prepared it, so players and other plugins never see it unfinished.
+  do: Worlds.spawn(Worlds.world($), type, $, entity -> ctx.callback(setup, entity))
+  ex: player.location.spawn(EntityType.ZOMBIE, entity => {\n    entity.customName = "<red>Guard"\n    entity.silent = true\n})
 fn Location.dropItem(item: ItemStack): Item region modifies : Drops items at the location.
   do: Worlds.world($).dropItem($, item.clone())
 fn Location.strikeLightning() region modifies : Strikes lightning at the location.
@@ -214,6 +217,19 @@ fn Vector.rotateAroundY(angle: double): Vector pure : The vector rotated around 
   do: $.clone().rotateAroundY(angle)
 fn Vector.rotateAroundZ(angle: double): Vector pure : The vector rotated around the z axis (radians).
   do: $.clone().rotateAroundZ(angle)
+fn Vector.rotateAround(axis: Vector, angle: double): Vector pure : The vector rotated around any axis (radians).
+  do: Terrain.rotate($, axis, angle)
+fn Vector.project(onto: Vector): Vector pure : The part of the vector that points along another one.
+  do: Terrain.project($, onto)
+fn Vector.midpoint(other: Vector): Vector pure : The point halfway to another one.
+  do: $.getMidpoint(other)
+prop Vector.yaw: double pure : The yaw of a player looking along the vector, in degrees (0 for a vertical one).
+  get: Terrain.direction($).getYaw()
+prop Vector.pitch: double pure : The pitch of a player looking along the vector, in degrees.
+  get: Terrain.direction($).getPitch()
+fn Vector.fromAngles(yaw: double, pitch: double): Vector pure static : The vector of length 1 a player with this yaw and pitch looks along.
+  do: new Location(null, 0, 0, 0, (float) yaw, (float) pitch).getDirection()
+  ex: let left = Vector.fromAngles(player.location.yaw - 90, 0)\nplayer.velocity = left.multiply(0.8)
 fn Vector.toLocation(world: World): Location pure : A location at these coordinates.
   do: $.toLocation(world)
 fn Vector.toString(): string pure : Text such as '(1, 0.5, -2)'.
@@ -355,6 +371,8 @@ fn PotionEffect(type: PotionEffectType, duration: Duration, level: int): PotionE
   do: Effects.of(type, duration, level)
 fn PotionEffect(type: PotionEffectType, duration: Duration, level: int, ambient: bool, particles: bool): PotionEffect : A potion effect with beacon-like (ambient) look and optional particles.
   do: Effects.of(type, duration, level, ambient, particles)
+fn PotionEffect(type: PotionEffectType, duration: Duration, level: int, ambient: bool, particles: bool, icon: bool): PotionEffect : A potion effect whose icon in the corner of the screen can be hidden.
+  do: Effects.of(type, duration, level, ambient, particles).withIcon(icon)
 prop PotionEffect.type: PotionEffectType : The kind of effect.
   get: $.getType()
 prop PotionEffect.duration: Duration : How long the effect lasts (negative: forever).

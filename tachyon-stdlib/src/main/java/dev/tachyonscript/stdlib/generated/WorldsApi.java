@@ -238,365 +238,389 @@ public final class WorldsApi {
     public static final FunctionDeclaration LOCATION_SPAWN = FunctionDeclaration.method(MinecraftTypes.LOCATION, "spawn").parameter("type", GeneratedTypes.ENTITY_TYPE).returns(MinecraftTypes.ENTITY).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.REGION, 0)
             .documentation(new Documentation("Spawns an entity at the location.", "", List.of("let zombie = player.location.spawn(EntityType.ZOMBIE) as Mob\nzombie.target = player"), "0.2.0")).build();
     // 06-world.api:169
+    public static final FunctionDeclaration LOCATION_SPAWN_2 = FunctionDeclaration.method(MinecraftTypes.LOCATION, "spawn").parameter("type", GeneratedTypes.ENTITY_TYPE).parameter("setup", Types.function(java.util.List.of(MinecraftTypes.ENTITY), Types.VOID)).returns(MinecraftTypes.ENTITY).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.REGION, 0)
+            .documentation(new Documentation("Spawns an entity after a function prepared it, so players and other plugins never see it unfinished.", "", List.of("player.location.spawn(EntityType.ZOMBIE, entity => {\n    entity.customName = \"<red>Guard\"\n    entity.silent = true\n})"), "0.2.0")).build();
+    // 06-world.api:172
     public static final FunctionDeclaration LOCATION_DROP_ITEM = FunctionDeclaration.method(MinecraftTypes.LOCATION, "dropItem").parameter("item", GeneratedTypes.ITEM_STACK).returns(GeneratedTypes.ITEM).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.REGION, 0)
             .documentation(new Documentation("Drops items at the location.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:171
+    // 06-world.api:174
     public static final FunctionDeclaration LOCATION_STRIKE_LIGHTNING = FunctionDeclaration.method(MinecraftTypes.LOCATION, "strikeLightning").effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.REGION, 0)
             .documentation(new Documentation("Strikes lightning at the location.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:173
+    // 06-world.api:176
     public static final FunctionDeclaration LOCATION_CREATE_EXPLOSION = FunctionDeclaration.method(MinecraftTypes.LOCATION, "createExplosion").parameter("power", Types.DOUBLE).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.REGION, 0)
             .documentation(new Documentation("An explosion at the location.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:175
+    // 06-world.api:178
     public static final FunctionDeclaration LOCATION_SPAWN_TEXT = FunctionDeclaration.method(MinecraftTypes.LOCATION, "spawnText").parameter("text", Types.COMPONENT).returns(GeneratedTypes.TEXT_DISPLAY).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.REGION, 0)
             .documentation(new Documentation("A floating text (hologram) at the location.", "", List.of("let hologram = player.location.add(0, 2, 0).spawnText(\"<gold>Welcome!\")"), "0.2.0")).build();
-    // 06-world.api:181
+    // 06-world.api:184
     public static final FunctionDeclaration VECTOR = FunctionDeclaration.global("Vector").parameter("x", Types.DOUBLE).parameter("y", Types.DOUBLE).parameter("z", Types.DOUBLE).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
             .documentation(new Documentation("A vector.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:183
+    // 06-world.api:186
     public static final PropertyDeclaration VECTOR_X = PropertyDeclaration.member(GeneratedTypes.VECTOR, "x", Types.DOUBLE).getterEffects(Effect.PURE)
             .documentation(new Documentation("The x component.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:185
+    // 06-world.api:188
     public static final PropertyDeclaration VECTOR_Y = PropertyDeclaration.member(GeneratedTypes.VECTOR, "y", Types.DOUBLE).getterEffects(Effect.PURE)
             .documentation(new Documentation("The y component.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:187
+    // 06-world.api:190
     public static final PropertyDeclaration VECTOR_Z = PropertyDeclaration.member(GeneratedTypes.VECTOR, "z", Types.DOUBLE).getterEffects(Effect.PURE)
             .documentation(new Documentation("The z component.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:189
+    // 06-world.api:192
     public static final PropertyDeclaration VECTOR_LENGTH = PropertyDeclaration.member(GeneratedTypes.VECTOR, "length", Types.DOUBLE).getterEffects(Effect.PURE)
             .documentation(new Documentation("The vector's length.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:191
+    // 06-world.api:194
     public static final PropertyDeclaration VECTOR_LENGTH_SQUARED = PropertyDeclaration.member(GeneratedTypes.VECTOR, "lengthSquared", Types.DOUBLE).getterEffects(Effect.PURE)
             .documentation(new Documentation("The squared length (faster than length, for comparisons).", "", List.of(), "0.2.0")).build();
-    // 06-world.api:193
+    // 06-world.api:196
     public static final PropertyDeclaration VECTOR_IS_ZERO = PropertyDeclaration.member(GeneratedTypes.VECTOR, "isZero", Types.BOOL).getterEffects(Effect.PURE)
             .documentation(new Documentation("Whether every component is 0.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:195
+    // 06-world.api:198
     public static final FunctionDeclaration VECTOR_NORMALIZE = FunctionDeclaration.method(GeneratedTypes.VECTOR, "normalize").returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
             .documentation(new Documentation("The vector with length 1 (same direction).", "", List.of(), "0.2.0")).build();
-    // 06-world.api:197
+    // 06-world.api:200
     public static final FunctionDeclaration VECTOR_ADD = FunctionDeclaration.method(GeneratedTypes.VECTOR, "add").parameter("other", GeneratedTypes.VECTOR).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
             .documentation(new Documentation("The sum of two vectors.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:199
+    // 06-world.api:202
     public static final FunctionDeclaration VECTOR_SUBTRACT = FunctionDeclaration.method(GeneratedTypes.VECTOR, "subtract").parameter("other", GeneratedTypes.VECTOR).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
             .documentation(new Documentation("The difference of two vectors.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:201
+    // 06-world.api:204
     public static final FunctionDeclaration VECTOR_MULTIPLY = FunctionDeclaration.method(GeneratedTypes.VECTOR, "multiply").parameter("factor", Types.DOUBLE).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
             .documentation(new Documentation("The vector scaled by a factor.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:203
+    // 06-world.api:206
     public static final FunctionDeclaration VECTOR_DOT = FunctionDeclaration.method(GeneratedTypes.VECTOR, "dot").parameter("other", GeneratedTypes.VECTOR).returns(Types.DOUBLE).effects(Effect.PURE)
             .documentation(new Documentation("The dot product.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:205
+    // 06-world.api:208
     public static final FunctionDeclaration VECTOR_CROSS = FunctionDeclaration.method(GeneratedTypes.VECTOR, "cross").parameter("other", GeneratedTypes.VECTOR).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
             .documentation(new Documentation("The cross product.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:207
+    // 06-world.api:210
     public static final FunctionDeclaration VECTOR_DISTANCE = FunctionDeclaration.method(GeneratedTypes.VECTOR, "distance").parameter("other", GeneratedTypes.VECTOR).returns(Types.DOUBLE).effects(Effect.PURE)
             .documentation(new Documentation("The distance between the two points.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:209
+    // 06-world.api:212
     public static final FunctionDeclaration VECTOR_ANGLE = FunctionDeclaration.method(GeneratedTypes.VECTOR, "angle").parameter("other", GeneratedTypes.VECTOR).returns(Types.DOUBLE).effects(Effect.PURE)
             .documentation(new Documentation("The angle between two vectors, in radians.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:211
+    // 06-world.api:214
     public static final FunctionDeclaration VECTOR_ROTATE_AROUND_X = FunctionDeclaration.method(GeneratedTypes.VECTOR, "rotateAroundX").parameter("angle", Types.DOUBLE).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
             .documentation(new Documentation("The vector rotated around the x axis (radians).", "", List.of(), "0.2.0")).build();
-    // 06-world.api:213
+    // 06-world.api:216
     public static final FunctionDeclaration VECTOR_ROTATE_AROUND_Y = FunctionDeclaration.method(GeneratedTypes.VECTOR, "rotateAroundY").parameter("angle", Types.DOUBLE).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
             .documentation(new Documentation("The vector rotated around the y (vertical) axis (radians).", "", List.of(), "0.2.0")).build();
-    // 06-world.api:215
+    // 06-world.api:218
     public static final FunctionDeclaration VECTOR_ROTATE_AROUND_Z = FunctionDeclaration.method(GeneratedTypes.VECTOR, "rotateAroundZ").parameter("angle", Types.DOUBLE).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
             .documentation(new Documentation("The vector rotated around the z axis (radians).", "", List.of(), "0.2.0")).build();
-    // 06-world.api:217
+    // 06-world.api:220
+    public static final FunctionDeclaration VECTOR_ROTATE_AROUND = FunctionDeclaration.method(GeneratedTypes.VECTOR, "rotateAround").parameter("axis", GeneratedTypes.VECTOR).parameter("angle", Types.DOUBLE).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
+            .documentation(new Documentation("The vector rotated around any axis (radians).", "", List.of(), "0.2.0")).build();
+    // 06-world.api:222
+    public static final FunctionDeclaration VECTOR_PROJECT = FunctionDeclaration.method(GeneratedTypes.VECTOR, "project").parameter("onto", GeneratedTypes.VECTOR).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
+            .documentation(new Documentation("The part of the vector that points along another one.", "", List.of(), "0.2.0")).build();
+    // 06-world.api:224
+    public static final FunctionDeclaration VECTOR_MIDPOINT = FunctionDeclaration.method(GeneratedTypes.VECTOR, "midpoint").parameter("other", GeneratedTypes.VECTOR).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
+            .documentation(new Documentation("The point halfway to another one.", "", List.of(), "0.2.0")).build();
+    // 06-world.api:226
+    public static final PropertyDeclaration VECTOR_YAW = PropertyDeclaration.member(GeneratedTypes.VECTOR, "yaw", Types.DOUBLE).getterEffects(Effect.PURE)
+            .documentation(new Documentation("The yaw of a player looking along the vector, in degrees (0 for a vertical one).", "", List.of(), "0.2.0")).build();
+    // 06-world.api:228
+    public static final PropertyDeclaration VECTOR_PITCH = PropertyDeclaration.member(GeneratedTypes.VECTOR, "pitch", Types.DOUBLE).getterEffects(Effect.PURE)
+            .documentation(new Documentation("The pitch of a player looking along the vector, in degrees.", "", List.of(), "0.2.0")).build();
+    // 06-world.api:230
+    public static final FunctionDeclaration VECTOR_FROM_ANGLES = FunctionDeclaration.global("Vector.fromAngles").parameter("yaw", Types.DOUBLE).parameter("pitch", Types.DOUBLE).returns(GeneratedTypes.VECTOR).effects(Effect.PURE)
+            .documentation(new Documentation("The vector of length 1 a player with this yaw and pitch looks along.", "", List.of("let left = Vector.fromAngles(player.location.yaw - 90, 0)\nplayer.velocity = left.multiply(0.8)"), "0.2.0")).build();
+    // 06-world.api:233
     public static final FunctionDeclaration VECTOR_TO_LOCATION = FunctionDeclaration.method(GeneratedTypes.VECTOR, "toLocation").parameter("world", MinecraftTypes.WORLD).returns(MinecraftTypes.LOCATION).effects(Effect.PURE)
             .documentation(new Documentation("A location at these coordinates.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:219
+    // 06-world.api:235
     public static final FunctionDeclaration VECTOR_TO_STRING = FunctionDeclaration.method(GeneratedTypes.VECTOR, "toString").returns(Types.STRING).effects(Effect.PURE)
             .documentation(new Documentation("Text such as '(1, 0.5, -2)'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:224
+    // 06-world.api:240
     public static final PropertyDeclaration BLOCK_TYPE = PropertyDeclaration.member(MinecraftTypes.BLOCK, "type", GeneratedTypes.MATERIAL).mutable().getterThreading(ThreadingRequirement.REGION).setterThreading(ThreadingRequirement.REGION).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The block's material.", "", List.of("event block.break {\n    if block.type == Material.DIAMOND_ORE {\n        player.send(\"<aqua>Diamonds!\")\n    }\n}"), "0.2.0")).build();
-    // 06-world.api:228
+    // 06-world.api:244
     public static final PropertyDeclaration BLOCK_X = PropertyDeclaration.member(MinecraftTypes.BLOCK, "x", Types.INT)
             .documentation(new Documentation("The block's x coordinate.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:230
+    // 06-world.api:246
     public static final PropertyDeclaration BLOCK_Y = PropertyDeclaration.member(MinecraftTypes.BLOCK, "y", Types.INT)
             .documentation(new Documentation("The block's y coordinate.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:232
+    // 06-world.api:248
     public static final PropertyDeclaration BLOCK_Z = PropertyDeclaration.member(MinecraftTypes.BLOCK, "z", Types.INT)
             .documentation(new Documentation("The block's z coordinate.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:234
+    // 06-world.api:250
     public static final PropertyDeclaration BLOCK_BLOCK_DATA = PropertyDeclaration.member(MinecraftTypes.BLOCK, "blockData", Types.STRING).mutable().getterThreading(ThreadingRequirement.REGION).setterThreading(ThreadingRequirement.REGION).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The full block state, e.g. 'minecraft:oak_stairs[facing=north,half=bottom]'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:237
+    // 06-world.api:253
     public static final PropertyDeclaration BLOCK_LIGHT_LEVEL = PropertyDeclaration.member(MinecraftTypes.BLOCK, "lightLevel", Types.INT)
             .documentation(new Documentation("The light level at the block, 0 to 15.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:239
+    // 06-world.api:255
     public static final PropertyDeclaration BLOCK_SKY_LIGHT = PropertyDeclaration.member(MinecraftTypes.BLOCK, "skyLight", Types.INT)
             .documentation(new Documentation("The light from the sky at the block, 0 to 15.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:241
+    // 06-world.api:257
     public static final PropertyDeclaration BLOCK_BIOME = PropertyDeclaration.member(MinecraftTypes.BLOCK, "biome", GeneratedTypes.BIOME).mutable().getterThreading(ThreadingRequirement.REGION).setterThreading(ThreadingRequirement.REGION).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("The biome at the block.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:244
+    // 06-world.api:260
     public static final PropertyDeclaration BLOCK_IS_EMPTY = PropertyDeclaration.member(MinecraftTypes.BLOCK, "isEmpty", Types.BOOL)
             .documentation(new Documentation("Whether the block is air.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:246
+    // 06-world.api:262
     public static final PropertyDeclaration BLOCK_IS_LIQUID = PropertyDeclaration.member(MinecraftTypes.BLOCK, "isLiquid", Types.BOOL)
             .documentation(new Documentation("Whether the block is water or lava.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:248
+    // 06-world.api:264
     public static final PropertyDeclaration BLOCK_IS_SOLID = PropertyDeclaration.member(MinecraftTypes.BLOCK, "isSolid", Types.BOOL)
             .documentation(new Documentation("Whether the block is solid.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:250
+    // 06-world.api:266
     public static final PropertyDeclaration BLOCK_IS_PASSABLE = PropertyDeclaration.member(MinecraftTypes.BLOCK, "isPassable", Types.BOOL)
             .documentation(new Documentation("Whether entities can walk through the block.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:252
+    // 06-world.api:268
     public static final PropertyDeclaration BLOCK_HARDNESS = PropertyDeclaration.member(MinecraftTypes.BLOCK, "hardness", Types.DOUBLE)
             .documentation(new Documentation("How long the block takes to break.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:254
+    // 06-world.api:270
     public static final PropertyDeclaration BLOCK_IS_POWERED = PropertyDeclaration.member(MinecraftTypes.BLOCK, "isPowered", Types.BOOL)
             .documentation(new Documentation("Whether the block receives redstone power.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:256
+    // 06-world.api:272
     public static final PropertyDeclaration BLOCK_REDSTONE_POWER = PropertyDeclaration.member(MinecraftTypes.BLOCK, "redstonePower", Types.INT)
             .documentation(new Documentation("The redstone power the block receives, 0 to 15.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:258
+    // 06-world.api:274
     public static final PropertyDeclaration BLOCK_DROPS = PropertyDeclaration.member(MinecraftTypes.BLOCK, "drops", Types.list(GeneratedTypes.ITEM_STACK))
             .documentation(new Documentation("The items the block drops when broken by hand.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:260
+    // 06-world.api:276
     public static final PropertyDeclaration BLOCK_CENTER = PropertyDeclaration.member(MinecraftTypes.BLOCK, "center", MinecraftTypes.LOCATION)
             .documentation(new Documentation("The center of the block.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:262
+    // 06-world.api:278
     public static final PropertyDeclaration BLOCK_CHUNK = PropertyDeclaration.member(MinecraftTypes.BLOCK, "chunk", GeneratedTypes.CHUNK)
             .documentation(new Documentation("The block's chunk.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:264
+    // 06-world.api:280
     public static final PropertyDeclaration BLOCK_INVENTORY = PropertyDeclaration.member(MinecraftTypes.BLOCK, "inventory", Types.nullable(GeneratedTypes.INVENTORY))
             .documentation(new Documentation("The inventory of a container (chest, barrel, furnace, ...), or null.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:266
+    // 06-world.api:282
     public static final FunctionDeclaration BLOCK_RELATIVE = FunctionDeclaration.method(MinecraftTypes.BLOCK, "relative").parameter("face", GeneratedTypes.BLOCK_FACE).returns(MinecraftTypes.BLOCK)
             .documentation(new Documentation("The neighbouring block in a direction.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:268
+    // 06-world.api:284
     public static final FunctionDeclaration BLOCK_RELATIVE_2 = FunctionDeclaration.method(MinecraftTypes.BLOCK, "relative").parameter("x", Types.INT).parameter("y", Types.INT).parameter("z", Types.INT).returns(MinecraftTypes.BLOCK)
             .documentation(new Documentation("The block at an offset.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:270
+    // 06-world.api:286
     public static final FunctionDeclaration BLOCK_DROPS_WITH = FunctionDeclaration.method(MinecraftTypes.BLOCK, "dropsWith").parameter("tool", GeneratedTypes.ITEM_STACK).returns(Types.list(GeneratedTypes.ITEM_STACK))
             .documentation(new Documentation("The items the block drops when broken with a tool.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:272
+    // 06-world.api:288
     public static final FunctionDeclaration BLOCK_BREAK_NATURALLY = FunctionDeclaration.method(MinecraftTypes.BLOCK, "breakNaturally").returns(Types.BOOL).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.REGION, 0)
             .documentation(new Documentation("Breaks the block and drops its items; false if it was air.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:274
+    // 06-world.api:290
     public static final FunctionDeclaration BLOCK_BREAK_NATURALLY_2 = FunctionDeclaration.method(MinecraftTypes.BLOCK, "breakNaturally").parameter("tool", GeneratedTypes.ITEM_STACK).returns(Types.BOOL).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.REGION, 0)
             .documentation(new Documentation("Breaks the block as if with a tool.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:276
+    // 06-world.api:292
     public static final FunctionDeclaration BLOCK_SIGN_LINE = FunctionDeclaration.method(MinecraftTypes.BLOCK, "signLine").parameter("index", Types.INT).returns(Types.nullable(Types.COMPONENT))
             .documentation(new Documentation("A line (0 to 3) of the front of a sign, or null if the block is not a sign.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:278
+    // 06-world.api:294
     public static final FunctionDeclaration BLOCK_SET_SIGN_LINE = FunctionDeclaration.method(MinecraftTypes.BLOCK, "setSignLine").parameter("index", Types.INT).parameter("text", Types.COMPONENT).effects(Effect.MODIFIES_WORLD).threading(ThreadingRequirement.REGION, 0)
             .documentation(new Documentation("Changes a line (0 to 3) of the front of a sign.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:280
+    // 06-world.api:296
     public static final FunctionDeclaration BLOCK_TO_STRING = FunctionDeclaration.method(MinecraftTypes.BLOCK, "toString").returns(Types.STRING)
             .documentation(new Documentation("Text such as 'stone at world 10, 64, -3'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:285
+    // 06-world.api:301
     public static final PropertyDeclaration CHUNK_X = PropertyDeclaration.member(GeneratedTypes.CHUNK, "x", Types.INT)
             .documentation(new Documentation("The chunk's x coordinate (block x / 16).", "", List.of(), "0.2.0")).build();
-    // 06-world.api:287
+    // 06-world.api:303
     public static final PropertyDeclaration CHUNK_Z = PropertyDeclaration.member(GeneratedTypes.CHUNK, "z", Types.INT)
             .documentation(new Documentation("The chunk's z coordinate (block z / 16).", "", List.of(), "0.2.0")).build();
-    // 06-world.api:289
+    // 06-world.api:305
     public static final PropertyDeclaration CHUNK_WORLD = PropertyDeclaration.member(GeneratedTypes.CHUNK, "world", MinecraftTypes.WORLD)
             .documentation(new Documentation("The chunk's world.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:291
+    // 06-world.api:307
     public static final PropertyDeclaration CHUNK_IS_LOADED = PropertyDeclaration.member(GeneratedTypes.CHUNK, "isLoaded", Types.BOOL)
             .documentation(new Documentation("Whether the chunk is loaded.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:293
+    // 06-world.api:309
     public static final PropertyDeclaration CHUNK_ENTITIES = PropertyDeclaration.member(GeneratedTypes.CHUNK, "entities", Types.list(MinecraftTypes.ENTITY))
             .documentation(new Documentation("The entities in the chunk.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:295
+    // 06-world.api:311
     public static final PropertyDeclaration CHUNK_FORCE_LOADED = PropertyDeclaration.member(GeneratedTypes.CHUNK, "forceLoaded", Types.BOOL).mutable().getterThreading(ThreadingRequirement.GLOBAL).setterThreading(ThreadingRequirement.GLOBAL).setterEffects(Effect.MODIFIES_WORLD)
             .documentation(new Documentation("Whether the chunk stays loaded without players.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:298
+    // 06-world.api:314
     public static final FunctionDeclaration CHUNK_TO_STRING = FunctionDeclaration.method(GeneratedTypes.CHUNK, "toString").returns(Types.STRING)
             .documentation(new Documentation("Text such as 'world 3, -7'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:303
+    // 06-world.api:319
     public static final FunctionDeclaration COLOR = FunctionDeclaration.global("Color").parameter("red", Types.INT).parameter("green", Types.INT).parameter("blue", Types.INT).returns(GeneratedTypes.COLOR).effects(Effect.PURE)
             .documentation(new Documentation("A color from red, green and blue (0 to 255).", "", List.of(), "0.2.0")).build();
-    // 06-world.api:305
+    // 06-world.api:321
     public static final FunctionDeclaration COLOR_FROM_HEX = FunctionDeclaration.global("Color.fromHex").parameter("hex", Types.STRING).returns(Types.nullable(GeneratedTypes.COLOR)).effects(Effect.PURE)
             .documentation(new Documentation("A color from text such as '#ff8800'; null if the text is not a color.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:307
+    // 06-world.api:323
     public static final PropertyDeclaration COLOR_RED = PropertyDeclaration.member(GeneratedTypes.COLOR, "red", Types.INT).getterEffects(Effect.PURE)
             .documentation(new Documentation("The red part, 0 to 255.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:309
+    // 06-world.api:325
     public static final PropertyDeclaration COLOR_GREEN = PropertyDeclaration.member(GeneratedTypes.COLOR, "green", Types.INT).getterEffects(Effect.PURE)
             .documentation(new Documentation("The green part, 0 to 255.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:311
+    // 06-world.api:327
     public static final PropertyDeclaration COLOR_BLUE = PropertyDeclaration.member(GeneratedTypes.COLOR, "blue", Types.INT).getterEffects(Effect.PURE)
             .documentation(new Documentation("The blue part, 0 to 255.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:313
+    // 06-world.api:329
     public static final PropertyDeclaration COLOR_HEX = PropertyDeclaration.member(GeneratedTypes.COLOR, "hex", Types.STRING).getterEffects(Effect.PURE)
             .documentation(new Documentation("The color as text, e.g. '#ff8800'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:315
+    // 06-world.api:331
     public static final FunctionDeclaration COLOR_TO_STRING = FunctionDeclaration.method(GeneratedTypes.COLOR, "toString").returns(Types.STRING).effects(Effect.PURE)
             .documentation(new Documentation("The color as text, e.g. '#ff8800'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:317
+    // 06-world.api:333
     public static final PropertyDeclaration COLOR_WHITE = PropertyDeclaration.global("Color.WHITE", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("White.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:319
+    // 06-world.api:335
     public static final PropertyDeclaration COLOR_SILVER = PropertyDeclaration.global("Color.SILVER", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Light gray.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:321
+    // 06-world.api:337
     public static final PropertyDeclaration COLOR_GRAY = PropertyDeclaration.global("Color.GRAY", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Gray.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:323
+    // 06-world.api:339
     public static final PropertyDeclaration COLOR_BLACK = PropertyDeclaration.global("Color.BLACK", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Black.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:325
+    // 06-world.api:341
     public static final PropertyDeclaration COLOR_RED_2 = PropertyDeclaration.global("Color.RED", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Red.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:327
+    // 06-world.api:343
     public static final PropertyDeclaration COLOR_MAROON = PropertyDeclaration.global("Color.MAROON", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Dark red.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:329
+    // 06-world.api:345
     public static final PropertyDeclaration COLOR_YELLOW = PropertyDeclaration.global("Color.YELLOW", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Yellow.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:331
+    // 06-world.api:347
     public static final PropertyDeclaration COLOR_OLIVE = PropertyDeclaration.global("Color.OLIVE", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Olive.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:333
+    // 06-world.api:349
     public static final PropertyDeclaration COLOR_LIME = PropertyDeclaration.global("Color.LIME", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Lime.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:335
+    // 06-world.api:351
     public static final PropertyDeclaration COLOR_GREEN_2 = PropertyDeclaration.global("Color.GREEN", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Green.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:337
+    // 06-world.api:353
     public static final PropertyDeclaration COLOR_AQUA = PropertyDeclaration.global("Color.AQUA", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Aqua.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:339
+    // 06-world.api:355
     public static final PropertyDeclaration COLOR_TEAL = PropertyDeclaration.global("Color.TEAL", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Teal.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:341
+    // 06-world.api:357
     public static final PropertyDeclaration COLOR_BLUE_2 = PropertyDeclaration.global("Color.BLUE", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Blue.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:343
+    // 06-world.api:359
     public static final PropertyDeclaration COLOR_NAVY = PropertyDeclaration.global("Color.NAVY", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Navy.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:345
+    // 06-world.api:361
     public static final PropertyDeclaration COLOR_FUCHSIA = PropertyDeclaration.global("Color.FUCHSIA", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Fuchsia.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:347
+    // 06-world.api:363
     public static final PropertyDeclaration COLOR_PURPLE = PropertyDeclaration.global("Color.PURPLE", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Purple.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:349
+    // 06-world.api:365
     public static final PropertyDeclaration COLOR_ORANGE = PropertyDeclaration.global("Color.ORANGE", GeneratedTypes.COLOR).getterEffects(Effect.PURE)
             .documentation(new Documentation("Orange.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:354
+    // 06-world.api:370
     public static final FunctionDeclaration POTION_EFFECT = FunctionDeclaration.global("PotionEffect").parameter("type", GeneratedTypes.POTION_EFFECT_TYPE).parameter("duration", Types.DURATION).parameter("level", Types.INT).returns(GeneratedTypes.POTION_EFFECT)
             .documentation(new Documentation("A potion effect; level 1 is the normal strength, a negative duration lasts forever.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:356
+    // 06-world.api:372
     public static final FunctionDeclaration POTION_EFFECT_2 = FunctionDeclaration.global("PotionEffect").parameter("type", GeneratedTypes.POTION_EFFECT_TYPE).parameter("duration", Types.DURATION).parameter("level", Types.INT).parameter("ambient", Types.BOOL).parameter("particles", Types.BOOL).returns(GeneratedTypes.POTION_EFFECT)
             .documentation(new Documentation("A potion effect with beacon-like (ambient) look and optional particles.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:358
+    // 06-world.api:374
+    public static final FunctionDeclaration POTION_EFFECT_3 = FunctionDeclaration.global("PotionEffect").parameter("type", GeneratedTypes.POTION_EFFECT_TYPE).parameter("duration", Types.DURATION).parameter("level", Types.INT).parameter("ambient", Types.BOOL).parameter("particles", Types.BOOL).parameter("icon", Types.BOOL).returns(GeneratedTypes.POTION_EFFECT)
+            .documentation(new Documentation("A potion effect whose icon in the corner of the screen can be hidden.", "", List.of(), "0.2.0")).build();
+    // 06-world.api:376
     public static final PropertyDeclaration POTION_EFFECT_TYPE = PropertyDeclaration.member(GeneratedTypes.POTION_EFFECT, "type", GeneratedTypes.POTION_EFFECT_TYPE)
             .documentation(new Documentation("The kind of effect.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:360
+    // 06-world.api:378
     public static final PropertyDeclaration POTION_EFFECT_DURATION = PropertyDeclaration.member(GeneratedTypes.POTION_EFFECT, "duration", Types.DURATION)
             .documentation(new Documentation("How long the effect lasts (negative: forever).", "", List.of(), "0.2.0")).build();
-    // 06-world.api:362
+    // 06-world.api:380
     public static final PropertyDeclaration POTION_EFFECT_LEVEL = PropertyDeclaration.member(GeneratedTypes.POTION_EFFECT, "level", Types.INT)
             .documentation(new Documentation("The strength, 1 for the normal effect.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:364
+    // 06-world.api:382
     public static final PropertyDeclaration POTION_EFFECT_AMBIENT = PropertyDeclaration.member(GeneratedTypes.POTION_EFFECT, "ambient", Types.BOOL)
             .documentation(new Documentation("Whether the effect looks like a beacon effect.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:366
+    // 06-world.api:384
     public static final PropertyDeclaration POTION_EFFECT_PARTICLES = PropertyDeclaration.member(GeneratedTypes.POTION_EFFECT, "particles", Types.BOOL)
             .documentation(new Documentation("Whether the effect shows particles.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:368
+    // 06-world.api:386
     public static final FunctionDeclaration POTION_EFFECT_TO_STRING = FunctionDeclaration.method(GeneratedTypes.POTION_EFFECT, "toString").returns(Types.STRING)
             .documentation(new Documentation("Text such as 'speed 2 (30s)'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:373
+    // 06-world.api:391
     public static final PropertyDeclaration ENTITY_TYPE_KEY = PropertyDeclaration.member(GeneratedTypes.ENTITY_TYPE, "key", Types.STRING)
             .documentation(new Documentation("The entity type's key, e.g. 'minecraft:zombie'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:375
+    // 06-world.api:393
     public static final PropertyDeclaration ENTITY_TYPE_IS_ALIVE = PropertyDeclaration.member(GeneratedTypes.ENTITY_TYPE, "isAlive", Types.BOOL)
             .documentation(new Documentation("Whether entities of this type are living entities.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:377
+    // 06-world.api:395
     public static final PropertyDeclaration ENTITY_TYPE_IS_SPAWNABLE = PropertyDeclaration.member(GeneratedTypes.ENTITY_TYPE, "isSpawnable", Types.BOOL)
             .documentation(new Documentation("Whether entities of this type can be spawned.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:379
+    // 06-world.api:397
     public static final FunctionDeclaration ENTITY_TYPE_TO_STRING = FunctionDeclaration.method(GeneratedTypes.ENTITY_TYPE, "toString").returns(Types.STRING)
             .documentation(new Documentation("The key without 'minecraft:', e.g. 'zombie'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:381
+    // 06-world.api:399
     public static final PropertyDeclaration SOUND_KEY = PropertyDeclaration.member(GeneratedTypes.SOUND, "key", Types.STRING)
             .documentation(new Documentation("The sound's key, e.g. 'minecraft:entity.player.levelup'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:383
+    // 06-world.api:401
     public static final FunctionDeclaration SOUND_TO_STRING = FunctionDeclaration.method(GeneratedTypes.SOUND, "toString").returns(Types.STRING)
             .documentation(new Documentation("The key without 'minecraft:'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:385
+    // 06-world.api:403
     public static final PropertyDeclaration PARTICLE_KEY = PropertyDeclaration.member(GeneratedTypes.PARTICLE, "key", Types.STRING)
             .documentation(new Documentation("The particle's key, e.g. 'minecraft:flame'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:387
+    // 06-world.api:405
     public static final FunctionDeclaration PARTICLE_TO_STRING = FunctionDeclaration.method(GeneratedTypes.PARTICLE, "toString").returns(Types.STRING)
             .documentation(new Documentation("The key without 'minecraft:'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:389
+    // 06-world.api:407
     public static final PropertyDeclaration POTION_EFFECT_TYPE_KEY = PropertyDeclaration.member(GeneratedTypes.POTION_EFFECT_TYPE, "key", Types.STRING)
             .documentation(new Documentation("The effect's key, e.g. 'minecraft:speed'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:391
+    // 06-world.api:409
     public static final PropertyDeclaration POTION_EFFECT_TYPE_IS_INSTANT = PropertyDeclaration.member(GeneratedTypes.POTION_EFFECT_TYPE, "isInstant", Types.BOOL)
             .documentation(new Documentation("Whether the effect happens at once (instant health, ...).", "", List.of(), "0.2.0")).build();
-    // 06-world.api:393
+    // 06-world.api:411
     public static final FunctionDeclaration POTION_EFFECT_TYPE_TO_STRING = FunctionDeclaration.method(GeneratedTypes.POTION_EFFECT_TYPE, "toString").returns(Types.STRING)
             .documentation(new Documentation("The key without 'minecraft:'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:395
+    // 06-world.api:413
     public static final PropertyDeclaration BIOME_KEY = PropertyDeclaration.member(GeneratedTypes.BIOME, "key", Types.STRING)
             .documentation(new Documentation("The biome's key, e.g. 'minecraft:plains'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:397
+    // 06-world.api:415
     public static final FunctionDeclaration BIOME_TO_STRING = FunctionDeclaration.method(GeneratedTypes.BIOME, "toString").returns(Types.STRING)
             .documentation(new Documentation("The key without 'minecraft:'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:399
+    // 06-world.api:417
     public static final PropertyDeclaration ATTRIBUTE_KEY = PropertyDeclaration.member(GeneratedTypes.ATTRIBUTE, "key", Types.STRING)
             .documentation(new Documentation("The attribute's key, e.g. 'minecraft:max_health'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:401
+    // 06-world.api:419
     public static final FunctionDeclaration ATTRIBUTE_TO_STRING = FunctionDeclaration.method(GeneratedTypes.ATTRIBUTE, "toString").returns(Types.STRING)
             .documentation(new Documentation("The key without 'minecraft:'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:403
+    // 06-world.api:421
     public static final FunctionDeclaration BLOCK_FACE_TO_STRING = FunctionDeclaration.method(GeneratedTypes.BLOCK_FACE, "toString").returns(Types.STRING)
             .documentation(new Documentation("The direction in lower case, e.g. 'north'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:405
+    // 06-world.api:423
     public static final PropertyDeclaration BLOCK_FACE_OPPOSITE = PropertyDeclaration.member(GeneratedTypes.BLOCK_FACE, "opposite", GeneratedTypes.BLOCK_FACE)
             .documentation(new Documentation("The opposite direction.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:407
+    // 06-world.api:425
     public static final FunctionDeclaration ITEM_FLAG_TO_STRING = FunctionDeclaration.method(GeneratedTypes.ITEM_FLAG, "toString").returns(Types.STRING)
             .documentation(new Documentation("The flag in lower case.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:409
+    // 06-world.api:427
     public static final FunctionDeclaration EQUIPMENT_SLOT_TO_STRING = FunctionDeclaration.method(GeneratedTypes.EQUIPMENT_SLOT, "toString").returns(Types.STRING)
             .documentation(new Documentation("The slot in lower case.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:411
+    // 06-world.api:429
     public static final FunctionDeclaration CLICK_TYPE_TO_STRING = FunctionDeclaration.method(GeneratedTypes.CLICK_TYPE, "toString").returns(Types.STRING)
             .documentation(new Documentation("The click type in lower case, e.g. 'shift_left'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:413
+    // 06-world.api:431
     public static final FunctionDeclaration INVENTORY_TYPE_TO_STRING = FunctionDeclaration.method(GeneratedTypes.INVENTORY_TYPE, "toString").returns(Types.STRING)
             .documentation(new Documentation("The inventory kind in lower case.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:415
+    // 06-world.api:433
     public static final FunctionDeclaration ACTION_TO_STRING = FunctionDeclaration.method(GeneratedTypes.ACTION, "toString").returns(Types.STRING)
             .documentation(new Documentation("The action in lower case, e.g. 'right_click_block'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:417
+    // 06-world.api:435
     public static final FunctionDeclaration DAMAGE_CAUSE_TO_STRING = FunctionDeclaration.method(GeneratedTypes.DAMAGE_CAUSE, "toString").returns(Types.STRING)
             .documentation(new Documentation("The cause in lower case, e.g. 'fall'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:419
+    // 06-world.api:437
     public static final FunctionDeclaration SPAWN_REASON_TO_STRING = FunctionDeclaration.method(GeneratedTypes.SPAWN_REASON, "toString").returns(Types.STRING)
             .documentation(new Documentation("The reason in lower case, e.g. 'natural'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:421
+    // 06-world.api:439
     public static final FunctionDeclaration TELEPORT_CAUSE_TO_STRING = FunctionDeclaration.method(GeneratedTypes.TELEPORT_CAUSE, "toString").returns(Types.STRING)
             .documentation(new Documentation("The cause in lower case, e.g. 'ender_pearl'.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:423
+    // 06-world.api:441
     public static final FunctionDeclaration DIFFICULTY_TO_STRING = FunctionDeclaration.method(GeneratedTypes.DIFFICULTY, "toString").returns(Types.STRING)
             .documentation(new Documentation("The difficulty in lower case.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:425
+    // 06-world.api:443
     public static final FunctionDeclaration ENVIRONMENT_TO_STRING = FunctionDeclaration.method(GeneratedTypes.ENVIRONMENT, "toString").returns(Types.STRING)
             .documentation(new Documentation("The environment in lower case.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:427
+    // 06-world.api:445
     public static final FunctionDeclaration BAR_COLOR_TO_STRING = FunctionDeclaration.method(GeneratedTypes.BAR_COLOR, "toString").returns(Types.STRING)
             .documentation(new Documentation("The color in lower case.", "", List.of(), "0.2.0")).build();
-    // 06-world.api:429
+    // 06-world.api:447
     public static final FunctionDeclaration BAR_STYLE_TO_STRING = FunctionDeclaration.method(GeneratedTypes.BAR_STYLE, "toString").returns(Types.STRING)
             .documentation(new Documentation("The style in lower case.", "", List.of(), "0.2.0")).build();
 
-    public static final List<PropertyDeclaration> PROPERTIES = List.of(WORLD_FULL_TIME, WORLD_IS_DAY, WORLD_IS_NIGHT, WORLD_STORM, WORLD_THUNDERING, WORLD_WEATHER_DURATION, WORLD_DIFFICULTY, WORLD_SPAWN_LOCATION, WORLD_SEED, WORLD_ENVIRONMENT, WORLD_PVP, WORLD_ENTITIES, WORLD_LIVING_ENTITIES, WORLD_MIN_HEIGHT, WORLD_MAX_HEIGHT, WORLD_SEA_LEVEL, WORLD_BORDER_SIZE, WORLD_BORDER_CENTER, LOCATION_BLOCK_X, LOCATION_BLOCK_Y, LOCATION_BLOCK_Z, LOCATION_DIRECTION, LOCATION_CENTER, LOCATION_BLOCK_LOCATION, LOCATION_CHUNK, LOCATION_IS_CHUNK_LOADED, LOCATION_HIGHEST_BLOCK, LOCATION_LIGHT_LEVEL, LOCATION_BIOME, LOCATION_IS_SAFE, VECTOR_X, VECTOR_Y, VECTOR_Z, VECTOR_LENGTH, VECTOR_LENGTH_SQUARED, VECTOR_IS_ZERO, BLOCK_TYPE, BLOCK_X, BLOCK_Y, BLOCK_Z, BLOCK_BLOCK_DATA, BLOCK_LIGHT_LEVEL, BLOCK_SKY_LIGHT, BLOCK_BIOME, BLOCK_IS_EMPTY, BLOCK_IS_LIQUID, BLOCK_IS_SOLID, BLOCK_IS_PASSABLE, BLOCK_HARDNESS, BLOCK_IS_POWERED, BLOCK_REDSTONE_POWER, BLOCK_DROPS, BLOCK_CENTER, BLOCK_CHUNK, BLOCK_INVENTORY, CHUNK_X, CHUNK_Z, CHUNK_WORLD, CHUNK_IS_LOADED, CHUNK_ENTITIES, CHUNK_FORCE_LOADED, COLOR_RED, COLOR_GREEN, COLOR_BLUE, COLOR_HEX, COLOR_WHITE, COLOR_SILVER, COLOR_GRAY, COLOR_BLACK, COLOR_RED_2, COLOR_MAROON, COLOR_YELLOW, COLOR_OLIVE, COLOR_LIME, COLOR_GREEN_2, COLOR_AQUA, COLOR_TEAL, COLOR_BLUE_2, COLOR_NAVY, COLOR_FUCHSIA, COLOR_PURPLE, COLOR_ORANGE, POTION_EFFECT_TYPE, POTION_EFFECT_DURATION, POTION_EFFECT_LEVEL, POTION_EFFECT_AMBIENT, POTION_EFFECT_PARTICLES, ENTITY_TYPE_KEY, ENTITY_TYPE_IS_ALIVE, ENTITY_TYPE_IS_SPAWNABLE, SOUND_KEY, PARTICLE_KEY, POTION_EFFECT_TYPE_KEY, POTION_EFFECT_TYPE_IS_INSTANT, BIOME_KEY, ATTRIBUTE_KEY, BLOCK_FACE_OPPOSITE);
-    public static final List<FunctionDeclaration> FUNCTIONS = List.of(WORLD_SET_CLEAR_WEATHER, WORLD_GAME_RULE, WORLD_SET_GAME_RULE, WORLD_BLOCK_AT, WORLD_HIGHEST_BLOCK_AT, WORLD_CHUNK_AT, WORLD_IS_CHUNK_LOADED, WORLD_SPAWN, WORLD_DROP_ITEM, WORLD_DROP_ITEM_NATURALLY, WORLD_STRIKE_LIGHTNING, WORLD_STRIKE_LIGHTNING_EFFECT, WORLD_CREATE_EXPLOSION, WORLD_CREATE_EXPLOSION_2, WORLD_FILL, WORLD_SAVE, SERVER_CREATE_WORLD, SERVER_CREATE_WORLD_2, SERVER_UNLOAD_WORLD, LOCATION, LOCATION_2, LOCATION_ADD, LOCATION_SUBTRACT, LOCATION_SUBTRACT_2, LOCATION_WITH_X, LOCATION_WITH_Y, LOCATION_WITH_Z, LOCATION_WITH_YAW, LOCATION_WITH_PITCH, LOCATION_WITH_WORLD, LOCATION_FORWARD, LOCATION_LOOK_AT, LOCATION_TO_VECTOR, LOCATION_DISTANCE_SQUARED, LOCATION_NEARBY_ENTITIES, LOCATION_NEARBY_PLAYERS, LOCATION_BLOCKS_IN_RADIUS, LOCATION_PLAY_SOUND, LOCATION_PLAY_SOUND_2, LOCATION_SPAWN_PARTICLE, LOCATION_SPAWN_PARTICLE_2, LOCATION_SPAWN_DUST, LOCATION_SPAWN, LOCATION_DROP_ITEM, LOCATION_STRIKE_LIGHTNING, LOCATION_CREATE_EXPLOSION, LOCATION_SPAWN_TEXT, VECTOR, VECTOR_NORMALIZE, VECTOR_ADD, VECTOR_SUBTRACT, VECTOR_MULTIPLY, VECTOR_DOT, VECTOR_CROSS, VECTOR_DISTANCE, VECTOR_ANGLE, VECTOR_ROTATE_AROUND_X, VECTOR_ROTATE_AROUND_Y, VECTOR_ROTATE_AROUND_Z, VECTOR_TO_LOCATION, VECTOR_TO_STRING, BLOCK_RELATIVE, BLOCK_RELATIVE_2, BLOCK_DROPS_WITH, BLOCK_BREAK_NATURALLY, BLOCK_BREAK_NATURALLY_2, BLOCK_SIGN_LINE, BLOCK_SET_SIGN_LINE, BLOCK_TO_STRING, CHUNK_TO_STRING, COLOR, COLOR_FROM_HEX, COLOR_TO_STRING, POTION_EFFECT, POTION_EFFECT_2, POTION_EFFECT_TO_STRING, ENTITY_TYPE_TO_STRING, SOUND_TO_STRING, PARTICLE_TO_STRING, POTION_EFFECT_TYPE_TO_STRING, BIOME_TO_STRING, ATTRIBUTE_TO_STRING, BLOCK_FACE_TO_STRING, ITEM_FLAG_TO_STRING, EQUIPMENT_SLOT_TO_STRING, CLICK_TYPE_TO_STRING, INVENTORY_TYPE_TO_STRING, ACTION_TO_STRING, DAMAGE_CAUSE_TO_STRING, SPAWN_REASON_TO_STRING, TELEPORT_CAUSE_TO_STRING, DIFFICULTY_TO_STRING, ENVIRONMENT_TO_STRING, BAR_COLOR_TO_STRING, BAR_STYLE_TO_STRING);
+    public static final List<PropertyDeclaration> PROPERTIES = List.of(WORLD_FULL_TIME, WORLD_IS_DAY, WORLD_IS_NIGHT, WORLD_STORM, WORLD_THUNDERING, WORLD_WEATHER_DURATION, WORLD_DIFFICULTY, WORLD_SPAWN_LOCATION, WORLD_SEED, WORLD_ENVIRONMENT, WORLD_PVP, WORLD_ENTITIES, WORLD_LIVING_ENTITIES, WORLD_MIN_HEIGHT, WORLD_MAX_HEIGHT, WORLD_SEA_LEVEL, WORLD_BORDER_SIZE, WORLD_BORDER_CENTER, LOCATION_BLOCK_X, LOCATION_BLOCK_Y, LOCATION_BLOCK_Z, LOCATION_DIRECTION, LOCATION_CENTER, LOCATION_BLOCK_LOCATION, LOCATION_CHUNK, LOCATION_IS_CHUNK_LOADED, LOCATION_HIGHEST_BLOCK, LOCATION_LIGHT_LEVEL, LOCATION_BIOME, LOCATION_IS_SAFE, VECTOR_X, VECTOR_Y, VECTOR_Z, VECTOR_LENGTH, VECTOR_LENGTH_SQUARED, VECTOR_IS_ZERO, VECTOR_YAW, VECTOR_PITCH, BLOCK_TYPE, BLOCK_X, BLOCK_Y, BLOCK_Z, BLOCK_BLOCK_DATA, BLOCK_LIGHT_LEVEL, BLOCK_SKY_LIGHT, BLOCK_BIOME, BLOCK_IS_EMPTY, BLOCK_IS_LIQUID, BLOCK_IS_SOLID, BLOCK_IS_PASSABLE, BLOCK_HARDNESS, BLOCK_IS_POWERED, BLOCK_REDSTONE_POWER, BLOCK_DROPS, BLOCK_CENTER, BLOCK_CHUNK, BLOCK_INVENTORY, CHUNK_X, CHUNK_Z, CHUNK_WORLD, CHUNK_IS_LOADED, CHUNK_ENTITIES, CHUNK_FORCE_LOADED, COLOR_RED, COLOR_GREEN, COLOR_BLUE, COLOR_HEX, COLOR_WHITE, COLOR_SILVER, COLOR_GRAY, COLOR_BLACK, COLOR_RED_2, COLOR_MAROON, COLOR_YELLOW, COLOR_OLIVE, COLOR_LIME, COLOR_GREEN_2, COLOR_AQUA, COLOR_TEAL, COLOR_BLUE_2, COLOR_NAVY, COLOR_FUCHSIA, COLOR_PURPLE, COLOR_ORANGE, POTION_EFFECT_TYPE, POTION_EFFECT_DURATION, POTION_EFFECT_LEVEL, POTION_EFFECT_AMBIENT, POTION_EFFECT_PARTICLES, ENTITY_TYPE_KEY, ENTITY_TYPE_IS_ALIVE, ENTITY_TYPE_IS_SPAWNABLE, SOUND_KEY, PARTICLE_KEY, POTION_EFFECT_TYPE_KEY, POTION_EFFECT_TYPE_IS_INSTANT, BIOME_KEY, ATTRIBUTE_KEY, BLOCK_FACE_OPPOSITE);
+    public static final List<FunctionDeclaration> FUNCTIONS = List.of(WORLD_SET_CLEAR_WEATHER, WORLD_GAME_RULE, WORLD_SET_GAME_RULE, WORLD_BLOCK_AT, WORLD_HIGHEST_BLOCK_AT, WORLD_CHUNK_AT, WORLD_IS_CHUNK_LOADED, WORLD_SPAWN, WORLD_DROP_ITEM, WORLD_DROP_ITEM_NATURALLY, WORLD_STRIKE_LIGHTNING, WORLD_STRIKE_LIGHTNING_EFFECT, WORLD_CREATE_EXPLOSION, WORLD_CREATE_EXPLOSION_2, WORLD_FILL, WORLD_SAVE, SERVER_CREATE_WORLD, SERVER_CREATE_WORLD_2, SERVER_UNLOAD_WORLD, LOCATION, LOCATION_2, LOCATION_ADD, LOCATION_SUBTRACT, LOCATION_SUBTRACT_2, LOCATION_WITH_X, LOCATION_WITH_Y, LOCATION_WITH_Z, LOCATION_WITH_YAW, LOCATION_WITH_PITCH, LOCATION_WITH_WORLD, LOCATION_FORWARD, LOCATION_LOOK_AT, LOCATION_TO_VECTOR, LOCATION_DISTANCE_SQUARED, LOCATION_NEARBY_ENTITIES, LOCATION_NEARBY_PLAYERS, LOCATION_BLOCKS_IN_RADIUS, LOCATION_PLAY_SOUND, LOCATION_PLAY_SOUND_2, LOCATION_SPAWN_PARTICLE, LOCATION_SPAWN_PARTICLE_2, LOCATION_SPAWN_DUST, LOCATION_SPAWN, LOCATION_SPAWN_2, LOCATION_DROP_ITEM, LOCATION_STRIKE_LIGHTNING, LOCATION_CREATE_EXPLOSION, LOCATION_SPAWN_TEXT, VECTOR, VECTOR_NORMALIZE, VECTOR_ADD, VECTOR_SUBTRACT, VECTOR_MULTIPLY, VECTOR_DOT, VECTOR_CROSS, VECTOR_DISTANCE, VECTOR_ANGLE, VECTOR_ROTATE_AROUND_X, VECTOR_ROTATE_AROUND_Y, VECTOR_ROTATE_AROUND_Z, VECTOR_ROTATE_AROUND, VECTOR_PROJECT, VECTOR_MIDPOINT, VECTOR_FROM_ANGLES, VECTOR_TO_LOCATION, VECTOR_TO_STRING, BLOCK_RELATIVE, BLOCK_RELATIVE_2, BLOCK_DROPS_WITH, BLOCK_BREAK_NATURALLY, BLOCK_BREAK_NATURALLY_2, BLOCK_SIGN_LINE, BLOCK_SET_SIGN_LINE, BLOCK_TO_STRING, CHUNK_TO_STRING, COLOR, COLOR_FROM_HEX, COLOR_TO_STRING, POTION_EFFECT, POTION_EFFECT_2, POTION_EFFECT_3, POTION_EFFECT_TO_STRING, ENTITY_TYPE_TO_STRING, SOUND_TO_STRING, PARTICLE_TO_STRING, POTION_EFFECT_TYPE_TO_STRING, BIOME_TO_STRING, ATTRIBUTE_TO_STRING, BLOCK_FACE_TO_STRING, ITEM_FLAG_TO_STRING, EQUIPMENT_SLOT_TO_STRING, CLICK_TYPE_TO_STRING, INVENTORY_TYPE_TO_STRING, ACTION_TO_STRING, DAMAGE_CAUSE_TO_STRING, SPAWN_REASON_TO_STRING, TELEPORT_CAUSE_TO_STRING, DIFFICULTY_TO_STRING, ENVIRONMENT_TO_STRING, BAR_COLOR_TO_STRING, BAR_STYLE_TO_STRING);
     public static final List<EventDeclaration> EVENTS = List.of();
 
     private WorldsApi() {

@@ -1,0 +1,692 @@
+# Mobs, projectiles, vehicles and hanging entities with settings of their own.
+area Mobs
+
+type VillagerProfession keyed=fields:org/bukkit/entity/Villager.java:getProfession lookup=registry:VILLAGER_PROFESSION = org.bukkit.entity.Villager.Profession : A villager's job: VillagerProfession.FARMER, VillagerProfession.LIBRARIAN, ...
+type Pose keyed=enum:org/bukkit/entity/Pose.java lookup=enum = org.bukkit.entity.Pose : A body pose: Pose.STANDING, Pose.SLEEPING, Pose.SITTING, ...
+
+type WaterMob extends Mob = org.bukkit.entity.WaterMob : A mob living in water.
+type AbstractVillager extends Ageable = org.bukkit.entity.AbstractVillager : A villager or a wandering trader.
+type Villager extends AbstractVillager = org.bukkit.entity.Villager : A villager with a job, a level and trades.
+type WanderingTrader extends AbstractVillager = org.bukkit.entity.WanderingTrader : A wandering trader.
+type Creeper extends Monster = org.bukkit.entity.Creeper : A creeper.
+type Enderman extends Monster = org.bukkit.entity.Enderman : An enderman.
+type Warden extends Monster = org.bukkit.entity.Warden : A warden.
+type Zombie extends Monster,Ageable = org.bukkit.entity.Zombie : A zombie, husk, drowned, zombie villager or zombified piglin.
+type ZombieVillager extends Zombie = org.bukkit.entity.ZombieVillager : A zombie villager.
+type PigZombie extends Zombie = org.bukkit.entity.PigZombie : A zombified piglin.
+type AbstractSkeleton extends Monster = org.bukkit.entity.AbstractSkeleton : A skeleton, stray, bogged or wither skeleton.
+type Spider extends Monster = org.bukkit.entity.Spider : A spider or cave spider.
+type Piglin extends Monster,Ageable = org.bukkit.entity.Piglin : A piglin.
+type Guardian extends Monster = org.bukkit.entity.Guardian : A guardian or elder guardian.
+type Raider extends Monster = org.bukkit.entity.Raider : A mob that takes part in raids (pillager, witch, ravager, ...).
+type Vex extends Monster = org.bukkit.entity.Vex : A vex.
+type Wither extends Monster = org.bukkit.entity.Wither : The wither.
+type EnderDragon extends Mob = org.bukkit.entity.EnderDragon : The ender dragon.
+type Ghast extends Mob = org.bukkit.entity.Ghast : A ghast.
+type Phantom extends Mob = org.bukkit.entity.Phantom : A phantom.
+type Slime extends Mob = org.bukkit.entity.AbstractCubeMob : A slime, a magma cube or another cube mob.
+type Shulker extends Mob = org.bukkit.entity.Shulker : A shulker.
+type IronGolem extends Mob = org.bukkit.entity.IronGolem : An iron golem.
+type Snowman extends Mob = org.bukkit.entity.Snowman : A snow golem.
+type Allay extends Mob = org.bukkit.entity.Allay : An allay.
+type Bat extends Mob = org.bukkit.entity.Bat : A bat.
+type Dolphin extends Ageable = org.bukkit.entity.Dolphin : A dolphin.
+type PufferFish extends WaterMob = org.bukkit.entity.PufferFish : A pufferfish.
+type TropicalFish extends WaterMob = org.bukkit.entity.TropicalFish : A tropical fish.
+
+type AbstractHorse extends Tameable = org.bukkit.entity.AbstractHorse : A horse, donkey, mule, llama, camel or skeleton horse.
+type Horse extends AbstractHorse = org.bukkit.entity.Horse : A horse.
+type ChestedHorse extends AbstractHorse = org.bukkit.entity.ChestedHorse : A donkey, mule or llama, which can carry a chest.
+type Llama extends ChestedHorse = org.bukkit.entity.Llama : A llama.
+type Wolf extends Tameable = org.bukkit.entity.Wolf : A wolf.
+type Cat extends Tameable = org.bukkit.entity.Cat : A cat.
+type Parrot extends Tameable = org.bukkit.entity.Parrot : A parrot.
+type Sheep extends Animals = org.bukkit.entity.Sheep : A sheep.
+type Pig extends Animals = org.bukkit.entity.Pig : A pig.
+type Cow extends Animals = org.bukkit.entity.AbstractCow : A cow or a mooshroom.
+type Chicken extends Animals = org.bukkit.entity.Chicken : A chicken.
+type Rabbit extends Animals = org.bukkit.entity.Rabbit : A rabbit.
+type Fox extends Animals = org.bukkit.entity.Fox : A fox.
+type Panda extends Animals = org.bukkit.entity.Panda : A panda.
+type Goat extends Animals = org.bukkit.entity.Goat : A goat.
+type Bee extends Animals = org.bukkit.entity.Bee : A bee.
+type Axolotl extends Animals = org.bukkit.entity.Axolotl : An axolotl.
+type Frog extends Animals = org.bukkit.entity.Frog : A frog.
+type Turtle extends Animals = org.bukkit.entity.Turtle : A turtle.
+type Strider extends Animals = org.bukkit.entity.Strider : A strider.
+type Hoglin extends Animals = org.bukkit.entity.Hoglin : A hoglin.
+type Armadillo extends Animals = org.bukkit.entity.Armadillo : An armadillo.
+type Mannequin extends LivingEntity = org.bukkit.entity.Mannequin : A player-shaped statue.
+
+type AbstractArrow extends Projectile = org.bukkit.entity.AbstractArrow : An arrow, spectral arrow or trident.
+type Arrow extends AbstractArrow = org.bukkit.entity.Arrow : An arrow, with potion effects if it is tipped.
+type Trident extends AbstractArrow = org.bukkit.entity.Trident : A thrown trident.
+type Fireball extends Projectile = org.bukkit.entity.Fireball : A fireball, dragon fireball or wither skull.
+type WitherSkull extends Fireball = org.bukkit.entity.WitherSkull : A wither skull.
+type Firework extends Projectile = org.bukkit.entity.Firework : A firework rocket in flight.
+type FishHook extends Projectile = org.bukkit.entity.FishHook : The hook of a fishing rod.
+type ThrownPotion extends Projectile = org.bukkit.entity.ThrownPotion : A thrown splash or lingering potion.
+
+type Vehicle extends Entity = org.bukkit.entity.Vehicle : An entity that can be ridden (minecart, boat, horse, pig, ...).
+type Minecart extends Vehicle = org.bukkit.entity.Minecart : A minecart of any kind.
+type Boat extends Vehicle = org.bukkit.entity.Boat : A boat or raft.
+type Hanging extends Entity = org.bukkit.entity.Hanging : A painting, item frame or leash knot.
+type ItemFrame extends Hanging = org.bukkit.entity.ItemFrame : An item frame.
+type Painting extends Hanging = org.bukkit.entity.Painting : A painting.
+type Interaction extends Entity = org.bukkit.entity.Interaction : An invisible box that reports clicks.
+type AreaEffectCloud extends Entity = org.bukkit.entity.AreaEffectCloud : A lingering cloud of particles and potion effects.
+type LightningStrike extends Entity = org.bukkit.entity.LightningStrike : A lightning bolt.
+type EnderCrystal extends Entity = org.bukkit.entity.EnderCrystal : An end crystal.
+type EvokerFangs extends Entity = org.bukkit.entity.EvokerFangs : Fangs summoned by an evoker.
+type Trade = org.bukkit.inventory.MerchantRecipe : An offer of a villager or trader.
+
+# ------------------------------------------------------------------ every entity
+
+prop Entity.variant: string? rw entity : The breed or look of a mob in lower case ('ashen' for a wolf, 'chestnut' for a horse, 'lucy' for an axolotl), or null for entities without variants.
+  get: Mobs.variant($)
+  set: Mobs.setVariant($, v)
+  details: Works for axolotls, cats, chickens, cows, foxes, frogs, horses, llamas, mooshrooms, parrots, pigs, rabbits, tropical fish, villagers and wolves. A name the mob does not have is an error listing the valid ones.
+  ex: let mob = player.targetEntity(5)\nif mob is Wolf {\n    mob.variant = "ashen"\n}
+fn Entity.variants(): List<string> : The names the variant property accepts for this entity (empty when it has none).
+  do: Mobs.variants($)
+prop Entity.sitting: bool rw entity : Whether a pet, fox, panda, camel or parrot sits; false for other entities.
+  get: $ instanceof org.bukkit.entity.Sittable s && s.isSitting()
+  set: Mobs.require($, org.bukkit.entity.Sittable.class, "sit").setSitting(v)
+prop Entity.pose: Pose : The entity's current pose.
+  get: $.getPose()
+prop Entity.origin: Location? : Where the entity first appeared, or null if unknown.
+  get: $.getOrigin()
+prop Entity.fromSpawner: bool : Whether a mob spawner created the entity.
+  get: $.fromMobSpawner()
+prop Entity.spawnReason: SpawnReason : Why the entity spawned.
+  get: $.getEntitySpawnReason()
+prop Entity.underWater: bool : Whether the entity is completely under water.
+  get: $.isUnderWater()
+prop Entity.inRain: bool : Whether rain falls on the entity.
+  get: $.isInRain()
+prop Entity.maxFreezeTicks: int : Ticks in powder snow until the entity is fully frozen.
+  get: $.getMaxFreezeTicks()
+prop Entity.visibleByDefault: bool rw entity : Whether players see the entity unless showEntity is used for them.
+  get: $.isVisibleByDefault()
+  set: $.setVisibleByDefault(v)
+prop Entity.visualFire: bool rw entity : Whether the entity looks like it burns, without taking damage.
+  get: $.isVisualFire()
+  set: $.setVisualFire(v)
+prop Entity.lastDamageCause: DamageCause? : What last hurt the entity, or null.
+  get: $.getLastDamageCause() == null ? null : $.getLastDamageCause().getCause()
+fn Entity.copy(location: Location): Entity region(location) modifies : Spawns an identical entity at a location (not for players).
+  do: Mobs.copy($, location)
+  ex: let mob = player.targetEntity(5)\nif mob != null && mob !is Player {\n    mob.copy(player.location)\n}
+fn Entity.playHurtAnimation() entity modifies : Makes the entity flash red for everyone who sees it, without damage.
+  do: Mobs.hurtAnimation($)
+fn Entity.playTotemEffect() entity modifies : Shows the totem of undying effect on a living entity.
+  do: $.playEffect(org.bukkit.EntityEffect.PROTECTED_FROM_DEATH)
+
+# ------------------------------------------------------------------ living entities
+
+prop LivingEntity.jumping: bool : Whether the entity is trying to jump.
+  get: $.isJumping()
+prop LivingEntity.riptiding: bool rw entity : Whether the entity spins with a riptide trident.
+  get: $.isRiptiding()
+  set: $.setRiptiding(v)
+prop LivingEntity.usingItem: bool : Whether the entity is using an item: eating, drinking, blocking, drawing a bow.
+  get: $.hasActiveItem()
+prop LivingEntity.blocking: bool : Whether the entity blocks with a shield or another blocking item.
+  get: Mobs.blocking($)
+prop LivingEntity.activeItem: ItemStack? : The item being used (eaten, drawn, raised, ...), or null.
+  get: Items.orNull($.getActiveItem())
+prop LivingEntity.activeItemTicks: int : Ticks the entity has been using the item.
+  get: $.getActiveItemUsedTime()
+fn LivingEntity.stopUsingItem() entity modifies : Makes the entity stop using its item, without its effect.
+  do: $.clearActiveItem()
+fn LivingEntity.finishUsingItem() entity modifies : Uses the item up at once: the food is eaten, the potion is drunk.
+  do: $.completeUsingActiveItem()
+prop LivingEntity.bodyYaw: double rw entity : The rotation of the body in degrees (the head can point elsewhere).
+  get: $.getBodyYaw()
+  set: $.setBodyYaw((float) v)
+prop LivingEntity.beeStingers: int rw entity : Bee stingers stuck in the entity.
+  get: $.getBeeStingersInBody()
+  set: $.setBeeStingersInBody(Math.max(0, v))
+prop LivingEntity.maxNoDamageTicks: int rw entity : How long the entity cannot be hurt again after a hit, in ticks (20 is normal).
+  get: $.getMaximumNoDamageTicks()
+  set: $.setMaximumNoDamageTicks(Math.max(0, v))
+prop LivingEntity.hurtSound: Sound? : The sound the entity makes when hurt.
+  get: $.getHurtSound()
+prop LivingEntity.deathSound: Sound? : The sound the entity makes when it dies.
+  get: $.getDeathSound()
+fn LivingEntity.knockback(strength: double, from: Location) entity modifies : Pushes the entity away from a location (0.4 is a normal hit). Knockback resistance applies.
+  do: Mobs.knockback($, strength, from)
+  ex: let mob = player.targetEntity(5)\nif mob is LivingEntity {\n    mob.knockback(1.5, player.location)\n}
+fn LivingEntity.damageItem(slot: EquipmentSlot, amount: int) entity modifies : Wears down the item in a slot; it breaks when nothing is left.
+  do: $.damageItemStack(slot, amount)
+prop LivingEntity.leashed: bool : Whether the entity is on a leash.
+  get: $.isLeashed()
+prop LivingEntity.leashHolder: Entity? rw entity : Who holds the entity's leash (a player or a leash knot); null for none.
+  get: $.isLeashed() ? $.getLeashHolder() : null
+  set: Mobs.leash($, v)
+  ex: let mob = player.targetEntity(5)\nif mob is Mob {\n    mob.leashHolder = player\n}
+
+# ------------------------------------------------------------------ mobs
+
+prop Mob.aggressive: bool rw entity : Whether the mob holds its arms or weapon ready to attack.
+  get: $.isAggressive()
+  set: $.setAggressive(v)
+prop Mob.leftHanded: bool rw entity : Whether the mob uses its left hand.
+  get: $.isLeftHanded()
+  set: $.setLeftHanded(v)
+prop Mob.pathDestination: Location? : Where the mob is walking to, or null when it has no path.
+  get: Mobs.destination($)
+fn Mob.lookAt(target: Entity) entity modifies : Turns the mob's head towards an entity.
+  do: $.lookAt(target)
+prop Ageable.ageLocked: bool rw entity : Whether the mob stays a baby or an adult for good.
+  get: $.getAgeLock()
+  set: $.setAgeLock(v)
+prop Ageable.canBreed: bool rw entity : Whether the mob can breed.
+  get: $.canBreed()
+  set: $.setBreed(v)
+prop Animals.breedCause: UUID? : The UUID of the player who fed the animal, or null.
+  get: $.getBreedCause()
+
+prop AbstractVillager.trades: List<Trade> rw entity : The offers of the villager or trader. Reading gives a copy; assign the list to change them.
+  get: new ArrayList<Object>($.getRecipes())
+  set: Mobs.setTrades($, v)
+  ex: let mob = player.targetEntity(5)\nif mob is Villager {\n    mob.trades = [Trade(ItemStack(Material.DIAMOND), [ItemStack(Material.EMERALD, 5)], 10)]\n}
+prop AbstractVillager.trader: Player? : The player trading right now, or null.
+  get: Entities.player($.getTrader())
+prop Villager.profession: VillagerProfession rw entity : The villager's job.
+  get: $.getProfession()
+  set: $.setProfession(v)
+  ex: let mob = player.targetEntity(5)\nif mob is Villager {\n    mob.profession = VillagerProfession.LIBRARIAN\n    mob.level = 5\n}
+prop Villager.level: int rw entity : The villager's trading level, 1 to 5.
+  get: $.getVillagerLevel()
+  set: $.setVillagerLevel(Math.clamp(v, 1, 5))
+prop Villager.experience: int rw entity : The villager's trading experience.
+  get: $.getVillagerExperience()
+  set: $.setVillagerExperience(Math.max(0, v))
+fn Villager.restock() entity modifies : Refills the villager's trades.
+  do: $.restock()
+fn Villager.shakeHead() entity modifies : Plays the 'no' animation.
+  do: $.shakeHead()
+fn Villager.zombify(): ZombieVillager? entity modifies : Turns the villager into a zombie villager; null if another plugin prevented it.
+  do: $.zombify()
+prop WanderingTrader.despawnDelay: int rw entity : Ticks before the trader leaves (0: never).
+  get: $.getDespawnDelay()
+  set: $.setDespawnDelay(Math.max(0, v))
+
+prop Creeper.powered: bool rw entity : Whether the creeper is charged.
+  get: $.isPowered()
+  set: $.setPowered(v)
+prop Creeper.fuseTicks: int rw entity : Ticks the fuse has been burning.
+  get: $.getFuseTicks()
+  set: $.setFuseTicks(Math.clamp(v, 0, $.getMaxFuseTicks()))
+prop Creeper.maxFuseTicks: int rw entity : Ticks a lit creeper takes to explode (30 is normal).
+  get: $.getMaxFuseTicks()
+  set: $.setMaxFuseTicks(Math.max(0, v))
+prop Creeper.explosionRadius: int rw entity : The explosion radius in blocks (3 is normal).
+  get: $.getExplosionRadius()
+  set: $.setExplosionRadius(Math.max(0, v))
+prop Creeper.ignited: bool rw entity : Whether the creeper is about to explode and cannot be calmed down.
+  get: $.isIgnited()
+  set: $.setIgnited(v)
+fn Creeper.explode() entity modifies : Makes the creeper explode now.
+  do: $.explode()
+
+prop Enderman.carriedBlock: BlockData? rw entity : The block the enderman carries, or null.
+  get: $.getCarriedBlock()
+  set: $.setCarriedBlock(v)
+prop Enderman.screaming: bool rw entity : Whether the enderman's mouth is open.
+  get: $.isScreaming()
+  set: $.setScreaming(v)
+prop Enderman.staredAt: bool rw entity : Whether a player has looked the enderman in the eyes.
+  get: $.hasBeenStaredAt()
+  set: $.setHasBeenStaredAt(v)
+fn Enderman.teleportRandomly(): bool entity modifies : Teleports the enderman nearby; false if it found no place.
+  do: $.teleport()
+fn Enderman.teleportTowards(target: Entity): bool entity modifies : Teleports the enderman closer to an entity; false if it found no place.
+  do: $.teleportTowards(target)
+
+prop Warden.anger: int : How angry the warden is at its target, 0 to 150.
+  get: $.getAnger()
+prop Warden.angryAt: LivingEntity? : Who the warden is angriest at, or null.
+  get: $.getEntityAngryAt()
+fn Warden.setAnger(target: Entity, anger: int) entity modifies : Sets how angry the warden is at an entity, 0 to 150.
+  do: $.setAnger(target, Math.clamp(anger, 0, 150))
+fn Warden.disturb(location: Location) entity modifies : Makes the warden investigate a location.
+  do: $.setDisturbanceLocation(location)
+
+prop Zombie.canBreakDoors: bool rw entity : Whether the zombie breaks doors.
+  get: $.canBreakDoors()
+  set: $.setCanBreakDoors(v)
+prop Zombie.burnsInDay: bool rw entity : Whether daylight sets the zombie on fire.
+  get: $.shouldBurnInDay()
+  set: $.setShouldBurnInDay(v)
+prop Zombie.converting: bool : Whether the zombie is turning into another mob.
+  get: $.isConverting()
+prop ZombieVillager.profession: VillagerProfession rw entity : The job the villager had.
+  get: $.getVillagerProfession()
+  set: $.setVillagerProfession(v)
+fn ZombieVillager.cure(ticks: int, player: Player?) entity modifies : Starts curing the zombie villager; it becomes a villager after some ticks, and the player gets the discounts.
+  do: { $.setConversionTime(Math.max(0, ticks)); $.setConversionPlayer(player); }
+prop PigZombie.anger: int rw entity : Ticks the zombified piglin stays angry.
+  get: $.getAnger()
+  set: $.setAnger(Math.max(0, v))
+prop AbstractSkeleton.burnsInDay: bool rw entity : Whether daylight sets the skeleton on fire.
+  get: $.shouldBurnInDay()
+  set: $.setShouldBurnInDay(v)
+prop Piglin.canHunt: bool rw entity : Whether the piglin hunts hoglins.
+  get: $.isAbleToHunt()
+  set: $.setIsAbleToHunt(v)
+prop Piglin.immuneToZombification: bool rw entity : Whether the piglin stays a piglin in the overworld.
+  get: $.isImmuneToZombification()
+  set: $.setImmuneToZombification(v)
+prop Piglin.dancing: bool rw entity : Whether the piglin dances.
+  get: $.isDancing()
+  set: $.setDancing(v)
+prop Guardian.laser: bool rw entity : Whether the guardian aims its laser (it needs a target).
+  get: $.hasLaser()
+  set: $.setLaser(v)
+prop Raider.canJoinRaid: bool rw entity : Whether the mob joins raids.
+  get: $.isCanJoinRaid()
+  set: $.setCanJoinRaid(v)
+prop Raider.patrolLeader: bool rw entity : Whether the mob leads a patrol and wears the banner.
+  get: $.isPatrolLeader()
+  set: $.setPatrolLeader(v)
+prop Raider.celebrating: bool rw entity : Whether the mob celebrates a won raid.
+  get: $.isCelebrating()
+  set: $.setCelebrating(v)
+prop Vex.charging: bool rw entity : Whether the vex charges at its target.
+  get: $.isCharging()
+  set: $.setCharging(v)
+prop Vex.lifeTicks: int rw entity : Ticks the vex has left to live; -1 when it lives on.
+  get: $.hasLimitedLifetime() ? $.getLimitedLifetimeTicks() : -1
+  set: { $.setLimitedLifetime(v >= 0); if (v >= 0) { $.setLimitedLifetimeTicks(v); } }
+prop Wither.invulnerableTicks: int rw entity : Ticks the wither still charges up and cannot be hurt.
+  get: $.getInvulnerableTicks()
+  set: $.setInvulnerableTicks(Math.max(0, v))
+prop EnderDragon.phase: string rw entity : What the dragon does, e.g. circling, strafing, charge_player, hover.
+  get: Texts.enumText($.getPhase())
+  set: $.setPhase(Mobs.constant(org.bukkit.entity.EnderDragon.Phase.class, v, "dragon phase"))
+prop Ghast.charging: bool rw entity : Whether the ghast is about to shoot.
+  get: $.isCharging()
+  set: $.setCharging(v)
+prop Ghast.explosionPower: int rw entity : The power of its fireballs, 0 to 127 (1 is normal).
+  get: $.getExplosionPower()
+  set: $.setExplosionPower(Math.clamp(v, 0, 127))
+prop Phantom.size: int rw entity : The phantom's size, 0 to 64.
+  get: $.getSize()
+  set: $.setSize(Math.clamp(v, 0, 64))
+prop Slime.size: int rw entity : The size, 1 (small) to 127. Health and damage follow it.
+  get: $.getSize()
+  set: $.setSize(Math.clamp(v, 1, 127))
+prop Slime.canWander: bool rw entity : Whether the slime hops around on its own.
+  get: $.canWander()
+  set: $.setWander(v)
+prop Shulker.color: DyeColor? rw entity : The shell color, or null for the undyed one.
+  get: $.getColor()
+  set: $.setColor(v)
+prop Shulker.peek: double rw entity : How far the shell is open, from 0 to 1.
+  get: $.getPeek()
+  set: $.setPeek((float) Math.clamp(v, 0.0, 1.0))
+prop IronGolem.playerCreated: bool rw entity : Whether a player built the golem (it never attacks players then).
+  get: $.isPlayerCreated()
+  set: $.setPlayerCreated(v)
+prop Snowman.pumpkin: bool rw entity : Whether the snow golem wears its pumpkin.
+  get: !$.isDerp()
+  set: $.setDerp(!v)
+prop Allay.canDuplicate: bool rw entity : Whether the allay can be duplicated.
+  get: $.canDuplicate()
+  set: $.setCanDuplicate(v)
+prop Allay.dancing: bool rw entity : Whether the allay dances.
+  get: $.isDancing()
+  set: { if (v) { $.startDancing(); } else { $.stopDancing(); } }
+fn Allay.duplicate(): Allay? entity modifies : Duplicates the allay; null if another plugin prevented it.
+  do: $.duplicateAllay()
+prop Bat.awake: bool rw entity : Whether the bat flies (false: it hangs).
+  get: $.isAwake()
+  set: $.setAwake(v)
+prop Dolphin.hasFish: bool rw entity : Whether the dolphin was fed a fish.
+  get: $.hasFish()
+  set: $.setHasFish(v)
+prop PufferFish.puffState: int rw entity : How inflated the pufferfish is, 0 to 2.
+  get: $.getPuffState()
+  set: $.setPuffState(Math.clamp(v, 0, 2))
+prop TropicalFish.bodyColor: DyeColor rw entity : The body color. The variant property is the pattern.
+  get: $.getBodyColor()
+  set: $.setBodyColor(v)
+prop TropicalFish.patternColor: DyeColor rw entity : The color of the pattern.
+  get: $.getPatternColor()
+  set: $.setPatternColor(v)
+
+# ------------------------------------------------------------------ animals
+
+prop AbstractHorse.jumpStrength: double rw entity : How high it jumps, from 0 to 2 (0.7 is normal).
+  get: $.getJumpStrength()
+  set: $.setJumpStrength(Math.clamp(v, 0.0, 2.0))
+prop AbstractHorse.domestication: int rw entity : How close it is to being tamed.
+  get: $.getDomestication()
+  set: $.setDomestication(Math.clamp(v, 0, $.getMaxDomestication()))
+prop AbstractHorse.maxDomestication: int rw entity : The domestication needed to tame it.
+  get: $.getMaxDomestication()
+  set: $.setMaxDomestication(Math.max(1, v))
+prop AbstractHorse.saddle: ItemStack? rw entity : The saddle, or null.
+  get: Items.orNull($.getInventory().getSaddle())
+  set: $.getInventory().setSaddle(v)
+prop AbstractHorse.inventory: Inventory : The horse's inventory.
+  get: $.getInventory()
+prop AbstractHorse.eating: bool rw entity : Whether it eats grass.
+  get: $.isEatingGrass()
+  set: $.setEatingGrass(v)
+prop AbstractHorse.rearing: bool rw entity : Whether it stands on its hind legs.
+  get: $.isRearing()
+  set: $.setRearing(v)
+prop Horse.style: string rw entity : The markings: none, white, whitefield, white_dots or black_dots. The variant property is the color.
+  get: Texts.enumText($.getStyle())
+  set: $.setStyle(Mobs.constant(org.bukkit.entity.Horse.Style.class, v, "horse style"))
+  ex: let mob = player.targetEntity(5)\nif mob is Horse {\n    mob.variant = "black"\n    mob.style = "white_dots"\n}
+prop ChestedHorse.hasChest: bool rw entity : Whether it carries a chest.
+  get: $.isCarryingChest()
+  set: $.setCarryingChest(v)
+prop Llama.strength: int rw entity : The llama's strength, 1 to 5 (more chest slots).
+  get: $.getStrength()
+  set: $.setStrength(Math.clamp(v, 1, 5))
+prop Wolf.angry: bool rw entity : Whether the wolf is angry.
+  get: $.isAngry()
+  set: $.setAngry(v)
+prop Wolf.collarColor: DyeColor rw entity : The collar color of a tamed wolf.
+  get: $.getCollarColor()
+  set: $.setCollarColor(v)
+prop Cat.collarColor: DyeColor rw entity : The collar color of a tamed cat.
+  get: $.getCollarColor()
+  set: $.setCollarColor(v)
+prop Cat.lyingDown: bool rw entity : Whether the cat lies down.
+  get: $.isLyingDown()
+  set: $.setLyingDown(v)
+prop Parrot.dancing: bool : Whether the parrot dances to a jukebox.
+  get: $.isDancing()
+prop Sheep.color: DyeColor rw entity : The wool color.
+  get: $.getColor()
+  set: $.setColor(v)
+  ex: let mob = player.targetEntity(5)\nif mob is Sheep {\n    mob.color = DyeColor.PINK\n}
+prop Sheep.sheared: bool rw entity : Whether the sheep has no wool.
+  get: $.isSheared()
+  set: $.setSheared(v)
+prop Pig.saddled: bool rw entity : Whether the pig wears a saddle.
+  get: $.hasSaddle()
+  set: $.setSaddle(v)
+prop Strider.saddled: bool rw entity : Whether the strider wears a saddle.
+  get: $.hasSaddle()
+  set: $.setSaddle(v)
+prop Strider.shivering: bool rw entity : Whether the strider is cold.
+  get: $.isShivering()
+  set: $.setShivering(v)
+prop Chicken.eggLayTicks: int rw entity : Ticks before the chicken lays its next egg.
+  get: $.getEggLayTime()
+  set: $.setEggLayTime(Math.max(0, v))
+prop Fox.sleeping: bool rw entity : Whether the fox sleeps.
+  get: $.isSleeping()
+  set: $.setSleeping(v)
+prop Fox.crouching: bool rw entity : Whether the fox crouches.
+  get: $.isCrouching()
+  set: $.setCrouching(v)
+prop Panda.gene: string rw entity : The main gene: normal, lazy, worried, playful, brown, weak or aggressive.
+  get: Texts.enumText($.getMainGene())
+  set: $.setMainGene(Mobs.constant(org.bukkit.entity.Panda.Gene.class, v, "panda gene"))
+prop Panda.hiddenGene: string rw entity : The hidden gene.
+  get: Texts.enumText($.getHiddenGene())
+  set: $.setHiddenGene(Mobs.constant(org.bukkit.entity.Panda.Gene.class, v, "panda gene"))
+prop Panda.rolling: bool rw entity : Whether the panda rolls.
+  get: $.isRolling()
+  set: $.setRolling(v)
+prop Panda.sneezing: bool rw entity : Whether the panda sneezes.
+  get: $.isSneezing()
+  set: $.setSneezing(v)
+prop Panda.onBack: bool rw entity : Whether the panda lies on its back.
+  get: $.isOnBack()
+  set: $.setOnBack(v)
+prop Goat.screaming: bool rw entity : Whether it is a screaming goat.
+  get: $.isScreaming()
+  set: $.setScreaming(v)
+prop Goat.leftHorn: bool rw entity : Whether the goat has its left horn.
+  get: $.hasLeftHorn()
+  set: $.setLeftHorn(v)
+prop Goat.rightHorn: bool rw entity : Whether the goat has its right horn.
+  get: $.hasRightHorn()
+  set: $.setRightHorn(v)
+fn Goat.ram(target: LivingEntity) entity modifies : Makes the goat ram an entity.
+  do: $.ram(target)
+prop Bee.hasNectar: bool rw entity : Whether the bee carries pollen.
+  get: $.hasNectar()
+  set: $.setHasNectar(v)
+prop Bee.hasStung: bool rw entity : Whether the bee has used its stinger.
+  get: $.hasStung()
+  set: $.setHasStung(v)
+prop Bee.anger: int rw entity : Ticks the bee stays angry.
+  get: $.getAnger()
+  set: $.setAnger(Math.max(0, v))
+prop Bee.hive: Location? rw entity : The bee's hive, or null.
+  get: $.getHive()
+  set: $.setHive(v)
+prop Axolotl.playingDead: bool rw entity : Whether the axolotl plays dead.
+  get: $.isPlayingDead()
+  set: $.setPlayingDead(v)
+prop Turtle.hasEgg: bool rw entity : Whether the turtle carries eggs.
+  get: $.hasEgg()
+  set: $.setHasEgg(v)
+prop Turtle.home: Location rw entity : The beach the turtle returns to.
+  get: $.getHome()
+  set: $.setHome(v)
+prop Hoglin.canBeHunted: bool rw entity : Whether piglins hunt it.
+  get: $.isAbleToBeHunted()
+  set: $.setIsAbleToBeHunted(v)
+prop Hoglin.immuneToZombification: bool rw entity : Whether the hoglin stays a hoglin in the overworld.
+  get: $.isImmuneToZombification()
+  set: $.setImmuneToZombification(v)
+fn Armadillo.rollUp() entity modifies : Makes the armadillo roll up.
+  do: $.rollUp()
+fn Armadillo.rollOut() entity modifies : Makes the armadillo come out.
+  do: $.rollOut()
+prop Mannequin.description: Component? rw entity : The line below the mannequin's name.
+  get: $.getDescription()
+  set: $.setDescription(v)
+prop Mannequin.immovable: bool rw entity : Whether nothing can push the mannequin.
+  get: $.isImmovable()
+  set: $.setImmovable(v)
+fn Mannequin.setSkin(player: OfflinePlayer) entity modifies : Gives the mannequin a player's skin.
+  do: $.setProfile(io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile(player.getPlayerProfile()))
+  ex: let statue = player.location.spawn(EntityType.MANNEQUIN)\nif statue is Mannequin {\n    statue.setSkin(player)\n    statue.immovable = true\n}
+
+# ------------------------------------------------------------------ projectiles
+
+fn Projectile.setShooter(shooter: LivingEntity?) entity modifies : Changes who counts as the shooter.
+  do: $.setShooter(shooter)
+prop AbstractArrow.damage: double rw entity : The base damage of the arrow (2 is normal; speed multiplies it).
+  get: $.getDamage()
+  set: $.setDamage(Math.max(0, v))
+prop AbstractArrow.critical: bool rw entity : Whether the arrow does critical damage and leaves a trail.
+  get: $.isCritical()
+  set: $.setCritical(v)
+prop AbstractArrow.pierceLevel: int rw entity : How many entities the arrow goes through, 0 to 127.
+  get: $.getPierceLevel()
+  set: $.setPierceLevel(Math.clamp(v, 0, 127))
+prop AbstractArrow.inBlock: bool : Whether the arrow is stuck in a block.
+  get: $.isInBlock()
+prop AbstractArrow.pickup: string rw entity : Who can pick the arrow up: allowed, disallowed or creative_only.
+  get: Texts.enumText($.getPickupStatus())
+  set: $.setPickupStatus(Mobs.constant(org.bukkit.entity.AbstractArrow.PickupStatus.class, v, "pickup rule"))
+prop AbstractArrow.item: ItemStack rw entity : The item picked up from the arrow.
+  get: $.getItemStack()
+  set: $.setItemStack(v)
+prop AbstractArrow.weapon: ItemStack? : The bow, crossbow or trident used, or null.
+  get: $.getWeapon()
+prop Arrow.color: Color? rw entity : The color of a tipped arrow's particles, or null.
+  get: $.getColor()
+  set: $.setColor(v)
+fn Arrow.addEffect(effect: PotionEffect) entity modifies : Adds a potion effect given to whoever is hit.
+  do: $.addCustomEffect(effect, true)
+prop Trident.loyalty: int rw entity : The loyalty level, 0 to 127.
+  get: $.getLoyaltyLevel()
+  set: $.setLoyaltyLevel(Math.clamp(v, 0, 127))
+prop Fireball.yield: double rw entity : The explosion power (1 is a ghast fireball).
+  get: $.getYield()
+  set: $.setYield((float) Math.max(0, v))
+prop Fireball.incendiary: bool rw entity : Whether the explosion starts fires.
+  get: $.isIncendiary()
+  set: $.setIsIncendiary(v)
+prop Fireball.flight: Vector rw entity : Where the fireball flies.
+  get: $.getDirection()
+  set: $.setDirection(v)
+prop WitherSkull.charged: bool rw entity : Whether it is a blue skull.
+  get: $.isCharged()
+  set: $.setCharged(v)
+prop Firework.item: ItemStack rw entity : The firework rocket item, with its effects and flight power.
+  get: $.getItem()
+  set: $.setItem(v)
+prop Firework.attachedTo: LivingEntity? rw entity : The entity the rocket boosts, or null.
+  get: $.getAttachedTo()
+  set: $.setAttachedTo(v)
+prop Firework.detonateTicks: int rw entity : Ticks from launch to explosion.
+  get: $.getTicksToDetonate()
+  set: $.setTicksToDetonate(Math.max(0, v))
+fn Firework.detonate() entity modifies : Makes the firework explode on the next tick.
+  do: $.detonate()
+prop FishHook.state: string : unhooked, hooked_entity or bobbing.
+  get: Texts.enumText($.getState())
+prop FishHook.hookedEntity: Entity? rw entity : The entity on the hook, or null.
+  get: $.getHookedEntity()
+  set: $.setHookedEntity(v)
+prop FishHook.inOpenWater: bool : Whether the hook can catch treasure.
+  get: $.isInOpenWater()
+prop FishHook.biteTicks: int rw entity : Ticks until a fish bites, 0 while none approaches.
+  get: $.getTimeUntilBite()
+  set: $.setTimeUntilBite(Math.max(1, v))
+prop FishHook.applyLure: bool rw entity : Whether the lure enchantment shortens the wait.
+  get: $.getApplyLure()
+  set: $.setApplyLure(v)
+fn FishHook.setWaitTicks(min: int, max: int) entity modifies : How long fish take to appear, in ticks (100 to 600 is normal).
+  do: $.setWaitTime(Math.max(0, min), Math.max(0, max))
+fn FishHook.pullEntity(): bool entity modifies : Pulls the hooked entity towards the player; false if there is none.
+  do: $.pullHookedEntity()
+prop ThrownPotion.item: ItemStack rw entity : The potion item.
+  get: $.getItem()
+  set: $.setItem(v)
+prop ThrownPotion.effects: List<PotionEffect> : The effects of the potion.
+  get: new ArrayList<Object>($.getEffects())
+fn ThrownPotion.splash() entity modifies : Breaks the potion now.
+  do: $.splash()
+
+# ------------------------------------------------------------------ vehicles, hanging and other entities
+
+prop Minecart.maxSpeed: double rw entity : The top speed in blocks per tick (0.4 is normal).
+  get: $.getMaxSpeed()
+  set: $.setMaxSpeed(Math.max(0, v))
+prop Minecart.slowWhenEmpty: bool rw entity : Whether the minecart slows down without a rider.
+  get: $.isSlowWhenEmpty()
+  set: $.setSlowWhenEmpty(v)
+prop Minecart.displayBlock: BlockData rw entity : The block shown inside the minecart.
+  get: $.getDisplayBlockData()
+  set: $.setDisplayBlockData(v)
+prop Minecart.flyingVelocity: Vector rw entity : How the speed is multiplied every tick in the air.
+  get: $.getFlyingVelocityMod()
+  set: $.setFlyingVelocityMod(v)
+prop Minecart.derailedVelocity: Vector rw entity : How the speed is multiplied every tick on the ground without rails.
+  get: $.getDerailedVelocityMod()
+  set: $.setDerailedVelocityMod(v)
+prop Boat.material: Material : The boat's item, e.g. Material.OAK_BOAT.
+  get: $.getBoatMaterial()
+prop Hanging.attachedFace: BlockFace : The side of the entity that touches the block it hangs on.
+  get: $.getAttachedFace()
+fn Hanging.setFacing(face: BlockFace): bool entity modifies : Turns the entity to face a direction; false if there is no room.
+  do: $.setFacingDirection(face, false)
+prop ItemFrame.item: ItemStack? rw entity : The framed item, or null.
+  get: Items.orNull($.getItem())
+  set: $.setItem(v)
+prop ItemFrame.rotation: int rw entity : How far the item is turned, 0 to 7 (eighths of a turn).
+  get: $.getRotation().ordinal()
+  set: $.setRotation(org.bukkit.Rotation.values()[Math.floorMod(v, 8)])
+prop ItemFrame.frameVisible: bool rw entity : Whether the frame itself is shown (the item always is).
+  get: $.isVisible()
+  set: $.setVisible(v)
+prop ItemFrame.fixed: bool rw entity : Whether nothing can break the frame or take its item.
+  get: $.isFixed()
+  set: $.setFixed(v)
+prop Interaction.boxWidth: double rw entity : The width of the clickable box in blocks.
+  get: $.getInteractionWidth()
+  set: $.setInteractionWidth((float) Math.max(0, v))
+prop Interaction.boxHeight: double rw entity : The height of the clickable box in blocks.
+  get: $.getInteractionHeight()
+  set: $.setInteractionHeight((float) Math.max(0, v))
+prop Interaction.responsive: bool rw entity : Whether clicks play a sound and swing the arm.
+  get: $.isResponsive()
+  set: $.setResponsive(v)
+prop Interaction.lastClicker: OfflinePlayer? : The last player who right-clicked the box, or null.
+  get: $.getLastInteraction() == null ? null : $.getLastInteraction().getPlayer()
+prop Interaction.lastAttacker: OfflinePlayer? : The last player who hit the box, or null.
+  get: $.getLastAttack() == null ? null : $.getLastAttack().getPlayer()
+prop AreaEffectCloud.radius: double rw entity : The radius in blocks.
+  get: $.getRadius()
+  set: $.setRadius((float) Math.max(0, v))
+prop AreaEffectCloud.radiusPerTick: double rw entity : How much the radius changes every tick.
+  get: $.getRadiusPerTick()
+  set: $.setRadiusPerTick((float) v)
+prop AreaEffectCloud.duration: int rw entity : Ticks the cloud exists.
+  get: $.getDuration()
+  set: $.setDuration(Math.max(0, v))
+prop AreaEffectCloud.waitTicks: int rw entity : Ticks before the cloud starts working.
+  get: $.getWaitTime()
+  set: $.setWaitTime(Math.max(0, v))
+prop AreaEffectCloud.color: Color? rw entity : The color of the cloud, or null for the color of its effects.
+  get: $.getColor()
+  set: $.setColor(v)
+prop AreaEffectCloud.effects: List<PotionEffect> : The custom effects of the cloud.
+  get: new ArrayList<Object>($.getCustomEffects())
+fn AreaEffectCloud.addEffect(effect: PotionEffect) entity modifies : Adds a potion effect given to entities inside.
+  do: $.addCustomEffect(effect, true)
+fn AreaEffectCloud.clearEffects() entity modifies : Removes the custom effects.
+  do: $.clearCustomEffects()
+prop LightningStrike.isEffect: bool : Whether the bolt only looks like lightning.
+  get: $.isEffect()
+prop LightningStrike.causingPlayer: Player? rw entity : The player who summoned the bolt, or null.
+  get: $.getCausingPlayer()
+  set: $.setCausingPlayer(v)
+prop EnderCrystal.showingBottom: bool rw entity : Whether the crystal has its bedrock base.
+  get: $.isShowingBottom()
+  set: $.setShowingBottom(v)
+prop EnderCrystal.beamTarget: Location? rw entity : Where the crystal's beam points, or null.
+  get: $.getBeamTarget()
+  set: $.setBeamTarget(v)
+prop EvokerFangs.owner: LivingEntity? rw entity : Who summoned the fangs, or null.
+  get: $.getOwner()
+  set: $.setOwner(v)
+fn Pose.toString(): string : The pose in lower case, e.g. 'sleeping'.
+  do: Texts.enumText($)
+prop VillagerProfession.key: string : The profession's key, e.g. 'minecraft:farmer'.
+  get: Texts.key($)
+fn VillagerProfession.toString(): string : The key without 'minecraft:'.
+  do: Texts.keyText($)
+
+# ------------------------------------------------------------------ trades
+
+fn Trade(result: ItemStack, ingredients: List<ItemStack>, maxUses: int): Trade : An offer selling an item for one or two ingredients.
+  do: Mobs.trade(result, ingredients, maxUses)
+prop Trade.result: ItemStack : What the player gets.
+  get: $.getResult()
+prop Trade.ingredients: List<ItemStack> : What the player pays.
+  get: new ArrayList<Object>($.getIngredients())
+prop Trade.uses: int rw : How often the offer was used since the last restock.
+  get: $.getUses()
+  set: $.setUses(Math.max(0, v))
+prop Trade.maxUses: int rw : How often the offer can be used before a restock.
+  get: $.getMaxUses()
+  set: $.setMaxUses(Math.max(0, v))
+prop Trade.villagerExperience: int rw : The experience the villager gains.
+  get: $.getVillagerExperience()
+  set: $.setVillagerExperience(Math.max(0, v))
+prop Trade.rewardsExperience: bool rw : Whether the player gets experience.
+  get: $.hasExperienceReward()
+  set: $.setExperienceReward(v)
+prop Trade.priceMultiplier: double rw : How much demand and reputation change the price.
+  get: $.getPriceMultiplier()
+  set: $.setPriceMultiplier((float) v)
+fn Player.openTrades(title: Component, trades: List<Trade>) entity modifies : Opens a trading window with these offers, without a villager.
+  do: Screens.change(ctx.plugin(), $, () -> Mobs.openTrades($, title, trades))
+  ex: player.openTrades("<gold>Shop", [Trade(ItemStack(Material.BREAD, 4), [ItemStack(Material.EMERALD)], 99)])

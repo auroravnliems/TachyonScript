@@ -59,6 +59,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Function;
 
 /**
  * Loads scripts and runs them.
@@ -94,6 +95,7 @@ public final class ScriptEngine {
     private final DataStore data;
     private final Databases databases;
     private final CommandManager commands;
+    private final Evaluator evaluator;
     private final SecurityService security;
     private ScriptControls controls = new ScriptControls();
     private final ReentrantLock loadLock = new ReentrantLock();
@@ -151,6 +153,7 @@ public final class ScriptEngine {
         StorageBackend backend = options.storage() != null ? options.storage() : new MemoryBackend();
         this.data = new DataStore(backend, new ValueCodec(bindings), platform.logger(), options.flushIntervalMillis());
         this.commands = new CommandManager(this, platform, options.messages());
+        this.evaluator = new Evaluator(this, compiler);
         this.current = new Generation(0, Map.of(), HandlerTable.empty(registry), List.of());
         this.timed = options.slowThresholdNanos() > 0;
         this.slowThresholdNanos = options.slowThresholdNanos();
@@ -208,6 +211,9 @@ public final class ScriptEngine {
     }
 
     public SecurityService security() { return security; }
+
+    /** Runs single lines typed by an operator. */
+    public Evaluator evaluator() { return evaluator; }
 
     public ScriptControls controls() { return controls; }
 
@@ -428,12 +434,8 @@ public final class ScriptEngine {
             String path = module.file().path();
             LoadedScript script = new LoadedScript(path, module.file().hash(), module, security.revocation(path),
                     () -> security.options().maxPendingTasks(), controls.allowance(path));
-            ModuleEnvironment environment = new ModuleEnvironment(script, byModule::get, data, platform.players());
             try {
-                LinkedModule linked = Linker.link(Assembler.assemble(module.ir()), bindings, platform.text(), environment,
-                        options.backend());
-                for (String note : linked.notes()) platform.logger().warn(path + ": " + note);
-                script.link(linked);
+                link(script, byModule::get);
                 prepared.add(script);
                 byModule.put(script.module(), script);
             } catch (LinkException e) {
@@ -485,6 +487,15 @@ public final class ScriptEngine {
         return new LoadReport(true, generation.id(), generation.scripts().size(), changed.size(), reused.size(), failed,
                 keptPrevious, generation.handlers().size(), diagnostics, linkProblems, result.timings(),
                 System.nanoTime() - start, null, List.copyOf(awaiting));
+    }
+
+    /** Links a compiled script against the modules it imports, looked up by name in {@code modules}. */
+    void link(LoadedScript script, Function<String, LoadedScript> modules) throws LinkException {
+        ModuleEnvironment environment = new ModuleEnvironment(script, modules, data, platform.players());
+        LinkedModule linked = Linker.link(Assembler.assemble(script.compiled().ir()), bindings, platform.text(), environment,
+                options.backend());
+        for (String note : linked.notes()) platform.logger().warn(script.path() + ": " + note);
+        script.link(linked);
     }
 
     // =================================================================== background security reviews
@@ -773,7 +784,7 @@ public final class ScriptEngine {
     }
 
     /** Runs {@code unload} hooks, stops everything the script started and keeps its saved variables. */
-    private void retire(LoadedScript script) {
+    void retire(LoadedScript script) {
         if (script.state() == LoadedScript.State.RETIRED) {
             return;
         }
@@ -980,6 +991,7 @@ public final class ScriptEngine {
                 for (int i = scripts.size() - 1; i >= 0; i--) {
                     retire(scripts.get(i));
                 }
+                evaluator.close();
                 current = new Generation(nextGeneration++, Map.of(), HandlerTable.empty(registry), List.of());
                 placeholders = Map.of();
                 try {

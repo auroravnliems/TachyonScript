@@ -1,0 +1,63 @@
+# More of the server: address bans, ticking, commands and what permission plugins store.
+area ServerMore
+
+# ------------------------------------------------------------------ bans and the whitelist
+
+fn server.banIp(address: string, reason: string) global modifies : Bans an IP address such as '203.0.113.7'. Players already online stay; see player.banIp.
+  do: ServerInfo.banIp(address, reason, 0)
+fn server.banIp(address: string, reason: string, duration: Duration) global modifies : Bans an IP address for a while.
+  do: ServerInfo.banIp(address, reason, duration)
+fn server.unbanIp(address: string) global modifies : Removes the ban of an IP address.
+  do: ServerInfo.ipBans().pardon(ServerInfo.address(address))
+fn server.isIpBanned(address: string): bool reads : Whether an IP address is banned.
+  do: ServerInfo.ipBans().isBanned(ServerInfo.address(address))
+prop server.bannedIps: List<string> : The banned IP addresses.
+  get: ServerInfo.bannedIps()
+fn Player.banIp(reason: string) entity modifies : Bans the address the player joined from and kicks them. Everyone behind the same connection is banned too.
+  do: Players.banIp($, reason, 0)
+fn Player.banIp(reason: string, duration: Duration) entity modifies : Bans the address the player joined from for a while and kicks them.
+  do: Players.banIp($, reason, duration)
+  ex: event player.chat {\n    if message.contains("free-items.example") {\n        event.cancel()\n        player.banIp("Advertising", 7 days)\n    }\n}
+prop server.enforceWhitelist: bool rw global : Whether turning the whitelist on also kicks the players who are not on it.
+  get: Bukkit.isWhitelistEnforced()
+  set: Bukkit.setWhitelistEnforced(v)
+prop server.idleTimeout: Duration rw global : How long a player may do nothing before being kicked, in whole minutes; 0 minutes for no limit.
+  get: Bukkit.getIdleTimeout() * 60000L
+  set: Bukkit.setIdleTimeout((int) (Math.max(0, v) / 60000L))
+
+# ------------------------------------------------------------------ the tick rate
+
+prop server.tickRate: double rw global : The ticks per second the server aims for, 1 to 10000 (20 is normal). Not on Folia.
+  get: ServerInfo.ticking(ctx).getTickRate()
+  set: ServerInfo.ticking(ctx).setTickRate((float) Math.clamp(v, 1, 10000))
+prop server.frozen: bool rw global : Whether the world stands still, as after '/tick freeze'. Players still move. Not on Folia.
+  get: ServerInfo.ticking(ctx).isFrozen()
+  set: ServerInfo.ticking(ctx).setFrozen(v)
+fn server.stepTicks(ticks: int): bool global modifies : Runs some ticks of a frozen server; false if it is not frozen. Not on Folia.
+  do: ServerInfo.ticking(ctx).stepGameIfFrozen(Math.max(1, ticks))
+fn server.sprintTicks(ticks: int) global modifies : Runs some ticks as fast as the server can. Not on Folia.
+  do: ServerInfo.ticking(ctx).requestGameToSprint(Math.max(1, ticks))
+
+# ------------------------------------------------------------------ commands
+
+prop server.commands: List<string> : The names of every command of the server and its plugins, without aliases.
+  get: ServerInfo.commands()
+fn server.hasCommand(name: string): bool reads : Whether a command or alias exists (without the slash).
+  do: Bukkit.getCommandMap().getCommand(name.toLowerCase(java.util.Locale.ROOT)) != null
+
+prop Player.permissions: List<string> : Every permission the player has now, from all plugins.
+  get: Players.permissions($)
+
+# ------------------------------------------------------------------ permission plugins (through Vault)
+
+fn permissions.inGroup(player: Player, group: string): bool reads : Whether the player is in a permission group (through Vault).
+  do: Vault.inGroup(player, group)
+fn permissions.addGroup(player: Player, group: string): bool global modifies : Adds the player to a permission group (through Vault); false if the permission plugin refused.
+  do: Vault.addGroup(player, group)
+  ex: event player.join {\n    if player.level >= 30 && !permissions.inGroup(player, "veteran") {\n        permissions.addGroup(player, "veteran")\n    }\n}
+fn permissions.removeGroup(player: Player, group: string): bool global modifies : Takes the player out of a permission group (through Vault); false if the permission plugin refused.
+  do: Vault.removeGroup(player, group)
+fn chat.setPrefix(player: Player, prefix: string) global modifies : Saves the player's chat prefix in the permission plugin (through Vault).
+  do: Vault.setPrefix(player, prefix)
+fn chat.setSuffix(player: Player, suffix: string) global modifies : Saves the player's chat suffix in the permission plugin (through Vault).
+  do: Vault.setSuffix(player, suffix)

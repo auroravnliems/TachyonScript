@@ -10,7 +10,7 @@ package dev.tachyonscript.api;
 public final class TachyonVersion {
 
     /** Runtime (implementation) version. */
-    public static final String RUNTIME = "1.0.0";
+    public static final String RUNTIME = "2.0.0-BETA";
 
     /** Language level accepted by this compiler. Incremented on incompatible language changes. */
     public static final int LANGUAGE_LEVEL = 2;

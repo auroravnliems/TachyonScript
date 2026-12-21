@@ -36,10 +36,11 @@ command shop {
 }
 ```
 
-> **Status: 1.0.0.** The language, the standard library (menus, items,
+> **Status: 2.0.0-BETA.** The language, the standard library (menus, items,
 > databases, saved data, boss bars, sidebars, Vault, PlaceholderAPI, ...), the
 > Paper/Folia platform and the plugin are covered by tests. The core integration
-> probe passes on live Paper and Folia 1.21.11 with both execution backends; see [scope and evidence](docs/integration.md).
+> probe passes on Paper and Folia 26.3 and on Paper 26.4.1, on both execution backends.
+> See [scope and evidence](docs/integration.md).
 > There is no published release yet. See
 > [docs/status.md](docs/status.md) for exactly what exists.
 
@@ -111,10 +112,13 @@ There is no published release yet; build the plugin from source:
 ./gradlew build
 ```
 
-Copy `tachyon-plugin/build/libs/TachyonScript-1.0.0.jar` into `plugins/`
-on a Paper or Folia 1.21.x server (Java 21), start it, and edit scripts in
+Copy `tachyon-plugin/build/libs/TachyonScript-2.0.0-BETA.jar` into `plugins/`
+on a Paper or Folia 26.3 or Paper 26.4.1 server (Java 25), start it, and edit scripts in
 `plugins/TachyonScript/scripts/`. See [docs/plugin.md](docs/plugin.md) for commands,
-permissions and configuration, and the [wiki](wiki/Home.md) for a guided tour.
+permissions and configuration, and the [wiki](https://github.com/auroravnliems/TachyonScript/wiki) for a guided tour.
+
+For `packets.*` and virtual entities, install [PacketEvents 2.15.1](https://github.com/retrooper/packetevents/releases/tag/v2.15.1)
+as a separate plugin. Use the Spigot jar for both Paper and Folia.
 
 ### Checking scripts without a server
 
@@ -139,8 +143,8 @@ IR snapshot. See the [optimizer contract and tests](docs/compiler/optimizer.md).
 
 ## Documentation
 
-* [Wiki](wiki/Home.md) — installation, tutorials, 17 complete recipes, a guide for Skript
-  users and the API reference (the `wiki/` folder is ready to upload as the GitHub wiki)
+* [Wiki](https://github.com/auroravnliems/TachyonScript/wiki) — installation, tutorials, 17 complete recipes, a guide for Skript
+  users and the API reference
 * [The language](docs/language/README.md) — variables, types, control flow,
   functions, modules, events, commands, scheduling, saved data, databases, messages,
   the world, menus, integrations, errors, coming from Skript, and the generated
@@ -185,11 +189,13 @@ declarations on the Paper API. Details are in [docs/architecture.md](docs/archit
 
 ## Building
 
-Requires JDK 21. The Gradle wrapper downloads Gradle; dependencies come from Maven
-Central and `repo.papermc.io` (for the Paper API).
+Use JDK 25 to build. The standalone CLI and engine still target Java 21.
+The Gradle wrapper fetches Gradle and resolves the [dependencies](docs/dependencies.md)
+from Maven Central, PaperMC and the plugin vendors.
 
 ```sh
 ./gradlew build                     # compile, test, build the plugin jar
+./gradlew :tachyon-cli:test -Ptachyon.wiki=../wiki  # with a sibling wiki checkout
 ./gradlew :tachyon-benchmarks:jmh   # run the benchmarks
 ```
 

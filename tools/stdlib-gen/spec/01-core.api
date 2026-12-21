@@ -263,3 +263,13 @@ fn json.asNumber(value: any?): double? : A JSON value as a number, or null if it
   do: value instanceof Number number ? (Double) number.doubleValue() : null
 fn json.asBool(value: any?): bool? : A JSON value as a bool, or null if it is not one.
   do: value instanceof Boolean bool ? bool : null
+
+# ------------------------------------------------------------------ hashes
+
+fn string.sha256(): string pure : The SHA-256 hash of the text, as 64 hexadecimal digits.
+  do: Core.hash("SHA-256", self)
+  ex: let code = "{player.uuid}secret".sha256().substring(0, 8)
+fn string.sha1(): string pure : The SHA-1 hash of the text, as 40 hexadecimal digits. Not safe for secrets.
+  do: Core.hash("SHA-1", self)
+fn string.md5(): string pure : The MD5 hash of the text, as 32 hexadecimal digits. Not safe for secrets.
+  do: Core.hash("MD5", self)

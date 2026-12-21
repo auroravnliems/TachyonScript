@@ -6,7 +6,7 @@ dependency is listed here with its reason; the versions are in
 
 ## Shipped in the plugin jar
 
-ASM is the only bundled library; the plugin jar is about 1.9 MB.
+ASM is the only bundled library. The plugin jar is about 2.0 MiB.
 
 Script HTTP (`web.get`, `web.post`) needs the addresses the security policy validated
 to be the addresses actually connected to; the JDK's `HttpClient` resolves host names
@@ -31,7 +31,18 @@ collide. This release is recorded in the [official ASM history](https://asm.ow2.
 
 | Dependency | Used by | Why |
 |------------|---------|-----|
-| `io.papermc.paper:paper-api` (1.21.11) | `tachyon-platform-paper`, `tachyon-plugin` | The Bukkit/Paper API the platform binds to. Paper and Folia provide it at run time, together with Adventure (MiniMessage), which the text service uses. |
+| `io.papermc.paper:paper-api` (26.3.build.277-stable) | `tachyon-platform-paper`, `tachyon-plugin` | The Bukkit/Paper API the platform binds to. Paper and Folia provide it at run time, together with Adventure (MiniMessage), which the text service uses. |
+| `com.github.retrooper:packetevents-api` and `packetevents-spigot` (2.15.1) | `tachyon-platform-paper` | Optional packet listeners, virtual entities and Bukkit conversions. Both APIs come from CodeMC. Install the separate [Spigot plugin](https://github.com/retrooper/packetevents/releases/tag/v2.15.1) for these features. |
+| WorldGuard 7.0.22 with WorldEdit 7.4.6 (`maven.enginehub.org`), GriefPrevention 18.0.0 and Residence 6.0.2.3 (`jitpack.io`) | `integration/regions` | `regions.*` and the region events. Each class is loaded only while its plugin is enabled. |
+
+API that only Minecraft 26.4 has is called by reflection in `lib/Modern`, because the platform is
+compiled against 26.3. `java tools/api-compat/ApiCompat.java <plugin.jar> <paper-api.jar>` lists
+every class, method and field the plugin uses that an API version lacks.
+
+Paper 26.3 requires Java 25 and supplies Adventure 5.2.0 and JOML 1.10.9.
+JOML's class files include type annotations newer than their declared bytecode version.
+The Paper platform module excludes javac's `classfile` lint category for this dependency
+diagnostic. Source warnings still fail compilation.
 
 The API, language, IR, compiler and standard library remain independent of Bukkit.
 The runtime uses ASM for bytecode generation; it does not depend on a server API.

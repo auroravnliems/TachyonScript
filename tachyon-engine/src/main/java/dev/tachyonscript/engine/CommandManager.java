@@ -410,11 +410,37 @@ final class CommandManager {
             if (parameterIndex >= 0 && !parameters.isEmpty()) {
                 BoundCommand.Parameter parameter = parameters.get(Math.min(parameterIndex, parameters.size() - 1));
                 if (parameterIndex < parameters.size() || parameter.rest()) {
-                    suggestions.addAll(suggest(parameter.type().nonNullable(), prefix, sender));
+                    if (parameter.suggestions() == null) {
+                        suggestions.addAll(suggest(parameter.type().nonNullable(), prefix, sender));
+                    } else {
+                        suggestions.addAll(scriptSuggestions(node.entry, parameter, sender,
+                                Arrays.copyOfRange(arguments, consumed, arguments.length)));
+                    }
                 }
             }
         }
         return suggestions;
+    }
+
+    /** What the {@code @suggest} of a parameter gives for the arguments typed so far, the last one still unfinished. */
+    private List<String> scriptSuggestions(Entry entry, BoundCommand.Parameter parameter, Object sender, String[] typed) {
+        Object player = platform.commands().asPlayer(sender);
+        CompiledFunction function = entry.script().linked().function(parameter.suggestions().key()).orElse(null);
+        if (function == null || !entry.script().isActive() || entry.command().options().playerOnly() && player == null) {
+            return List.of();
+        }
+        String input = typed[typed.length - 1];
+        List<Object> before = new ArrayList<>(Arrays.asList(typed).subList(0, typed.length - 1));
+        try {
+            List<?> values = (List<?>) Interpreter.call(function, new Object[] {sender, player, before, input});
+            return values.stream().map(String.class::cast).filter(value -> value.regionMatches(true, 0, input, 0, input.length()))
+                    .toList();
+        } catch (ScriptRuntimeException error) {
+            if (error.kind() != ScriptRuntimeException.Kind.SECURITY_REVOKED) {
+                engine.errors().report(entry.script().path(), error);
+            }
+            return List.of();
+        }
     }
 
     private boolean visible(Node node, Object sender) {

@@ -54,6 +54,26 @@ class CoreLibraryTest {
     }
 
     @Test
+    void computesProductsMediansAndHashes() {
+        assertEquals(List.of("24", "1", "1.5", "0", "2.5", "3",
+                        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+                        "a9993e364706816aba3e25717850c26c9cd0d89d", "900150983cd24fb0d6963f7d28e17f72"),
+                run("""
+                        let whole: int = [2, 3, 4].product()
+                        let none: List<int> = []
+                        player.send("{whole}")
+                        player.send("{none.product()}")
+                        player.send("{[0.5, 3.0].product()}")
+                        player.send("{none.median()}")
+                        player.send("{[4, 1, 3, 2].median()}")
+                        player.send("{[9, 3, 1].median()}")
+                        player.send("{"abc".sha256()}")
+                        player.send("{"abc".sha1()}")
+                        player.send("{"abc".md5()}")
+                        """));
+    }
+
+    @Test
     void formatsNumbersAndDurations() {
         assertEquals(List.of("1,234,567", "1,234.50", "2.50", "1.5K", "2.3M", "25.6%", "XIV", "22nd", "1 hour, 30 minutes",
                         "01:05", "1:02:03", "1.5 KB", "3 apples"),

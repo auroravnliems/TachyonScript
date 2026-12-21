@@ -71,7 +71,9 @@ public final class Lowering {
                     handler.ignoreCancelled()));
         }
         for (BoundCommand command : module.commands()) {
-            functions.add(lowerFunction(command.function(), IrFunction.Kind.COMMAND));
+            for (BoundFunction function : command.functions()) {
+                functions.add(lowerFunction(function, IrFunction.Kind.COMMAND));
+            }
         }
         for (BoundTask task : module.tasks()) {
             functions.add(lowerFunction(task.function(), IrFunction.Kind.TASK));

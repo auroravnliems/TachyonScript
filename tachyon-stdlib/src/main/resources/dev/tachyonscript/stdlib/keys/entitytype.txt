@@ -31,6 +31,7 @@ COPPER_GOLEM minecraft:copper_golem
 COW minecraft:cow
 CREAKING minecraft:creaking
 CREEPER minecraft:creeper
+CUSHION minecraft:cushion
 DARK_OAK_BOAT minecraft:dark_oak_boat
 DARK_OAK_CHEST_BOAT minecraft:dark_oak_chest_boat
 DOLPHIN minecraft:dolphin
@@ -106,6 +107,8 @@ PIGLIN_BRUTE minecraft:piglin_brute
 PILLAGER minecraft:pillager
 PLAYER minecraft:player
 POLAR_BEAR minecraft:polar_bear
+POPLAR_BOAT minecraft:poplar_boat
+POPLAR_CHEST_BOAT minecraft:poplar_chest_boat
 PUFFERFISH minecraft:pufferfish
 RABBIT minecraft:rabbit
 RAVAGER minecraft:ravager
@@ -130,6 +133,7 @@ SPRUCE_CHEST_BOAT minecraft:spruce_chest_boat
 SQUID minecraft:squid
 STRAY minecraft:stray
 STRIDER minecraft:strider
+SULFUR_CUBE minecraft:sulfur_cube
 TADPOLE minecraft:tadpole
 TEXT_DISPLAY minecraft:text_display
 TNT minecraft:tnt
@@ -155,3 +159,5 @@ ZOMBIE_HORSE minecraft:zombie_horse
 ZOMBIE_NAUTILUS minecraft:zombie_nautilus
 ZOMBIE_VILLAGER minecraft:zombie_villager
 ZOMBIFIED_PIGLIN minecraft:zombified_piglin
+FROSTBITE minecraft:frostbite
+ICE_BALL minecraft:ice_ball

@@ -45,8 +45,8 @@ facades that never expose a third-party type:
     handler runs on the connection's network thread with typed accessors and `cancelled`;
     work on the world is handed to the player's thread (`after 0 ticks for player`).
   * Metadata indices are **calibrated at run time** from the server's own
-    `EntityDataAccessor` fields (Mojang-mapped Paper), with the 1.21.x table as fallback,
-    so a protocol shift changes no code.
+    `EntityDataAccessor` fields (Mojang-mapped Paper), with a fallback table
+    verified against Minecraft 26.3.
 * **`mythic.*`** — spawn, identify and level MythicMobs, cast skills, mob spawn/death
   events; MythicMobs items take part in `content.*`.
 
