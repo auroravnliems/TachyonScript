@@ -6,6 +6,7 @@ jmh = "1.37"
 # Paper and Folia provide the API and Adventure at runtime. Minecraft 26.3 requires Java 25.
 paper = "26.3.build.277-stable"
 asm = "9.10.1"
+bstats = "3.2.1"
 # Optional plugin APIs, compiled against but never bundled (see docs/dependencies.md).
 nexo = "1.29.1"
 oraxen = "1.220.1"
@@ -29,6 +30,7 @@ jmh-annprocess = { module = "org.openjdk.jmh:jmh-generator-annprocess", version.
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
 asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
 asm-util = { module = "org.ow2.asm:asm-util", version.ref = "asm" }
+bstats-bukkit = { module = "org.bstats:bstats-bukkit", version.ref = "bstats" }
 # The SQLite driver Paper ships with (tests only: on a server Paper provides it).
 sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version = "3.49.1.0" }
 nexo = { module = "com.nexomc:nexo", version.ref = "nexo" }

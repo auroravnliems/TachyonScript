@@ -1,0 +1,9 @@
+function f(a: int, b: long) {
+}
+
+function f(a: long, b: int) {
+}
+
+event player.join {
+    f(1, 1)
+}

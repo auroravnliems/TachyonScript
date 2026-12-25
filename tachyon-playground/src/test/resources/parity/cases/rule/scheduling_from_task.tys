@@ -1,0 +1,5 @@
+every 1 hour {
+    every 1 second {
+        log("x")
+    }
+}

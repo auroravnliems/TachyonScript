@@ -1,0 +1,7 @@
+function add(a: int, b: int): int {
+    return a + b
+}
+
+event player.join {
+    log("{add(1)}")
+}

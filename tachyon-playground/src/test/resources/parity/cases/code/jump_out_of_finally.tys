@@ -1,0 +1,9 @@
+function f() {
+    for i in 0..2 {
+        try {
+            log("{i}")
+        } finally {
+            break
+        }
+    }
+}

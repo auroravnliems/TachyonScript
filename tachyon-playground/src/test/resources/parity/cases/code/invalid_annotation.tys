@@ -1,0 +1,3 @@
+@permision("x")
+command bad_annotation {
+}

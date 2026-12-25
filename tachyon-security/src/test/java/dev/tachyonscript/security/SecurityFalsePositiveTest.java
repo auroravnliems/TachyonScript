@@ -90,6 +90,48 @@ class SecurityFalsePositiveTest {
                 """);
     }
 
+    @Test void loopsOverMapsAreAsLongAsTheMap() {
+        assertQuiet("map.tys", """
+                let messages: Map<int, string> = {1: "one", 2: "two"}
+                event player.join {
+                    for seconds, text in messages {
+                        after 1 second for player { log("{seconds} {text}") }
+                    }
+                }
+                """);
+    }
+
+    @Test void loopsAreLeftFromAnywhereInsideThem() {
+        assertQuiet("exits.tys", """
+                function first(names: List<string>): string {
+                    while true {
+                        for name in names {
+                            if name != "" { return name }
+                        }
+                        names.add("last")
+                    }
+                }
+                on load {
+                    log(first([]))
+                    var running = true
+                    while running {
+                        try { throw "stop" } catch { running = false }
+                    }
+                    while true {
+                        try { return } finally { log("done") }
+                    }
+                }
+                """);
+    }
+
+    @Test void rewritingWhatTheConsoleTypedGivesNobodyMore() {
+        assertQuiet("console.tys", """
+                event server.command {
+                    event.command = event.command.replace("tps", "mspt")
+                }
+                """);
+    }
+
     @Test void alternativePermissionChecksAreAPermissionBoundary() {
         SecurityManifest manifest = SecurityAnalyzerTest.analyze(new SourceFile("marry.tys", """
                 @playerOnly

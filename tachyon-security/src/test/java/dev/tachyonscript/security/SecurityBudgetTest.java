@@ -64,4 +64,73 @@ class SecurityBudgetTest {
         var manifest = new SecurityAnalyzer(SecurityOptions.defaults()).analyze(SecurityAnalyzerTest.compile(small)).get("ok.tys");
         assertTrue(manifest.findings().stream().noneMatch(f -> f.ruleId().equals("ANALYSIS_INCOMPLETE")));
     }
+
+    @Test
+    void aFunctionIsScannedOnceForEachKindOfArgument() {
+        // Following every call on its own takes 2^24 scans of the last function.
+        StringBuilder text = new StringBuilder("event player.chat { step0(message) }\n");
+        for (int i = 0; i < 24; i++)
+            text.append("function step%d(line: string) {\n    step%d(line)\n    step%d(line)\n}\n".formatted(i, i + 1, i + 1));
+        text.append("function step24(line: string) { server.dispatch(line) }\n");
+        assertOnlyFinding("COMMAND_TAINT", text.toString());
+    }
+
+    @Test
+    void menusThatOpenEachOtherAreScannedCompletely() {
+        StringBuilder text = new StringBuilder("event player.chat { menu0(player, message) }\n");
+        for (int menu = 0; menu < 12; menu++) {
+            text.append("function menu%d(who: Player, line: string) {\n    let menu = Menu(6, \"Menu\")\n".formatted(menu));
+            for (int other = 0; other < 12; other++)
+                text.append("    menu.set(%d, ItemStack(Material.STONE), click => { menu%d(click.player, line) })\n".formatted(other, other));
+            text.append(menu == 11 ? "    server.dispatch(line)\n" : "").append("    menu.open(who)\n}\n");
+        }
+        assertOnlyFinding("COMMAND_TAINT", text.toString());
+    }
+
+    @Test
+    void recursionReturnsWhatAnyOfItsPathsReturns() {
+        assertEquals(SecurityDecision.QUARANTINE, SecurityAnalyzerTest.decide("""
+                var saved = ""
+                function first(n: int): string {
+                    if n <= 0 { return saved }
+                    return second(n - 1)
+                }
+                function second(n: int): string { return first(n) }
+                event player.join {
+                    log(first(player.level))
+                    server.dispatch(second(player.level))
+                }
+                event player.chat { saved = message }
+                """));
+    }
+
+    @Test
+    void recursionThatBuildsTextComesToAnEnd() {
+        assertEquals(SecurityDecision.ALLOW, SecurityAnalyzerTest.decide("""
+                function pad(text: string, n: int): string {
+                    if n <= 0 { return text }
+                    return pad(text + ".", n - 1)
+                }
+                on load { log(pad("", 5)) }
+                """));
+    }
+
+    @Test
+    void aScanThatStoppedInsideASharedFunctionIsNotReused() {
+        StringBuilder library = new StringBuilder("module shared\nfunction run(line: string) {\n    var value = \"\"\n");
+        for (int i = 0; i < 1500; i++) library.append("    value = value + \"").append(i).append("\"\n");
+        library.append("    log(value)\n    server.dispatch(line)\n}\n");
+        SourceFile first = new SourceFile("a.tys", "import shared\nevent player.chat { shared.run(message) }\n");
+        SourceFile second = new SourceFile("b.tys", "import shared\nevent player.chat { shared.run(message) }\n");
+        var manifests = new SecurityAnalyzer(tinyBudget()).analyze(
+                SecurityAnalyzerTest.compile(new SourceFile("shared.tys", library.toString()), first, second));
+        manifests.forEach((path, manifest) -> assertEquals(SecurityDecision.QUARANTINE,
+                SecurityPolicyEngine.decide(manifest.findings(), tinyBudget()), path));
+    }
+
+    private static void assertOnlyFinding(String rule, String text) {
+        var manifest = SecurityAnalyzerTest.analyze(new SourceFile("script.tys", text));
+        assertEquals(Set.of(rule), manifest.findings().stream().filter(f -> f.severity().compareTo(SecuritySeverity.LOW) >= 0)
+                .map(SecurityFinding::ruleId).collect(java.util.stream.Collectors.toSet()));
+    }
 }

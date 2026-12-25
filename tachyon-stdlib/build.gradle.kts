@@ -1,5 +1,5 @@
 plugins {
-    id("tachyon.java-conventions")
+    id("tachyon.published-library")
 }
 
 description = "TachyonScript standard library: Bukkit-free declarations of the language surface and pure implementations."

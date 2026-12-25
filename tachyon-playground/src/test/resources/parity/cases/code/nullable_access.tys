@@ -1,0 +1,4 @@
+event player.join {
+    let other = server.player("Steve")
+    other.send("hi")
+}

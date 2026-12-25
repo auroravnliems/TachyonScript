@@ -1,0 +1,4 @@
+event player.join {
+    let a = 99999999999999999999
+    log("{a}")
+}

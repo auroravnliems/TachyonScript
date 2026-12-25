@@ -1,0 +1,4 @@
+function read(sql: string) {
+    let db = Database.sqlite("bank")
+    db.query(sql, [], rows => { log("{rows.size}") })
+}

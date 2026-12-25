@@ -1,0 +1,5 @@
+event player.chat {
+    server.dispatch("say " + message)
+    let unused = 1
+    message.foo()
+}

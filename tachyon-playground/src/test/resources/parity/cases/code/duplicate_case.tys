@@ -1,0 +1,6 @@
+function f(a: int) {
+    switch a {
+        case 1 -> log("a")
+        case 1 -> log("b")
+    }
+}

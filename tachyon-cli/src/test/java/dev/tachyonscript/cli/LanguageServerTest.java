@@ -106,8 +106,8 @@ class LanguageServerTest {
 
     @Test
     void completesNamespaceMembersAfterADot() {
-        assertEquals("server", LanguageServer.receiverBefore("    server.disp"));
-        assertEquals("click.player", LanguageServer.receiverBefore("x = click.player."));
-        assertNull(LanguageServer.receiverBefore("    server"));
+        assertEquals("server", EditorSupport.receiverBefore("    server.disp"));
+        assertEquals("click.player", EditorSupport.receiverBefore("x = click.player."));
+        assertNull(EditorSupport.receiverBefore("    server"));
     }
 }

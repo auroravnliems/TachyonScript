@@ -26,7 +26,7 @@ import urllib.request
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 OUTPUT = HERE / "build"
-USER_AGENT = "TachyonScript-validation/2.0.0-BETA (https://github.com/auroravnliems/TachyonScript)"
+USER_AGENT = "TachyonScript-validation/2.0.0 (https://github.com/auroravnliems/TachyonScript)"
 
 
 def digest(path: Path) -> str:
@@ -48,6 +48,12 @@ def download(project: str, manifest: dict, cache: Path) -> Path:
             raise RuntimeError(f"SHA-256 mismatch for {partial}")
         partial.replace(target)
     return target
+
+
+def without_metrics(run: Path) -> None:
+    """Keep a disposable server out of the plugin's public bStats numbers."""
+    (run / "plugins/bStats").mkdir()
+    (run / "plugins/bStats/config.yml").write_text("enabled: false\n", encoding="utf-8")
 
 
 class RateLimitedReviewer:
@@ -172,6 +178,7 @@ def main() -> int:
     shutil.copy2(HERE / "integration.tys", scripts / "integration.tys")
     if args.seed_security:
         shutil.copytree(args.seed_security, run / "plugins/TachyonScript/security")
+    without_metrics(run)
     (run / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     with socket.socket() as available:
         available.bind(("127.0.0.1", 0))

@@ -1,0 +1,8 @@
+event player.join {
+    let a = 1
+    if player.op {
+        let a = 2
+        log("{a}")
+    }
+    log("{a}")
+}

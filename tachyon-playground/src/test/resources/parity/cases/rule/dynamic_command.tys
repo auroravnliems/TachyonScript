@@ -1,0 +1,3 @@
+event player.join {
+    server.dispatch("lp user {player.name} parent add vip")
+}

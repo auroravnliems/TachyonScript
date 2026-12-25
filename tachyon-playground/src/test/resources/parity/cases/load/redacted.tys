@@ -1,0 +1,5 @@
+event player.join {
+    let password = "hunter2hunter2"
+    player.sendd("hunter2hunter2")
+    log("{password.length}")
+}

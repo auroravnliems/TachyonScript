@@ -20,6 +20,7 @@ import dev.tachyonscript.security.SecurityService;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.ServicePriority;
@@ -81,6 +82,8 @@ public final class TachyonPlugin extends JavaPlugin {
 
         // Runs on the first tick after startup (the main thread on Paper, the global region on Folia).
         getServer().getGlobalRegionScheduler().run(this, task -> start());
+
+        new Metrics(this, 36263); // https://bstats.org/plugin/bukkit/TachyonScript/36263
     }
 
     /** Builds the registry (standard library and addons), the platform and the engine, and loads the scripts. */

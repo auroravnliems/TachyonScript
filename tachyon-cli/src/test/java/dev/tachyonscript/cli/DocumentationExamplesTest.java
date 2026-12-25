@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * Compiles every TachyonScript example in the documentation, so examples cannot rot.
@@ -39,10 +39,10 @@ class DocumentationExamplesTest {
 
     @Test
     void everyExampleCompiles() throws IOException {
-        List<Example> examples = examples(Path.of("../docs"));
-        examples.addAll(examples(Path.of("../README.md")));
+        List<Example> examples = examples(Path.of("../README.md"));
+        assertFalse(examples.isEmpty(), "found no example in README.md");
+        examples.addAll(examples(Path.of("../docs")));
         examples.addAll(examples(Path.of(System.getProperty("tachyon.wiki", "../wiki"))));
-        assertTrue(examples.size() >= 15, "found only " + examples.size() + " examples");
         List<String> failures = new ArrayList<>();
         Compiler compiler = new Compiler(StandardLibrary.registry());
         for (Example example : examples) {

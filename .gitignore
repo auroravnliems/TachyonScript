@@ -24,7 +24,13 @@ Thumbs.db
 run/
 *.log
 
-# Ghi ch� ri�ng, kh�ng d?y l�n
+# Chỉ để ở máy. Tài liệu cho người dùng nằm ở wiki
+/docs/
+/AGENTS.md
+/CHANGELOG.md
+/MODRINTH.md
 TASK-HANDOFF.md
 RESUME-TACHYONSCRIPT.txt
+
+# Python
 __pycache__/

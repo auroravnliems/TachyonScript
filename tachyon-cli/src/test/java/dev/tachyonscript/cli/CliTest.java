@@ -200,14 +200,15 @@ class CliTest {
 
     @Test
     void referenceDocumentationIsUpToDate() throws IOException {
-        Path reference = Path.of("../docs/language/reference.md");
         String generated = ReferenceGenerator.generate(StandardLibrary.registry());
+        assertEquals(Cli.OK, run("docs"));
+        assertEquals(generated, out());
+        Path reference = Path.of("../docs/language/reference.md");
+        assumeTrue(Files.exists(reference), "no docs/ here; the GitHub repository has only the wiki");
         // Git may check the file out with CRLF line endings on Windows; the content is what matters.
         assertEquals(generated, Files.readString(reference).replace("\r\n", "\n"),
                 "docs/language/reference.md is out of date; regenerate it with "
                         + "./gradlew -q :tachyon-cli:run --args=docs > docs/language/reference.md");
-        assertEquals(Cli.OK, run("docs"));
-        assertEquals(generated, out());
     }
 
     @Test

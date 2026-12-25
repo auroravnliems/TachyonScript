@@ -1,0 +1,9 @@
+import twice_b
+
+command parity_twice {
+    twice_b.f()
+}
+
+placeholder twice {
+    return "a"
+}

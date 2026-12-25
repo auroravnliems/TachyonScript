@@ -1,0 +1,2 @@
+# ParityTest compares the SHA-256 of this file, so Git must not change its line endings.
+/tachyon-playground/src/test/resources/parity/cases.json -text

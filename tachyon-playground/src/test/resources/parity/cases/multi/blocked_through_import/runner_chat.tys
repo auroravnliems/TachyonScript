@@ -1,0 +1,5 @@
+import runner
+
+event player.chat {
+    runner.run(message)
+}

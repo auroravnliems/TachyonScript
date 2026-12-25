@@ -1,0 +1,4 @@
+event player.join {
+    return
+    player.send("never")
+}

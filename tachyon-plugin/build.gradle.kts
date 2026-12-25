@@ -13,6 +13,7 @@ sourceSets {
 
 dependencies {
     implementation(project(":tachyon-platform-paper"))
+    implementation(libs.bstats.bukkit)
     compileOnly(libs.paper.api)
     compileOnly(sourceSets["stubs"].output)
     "stubsCompileOnly"(libs.paper.api)
@@ -27,13 +28,14 @@ tasks.processResources {
     }
 }
 
-// Keep the established artifact name. The only bundled library is ASM (bytecode backend),
-// relocated so that other plugins' ASM versions cannot collide with it.
+// Keep the established artifact name. The bundled libraries, ASM (bytecode backend) and bStats,
+// are relocated so that other plugins' versions cannot collide with them.
 tasks.jar { enabled = false; dependsOn(tasks.shadowJar) }
 tasks.shadowJar {
     archiveBaseName = "TachyonScript"
     archiveClassifier = ""
     relocate("org.objectweb.asm", "dev.tachyonscript.internal.asm")
+    relocate("org.bstats", "dev.tachyonscript.internal.bstats")
     mergeServiceFiles()
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class", "META-INF/versions/*/module-info.class")
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE

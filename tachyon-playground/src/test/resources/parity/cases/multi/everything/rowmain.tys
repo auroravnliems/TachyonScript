@@ -1,0 +1,18 @@
+import {rows} from rowlib
+
+persistent var bank: Map<string, int> = {}
+playerdata var coins: int = 100
+
+@aliases("pcoins")
+@permission("parity.coins")
+command parity_coins(target: Player?, amount: int?) {
+    sender.send("{rows()} {target?.name ?? "-"} {amount ?? 0}")
+}
+
+placeholder coins {
+    return "{player?.coins ?? 0} {bank.size}"
+}
+
+every 5 minutes {
+    log("tick")
+}

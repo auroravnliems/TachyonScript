@@ -1,0 +1,4 @@
+event player.join {
+    let big = 3000000000
+    log("{big}")
+}

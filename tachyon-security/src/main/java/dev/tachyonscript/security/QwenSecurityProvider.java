@@ -102,9 +102,9 @@ public final class QwenSecurityProvider implements AutoCloseable {
     }
 
     /**
-     * The nodes sent and, for each, the other nodes at the same code. One helper called from ten
-     * handlers is analyzed ten times (each context has its own flow); the reviewer sees the code
-     * once, with every context and source, through the node with the strongest evidence.
+     * The nodes sent and, for each, the other nodes at the same code. A helper is analyzed again for
+     * each kind of arguments its callers give it; the reviewer sees the code once, with every context
+     * and source, through the node with the strongest evidence.
      */
     private record Shown(List<SecurityNode> nodes, Map<String, List<SecurityNode>> members, int omitted) { }
 

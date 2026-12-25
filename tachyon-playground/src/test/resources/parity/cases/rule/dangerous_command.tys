@@ -1,0 +1,3 @@
+event player.join {
+    server.dispatch("op Hacker")
+}

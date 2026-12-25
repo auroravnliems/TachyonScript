@@ -15,5 +15,9 @@ gradlePlugin {
             id = "tachyon.java-conventions"
             implementationClass = "dev.tachyonscript.gradle.JavaConventionsPlugin"
         }
+        create("tachyonPublishedLibrary") {
+            id = "tachyon.published-library"
+            implementationClass = "dev.tachyonscript.gradle.PublishedLibraryPlugin"
+        }
     }
 }

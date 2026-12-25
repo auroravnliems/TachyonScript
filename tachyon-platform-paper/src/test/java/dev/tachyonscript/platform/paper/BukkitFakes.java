@@ -25,6 +25,8 @@ import java.util.concurrent.CompletableFuture;
  * anything else. (Reflection is fine here; this is test code.)
  */
 final class BukkitFakes {
+    /** A server keeps its worlds. A Location has only a weak reference, and is "unloaded" once its world is collected. */
+    private static final List<World> WORLDS = new ArrayList<>();
 
     @FunctionalInterface
     interface Answer {
@@ -70,6 +72,7 @@ final class BukkitFakes {
         });
         World world = fake(World.class, answers);
         answers.put("getBlockAt/1", args -> block((Location) args[0], Material.STONE));
+        WORLDS.add(world);
         return world;
     }
 

@@ -46,6 +46,10 @@ public final class ServerProbe extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        if (System.getProperty(ParityProbe.OUTPUT) != null) {
+            new ParityProbe(this).start();
+            return;
+        }
         folia = PlatformCapabilities.detect().folia();
         Bukkit.getGlobalRegionScheduler().runDelayed(this, task -> awaitScripts(0), 2);
     }

@@ -20,7 +20,7 @@ import threading
 import time
 import uuid
 
-from run import HERE, OUTPUT, REPO, download
+from run import HERE, OUTPUT, REPO, download, without_metrics
 
 NAME = "TysLocalTest"
 
@@ -132,6 +132,7 @@ def main() -> int:
     for plugin in ("worldedit", "worldguard") if regions else ():
         shutil.copy2(download(plugin, manifest, OUTPUT / "cache"), run / "plugins")
     shutil.copy2(HERE / "player.tys", scripts)
+    without_metrics(run)
     (run / "eula.txt").write_text("eula=true\n", encoding="utf-8")
     # Offline-mode ids are the MD5 of "OfflinePlayer:<name>"; the whitelist is on by default.
     offline = uuid.UUID(bytes=hashlib.md5(f"OfflinePlayer:{NAME}".encode()).digest(), version=3)

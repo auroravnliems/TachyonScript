@@ -10,6 +10,7 @@ import dev.tachyonscript.engine.LoadMode;
 import dev.tachyonscript.language.semantic.BoundModule;
 import dev.tachyonscript.language.source.SourceFile;
 import dev.tachyonscript.stdlib.StandardLibrary;
+import dev.tachyonscript.security.SecurityOptions;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -66,6 +67,18 @@ class PluginSupportTest {
              var reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
             return YamlConfiguration.loadConfiguration(reader);
         }
+    }
+
+    /** tachyon-playground checks scripts with SecurityOptions.defaults() and promises the plugin's verdict. */
+    @Test
+    void defaultConfigurationHasTheDefaultSecurityPolicy() throws IOException {
+        SecurityOptions configured = SecuritySettings.from(defaults());
+        SecurityOptions expected = SecurityOptions.defaults();
+        assertFalse(configured.ai().enabled());
+        assertFalse(configured.discord().enabled());
+        assertEquals(new SecurityOptions(configured.enabled(), expected.ai(), expected.discord(), configured.allowedNetworkHosts(),
+                configured.additionalCapabilities(), configured.maxNodes(), configured.maxFindings(),
+                configured.maxPendingTasks(), configured.ignoredRules()), expected);
     }
 
     @Test

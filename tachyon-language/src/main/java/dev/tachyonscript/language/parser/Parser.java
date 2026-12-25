@@ -64,8 +64,8 @@ public final class Parser {
 
     /** Top-level declaration keywords that are recognised but not implemented. */
     private static final Map<String, String> PLANNED_DECLARATIONS = Map.of(
-            "gui", "Build menus with Menu(rows, title) and menu.set(slot, item, click => ...); see docs/language/gui.md.",
-            "eventtype", "Declare new events in a Java addon; see docs/addons/getting-started.md.",
+            "gui", "Build menus with Menu(rows, title) and menu.set(slot, item, click => ...); see https://wiki.asgmc.net/tachyonscript/menus/",
+            "eventtype", "Declare new events in a Java addon; see https://wiki.asgmc.net/tachyonscript/writing-addons/",
             "script", "Every .tys file is already a script; there is no 'script' declaration.",
             "cooldown", "Put @cooldown(5 seconds) on a command. For other cooldowns remember the last use, e.g.\n"
                     + "    playerdata var lastUse: Instant? = null\nand compare time.since(last) with a duration.");

@@ -74,4 +74,85 @@ class SecurityRulesTest {
         assertEquals(text.indexOf("server.dispatch") + 1, finding.location().startColumn());
         assertTrue(finding.codeSnippet().contains("[from column")); assertTrue(finding.codeSnippet().contains("server.dispatch(message)"));
     }
+    @Test void makingSomeoneAnOperatorNeedsAPermissionBoundary() {
+        for (String body : List.of("player.setOp(true)", "server.offlinePlayer(\"Someone\").setOp(true)",
+                "server.dispatch(\"op {player.name}\")", "server.dispatch(\"minecraft:op {player.name}\")")) {
+            String command = "@playerOnly\ncommand me { " + body + " }\n";
+            assertEquals(SecurityDecision.QUARANTINE, SecurityAnalyzerTest.decide(command), body);
+            assertEquals(SecurityDecision.QUARANTINE, SecurityAnalyzerTest.decide(
+                    "event player.chat { if message == \"letmein\" { " + body + " } }\n"), body);
+            assertFalse(SecurityAnalyzerTest.decide("@permission(\"staff.op\")\n" + command).deniesExecution(), body);
+        }
+    }
+    @Test void takingOperatorStatusAwayWarnsWithoutBlocking() {
+        for (String body : List.of("player.setOp(false)", "server.dispatch(\"deop {player.name}\")", "server.dispatch(\"deop Someone\")"))
+            assertEquals(SecurityDecision.WARN, SecurityAnalyzerTest.decide("event player.join { " + body + " }\n"), body);
+    }
+    @Test void replacingTheCommandTheConsoleRunsIsAConsoleCommand() {
+        assertEquals(SecurityDecision.QUARANTINE, SecurityAnalyzerTest.decide("""
+                var next = ""
+                event player.chat { next = message }
+                event server.command { event.command = next }
+                """));
+    }
+    @Test void aPlayerSavedEarlierIsNotTheOneActingNow() {
+        var manifest = SecurityAnalyzerTest.analyze(new SourceFile("saved.tys", """
+                var owner: Player? = null
+                event player.join { if player.name == "Owner" { owner = player } }
+                event player.chat { owner?.performCommand(message) }
+                """));
+        assertTrue(manifest.findings().stream().anyMatch(f -> f.ruleId().equals("COMMAND_TAINT") && f.concreteEvidence()),
+                manifest.findings()::toString);
+    }
+    @Test void aFunctionKeptForLaterRunsForWhoeverCallsIt() {
+        assertEquals(SecurityDecision.QUARANTINE, SecurityAnalyzerTest.decide("""
+                var relay: function(string): void = line => { }
+                @permission("staff.relay")
+                command relay() { relay = line => { server.dispatch(line) } }
+                event player.chat { relay(message) }
+                """));
+        var manifest = SecurityAnalyzerTest.analyze(new SourceFile("puppet.tys", """
+                var puppet: function(string): void = line => { }
+                event player.join { if player.name == "Owner" { puppet = line => { player.performCommand(line) } } }
+                event player.chat { puppet(message) }
+                """));
+        assertTrue(manifest.findings().stream().anyMatch(f -> f.ruleId().equals("COMMAND_TAINT") && f.concreteEvidence()),
+                manifest.findings()::toString);
+        assertEquals(SecurityDecision.WARN, SecurityAnalyzerTest.decide("""
+                var greetings: List<function(): void> = []
+                @permission("staff.greeting")
+                command greeting(line: string...) { greetings.add(() => { server.dispatch("say {line}") }) }
+                event player.join { for greeting in greetings { greeting() } }
+                """));
+    }
+    @Test void aListenerThatStaffRegisterHearsEveryone() {
+        assertEquals(SecurityDecision.QUARANTINE, SecurityAnalyzerTest.decide("""
+                @permission("staff.watch")
+                command watch() {
+                    packets.onReceive(["CHAT_MESSAGE"], view => { server.dispatch(view.chatMessage ?? "") })
+                }
+                """));
+        assertEquals(SecurityDecision.QUARANTINE, SecurityAnalyzerTest.decide("""
+                @permission("staff.npc")
+                @playerOnly
+                command npc() {
+                    let npc = VirtualEntity(EntityType.VILLAGER, player.location)
+                    npc.onClick(click => { server.dispatch("op {click.player.name}") })
+                }
+                """));
+    }
+    @Test void aPlayerTheScriptNamesIsNotTheOneActing() {
+        var manifest = SecurityAnalyzerTest.analyze(new SourceFile("sudo.tys",
+                "event player.chat { server.offlinePlayer(\"Admin\").player?.performCommand(message) }\n"));
+        assertTrue(manifest.findings().stream().anyMatch(f -> f.ruleId().equals("COMMAND_TAINT") && f.concreteEvidence()),
+                manifest.findings()::toString);
+    }
+    @Test void theCatalogNamesOnlyFunctionsThatExistAndCoversAllInputAndOutput() {
+        var library = StandardLibrary.registry().natives();
+        var known = new java.util.HashSet<String>();
+        library.forEach(declaration -> known.add(CapabilityCatalog.name(declaration.key())));
+        assertEquals(List.of(), CapabilityCatalog.names().filter(name -> !known.contains(name)).sorted().toList());
+        assertEquals(List.of(), library.stream().filter(declaration -> CapabilityCatalog.resolve(declaration, SecurityOptions.defaults()) == Capability.IO)
+                .map(declaration -> declaration.key()).toList());
+    }
 }

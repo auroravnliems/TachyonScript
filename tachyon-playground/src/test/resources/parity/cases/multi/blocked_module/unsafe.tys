@@ -1,0 +1,7 @@
+function run(text: string) {
+    server.dispatch(text)
+}
+
+event player.chat {
+    run(message)
+}

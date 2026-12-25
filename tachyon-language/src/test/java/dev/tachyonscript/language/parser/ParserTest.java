@@ -252,6 +252,8 @@ class ParserTest {
     @Test
     void reportsUnsupportedFeaturesWithAlternatives() {
         assertMessage("gui shop {\n}\nfunction ok() {}", DiagnosticCode.UNSUPPORTED_FEATURE, "Menu(");
+        assertMessage("gui shop {\n}\nfunction ok() {}", DiagnosticCode.UNSUPPORTED_FEATURE, "https://wiki.asgmc.net/tachyonscript/menus/");
+        assertMessage("eventtype shop {\n}\nfunction ok() {}", DiagnosticCode.UNSUPPORTED_FEATURE, "https://wiki.asgmc.net/tachyonscript/writing-addons/");
         assertMessage("function f() {\n    wait 5 seconds\n}", DiagnosticCode.UNSUPPORTED_FEATURE, "after 5 seconds");
         assertMessage("function f() { try { } }", DiagnosticCode.EXPECTED_TOKEN, "catch");
     }

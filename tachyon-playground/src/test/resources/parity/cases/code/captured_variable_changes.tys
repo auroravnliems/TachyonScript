@@ -1,0 +1,5 @@
+event player.join {
+    var total = 0
+    server.players.forEach(p => log("{total}"))
+    total += 1
+}

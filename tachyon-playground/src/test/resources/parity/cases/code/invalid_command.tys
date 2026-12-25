@@ -1,0 +1,2 @@
+command bad_command(values: List<int>) {
+}

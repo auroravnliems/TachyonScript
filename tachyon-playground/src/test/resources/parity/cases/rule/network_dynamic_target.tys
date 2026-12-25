@@ -1,0 +1,3 @@
+command parity_fetch(url: string) {
+    web.get(url, (status, body) => { log("{status} {body.length}") })
+}

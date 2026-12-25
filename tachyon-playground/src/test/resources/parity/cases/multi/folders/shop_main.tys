@@ -1,0 +1,5 @@
+import shop.items as items
+
+event player.join {
+    player.send("{items.price()}")
+}

@@ -1,0 +1,4 @@
+@permission("admin.run")
+command parity_twice(value: string) {
+    server.dispatch(value)
+}

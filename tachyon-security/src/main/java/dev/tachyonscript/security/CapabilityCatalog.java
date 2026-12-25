@@ -4,22 +4,27 @@ import dev.tachyonscript.api.declaration.Effect;
 import dev.tachyonscript.api.declaration.NativeDeclaration;
 
 import java.util.Set;
+import java.util.stream.Stream;
 
 /** Classification is based on the bound declaration, never an unresolved source name. */
 public final class CapabilityCatalog {
     /** A command block runs its command with operator rights, so filling one is like using the console. */
-    private static final Set<String> CONSOLE = Set.of("server.dispatch", "CommandSender.dispatch", "server.consoleCommand",
-            "Block.command:set");
+    private static final Set<String> CONSOLE = Set.of("server.dispatch", "CommandSender.dispatch", "Block.command:set",
+            "ServerCommandEvent.command:set");
     private static final Set<String> PLAYER = Set.of("Player.performCommand", "Player.chat");
     private static final Set<String> PRIVILEGE = Set.of("Player.addPermission", "Player.removePermission",
-            "permissions.addGroup", "permissions.removeGroup",
-            "OfflinePlayer.op:set", "Player.op:set", "CommandSender.op:set");
+            "permissions.addGroup", "permissions.removeGroup", "OfflinePlayer.setOp");
     private static final Set<String> READ = Set.of("files.read", "files.lines", "files.exists", "files.list");
-    private static final Set<String> QUERY = Set.of("Database.execute", "Database.update", "Database.query",
-            "Database.queryOne", "Database.scalar");
-    private static final Set<String> SCHEDULING = Set.of("$after", "$every", "$async", "$sync");
+    private static final Set<String> QUERY = Set.of("Database.execute", "Database.update", "Database.updateSync", "Database.query",
+            "Database.queryFirst", "Database.querySync");
+    private static final Set<String> CANCEL = Set.of("Cancellable.cancel", "Cancellable.uncancel", "Cancellable.cancelled:set");
 
     private CapabilityCatalog() { }
+
+    /** Every function this catalogue names, for the check that they exist. */
+    static Stream<String> names() {
+        return Stream.of(CONSOLE, PLAYER, PRIVILEGE, READ, QUERY, CANCEL).flatMap(Set::stream);
+    }
 
     public static Capability resolve(NativeDeclaration declaration, SecurityOptions options) {
         Capability override = options.additionalCapabilities().get(declaration.key());
@@ -35,10 +40,10 @@ public final class CapabilityCatalog {
         if (name.equals("files.delete")) return Capability.FILE_DELETE;
         if (QUERY.contains(name)) return Capability.DATABASE_QUERY;
         if (name.equals("Database") || name.equals("Database.sqlite")) return Capability.DATABASE_OPEN;
-        if (name.startsWith("$sched.") || SCHEDULING.contains(name)) return Capability.SCHEDULE;
+        if (name.startsWith("$sched.")) return Capability.SCHEDULE;
         if (name.endsWith(".hasPermission")) return Capability.PERMISSION_CHECK;
-        if (name.endsWith("Event.cancelled:set") || name.endsWith("Event.cancel") || name.endsWith("Event.uncancel")) return Capability.EVENT_CANCEL;
-        if (name.startsWith("DatabaseRow.") || name.startsWith("Row.") || name.endsWith(".tag") || name.equals("papi.parse"))
+        if (CANCEL.contains(name)) return Capability.EVENT_CANCEL;
+        if (name.startsWith("Row.") || name.endsWith(".tag") || name.equals("papi.parse"))
             return Capability.EXTERNAL_DATA;
         if (declaration.isPure()) return Capability.PURE;
         if (declaration.effects().contains(Effect.IO)) return Capability.IO;

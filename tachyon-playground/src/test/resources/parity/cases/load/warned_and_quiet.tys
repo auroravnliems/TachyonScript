@@ -1,0 +1,8 @@
+@permission("admin.run")
+command parity_warn(value: string) {
+    let unused = 1
+    server.dispatch(value)
+    server.dispatch(value + "x")
+    server.dispatch(value + "y")
+    server.dispatch(value + "z")
+}

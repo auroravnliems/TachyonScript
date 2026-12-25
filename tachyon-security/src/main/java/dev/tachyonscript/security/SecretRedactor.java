@@ -7,15 +7,17 @@ import java.util.regex.Pattern;
 
 /** Masks exact configured secrets and common credential forms before text leaves the analyzer. */
 public final class SecretRedactor {
-    /** Identifier names that announce a credential ({@code apiKey = "..."}). */
-    static final Pattern SECRET_NAME = Pattern.compile(".*(password|passwd|api.?key|secret|token|webhook|credential).*");
+    private static final Pattern SECRET_NAME = Pattern.compile("password|passwd|api.?key|secret|token|webhook|credential");
+
+    /** Whether an identifier announces a credential ({@code apiKey = "..."}). */
+    static boolean secretName(String identifier) { return SECRET_NAME.matcher(identifier.toLowerCase(java.util.Locale.ROOT)).find(); }
 
     public SecretRedactor withSource(dev.tachyonscript.language.source.SourceFile source) {
         java.util.List<String> values = new java.util.ArrayList<>(configured);
         var tokens = dev.tachyonscript.language.lexer.Lexer.lex(source, new dev.tachyonscript.language.diagnostic.DiagnosticCollector()).tokens();
         for (int i = 0; i < tokens.size(); i++) {
             if (!tokens.get(i).is(dev.tachyonscript.language.lexer.TokenKind.IDENTIFIER)
-                    || !SECRET_NAME.matcher(tokens.get(i).text().toLowerCase(java.util.Locale.ROOT)).matches()) continue;
+                    || !secretName(tokens.get(i).text())) continue;
             for (int j = i + 1; j < Math.min(tokens.size() - 1, i + 8); j++) {
                 if (tokens.get(j).is(dev.tachyonscript.language.lexer.TokenKind.NEWLINE)) break;
                 if (tokens.get(j).is(dev.tachyonscript.language.lexer.TokenKind.EQ) && tokens.get(j + 1).value() instanceof String value && value.length() >= 4) {

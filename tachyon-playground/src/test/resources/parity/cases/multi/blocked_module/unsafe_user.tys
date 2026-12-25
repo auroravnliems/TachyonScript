@@ -1,0 +1,5 @@
+import unsafe
+
+event player.join {
+    unsafe.run("say hi")
+}

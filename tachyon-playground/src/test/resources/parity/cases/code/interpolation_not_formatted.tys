@@ -1,0 +1,4 @@
+event player.join {
+    let prefix = "<red>[VIP]"
+    player.send("{prefix} hi")
+}

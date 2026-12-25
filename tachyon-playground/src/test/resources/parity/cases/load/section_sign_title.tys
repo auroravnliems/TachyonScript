@@ -1,0 +1,3 @@
+event player.join {
+    player.title("§aHi", "there {player.name}")
+}

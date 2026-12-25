@@ -1,0 +1,5 @@
+import broken
+
+event player.join {
+    broken.f()
+}

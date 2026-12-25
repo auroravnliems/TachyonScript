@@ -1,0 +1,5 @@
+import cycle_b
+
+function f() {
+    cycle_b.f()
+}

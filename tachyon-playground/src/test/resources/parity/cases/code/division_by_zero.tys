@@ -1,0 +1,4 @@
+event player.join {
+    let a = 1 / 0
+    log("{a}")
+}

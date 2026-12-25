@@ -1,0 +1,11 @@
+function f() {
+    log("x")
+}
+
+command parity_twice {
+    let unused = 1
+}
+
+placeholder twice {
+    return "b"
+}

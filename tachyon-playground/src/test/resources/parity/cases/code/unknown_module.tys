@@ -1,0 +1,5 @@
+import nothing
+
+event player.join {
+    nothing.f()
+}

@@ -34,7 +34,8 @@ public final class JavaConventionsPlugin implements Plugin<Project> {
 
         // Only modules that load Paper 26.3 require Java 25. Keep the standalone CLI and engine on 21.
         int release = switch (project.getName()) {
-            case "tachyon-platform-paper", "tachyon-plugin", "tachyon-integration", "tachyon-benchmarks" -> 25;
+            case "tachyon-platform-paper", "tachyon-plugin", "tachyon-integration", "tachyon-benchmarks",
+                 "tachyon-playground" -> 25;
             default -> 21;
         };
 

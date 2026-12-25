@@ -1,0 +1,12 @@
+var count = 0
+playerdata var coins: int = 0
+
+record Offer(name: string, price: int)
+
+function price(item: Offer): int {
+    return item.price
+}
+
+function greet(p: Player) {
+    p.send("§aHi {count}")
+}

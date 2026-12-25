@@ -1,0 +1,3 @@
+command parity_delete(name: string) {
+    files.delete(name)
+}

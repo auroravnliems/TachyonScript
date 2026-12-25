@@ -1,0 +1,3 @@
+function price(): int {
+    return 5
+}

@@ -69,4 +69,5 @@ include(
     "tachyon-tests",
     "tachyon-benchmarks",
     "tachyon-integration",
+    "tachyon-playground",
 )

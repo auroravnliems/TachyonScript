@@ -1,0 +1,5 @@
+function f(a: int): string {
+    return switch a {
+        case 1 -> "one"
+    }
+}

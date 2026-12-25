@@ -1,0 +1,3 @@
+event player.join {
+    files.write("../../server.properties", "x")
+}

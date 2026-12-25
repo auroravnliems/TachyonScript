@@ -1,0 +1,4 @@
+event player.join {
+    let url = files.read("webhook.txt") ?? ""
+    web.post(url, "[]", "application/json", (status, body) => { log("{status} {body.length}") })
+}

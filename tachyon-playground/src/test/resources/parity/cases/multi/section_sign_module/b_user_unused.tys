@@ -1,0 +1,5 @@
+import legacy
+
+event player.join {
+    player.send("Hi")
+}

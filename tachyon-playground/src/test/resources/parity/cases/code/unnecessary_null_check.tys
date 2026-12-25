@@ -1,0 +1,5 @@
+event player.join {
+    if player == null {
+        return
+    }
+}

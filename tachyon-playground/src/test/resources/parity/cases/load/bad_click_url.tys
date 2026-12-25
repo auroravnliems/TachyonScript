@@ -1,0 +1,3 @@
+event player.join {
+    player.send("<click:open_url:'not a url'>x</click>")
+}

@@ -1,0 +1,5 @@
+event region.enter {
+    if region.id == "vip" && !player.hasPermission("region.vip") {
+        event.cancel()
+    }
+}

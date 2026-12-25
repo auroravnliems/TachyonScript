@@ -25,6 +25,9 @@ class SecurityAnalyzerTest {
     static SecurityManifest analyze(SourceFile file) {
         return new SecurityAnalyzer(SecurityOptions.defaults()).analyze(compile(file)).get(file.path());
     }
+    static SecurityDecision decide(String text) {
+        return SecurityPolicyEngine.decide(analyze(new SourceFile("script.tys", text)).findings(), SecurityOptions.defaults());
+    }
     @ParameterizedTest
     @ValueSource(strings = {"\n", "\r\n", "\r"})
     void followsExactLocationsAcrossLineEndingsUnicodeCommentsAndBlankLines(String newline) {
@@ -83,6 +86,19 @@ class SecurityAnalyzerTest {
                 command look(name: string) { }
                 """));
         assertTrue(SecurityPolicyEngine.decide(suggest.findings(), SecurityOptions.defaults()).deniesExecution());
+    }
+    @Test void aScriptThatDoesNotCompileIsScannedToo() {
+        SourceFile broken = new SourceFile("broken.tys", """
+                event player.join { continue }
+                event player.chat {
+                    if message == "x" { break }
+                    message.missing()
+                    server.dispatch(message)
+                }
+                """);
+        var bound = COMPILER.compile(List.of(broken)).modules().stream().map(m -> m.bound()).toList();
+        var manifest = new SecurityAnalyzer(SecurityOptions.defaults()).analyze(bound).get(broken.path());
+        assertTrue(manifest.findings().stream().anyMatch(f -> f.ruleId().equals("COMMAND_TAINT")), manifest.findings()::toString);
     }
     @Test void globalTaintReachesAFixedPointAcrossHandlers() {
         var manifest = analyze(new SourceFile("global.tys", "var saved = \"\"\nvar count = 0\nevent player.chat { saved = message }\nevent player.join {\n    count += 1\n    server.dispatch(saved)\n}\n"));

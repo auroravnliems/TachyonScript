@@ -23,7 +23,8 @@ application {
 // The tests compile every example in the documentation and the wiki and check that the
 // generated reference is current, so the documentation is an input of the test task.
 // The wiki is its own repository (TachyonScript.wiki): the tests read it from wiki/ next to the
-// sources, or from the checkout given with -Ptachyon.wiki=<folder>; without one they skip it.
+// sources, or from the checkout given with -Ptachyon.wiki=<folder>. The GitHub repository has no
+// docs/. The tests skip whichever of the two is missing.
 val wiki = rootProject.file(providers.gradleProperty("tachyon.wiki").getOrElse("wiki"))
 tasks.test {
     systemProperty("tachyon.wiki", wiki.absolutePath)

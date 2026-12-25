@@ -21,6 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # The documentation is the wiki. The tests compile its examples and compare its API
+      # reference with the standard library, so push the wiki before the code it describes.
+      - uses: actions/checkout@v7
+        with:
+          repository: auroravnliems/TachyonScript.wiki
+          path: wiki
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

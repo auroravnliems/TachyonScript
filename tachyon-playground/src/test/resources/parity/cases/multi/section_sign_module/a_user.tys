@@ -1,0 +1,6 @@
+import legacy
+
+event player.join {
+    legacy.greet(player)
+    legacy.count += legacy.price(legacy.Offer("x", 5))
+}

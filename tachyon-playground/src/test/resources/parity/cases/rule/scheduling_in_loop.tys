@@ -1,0 +1,7 @@
+command parity_loop(times: int) {
+    for i in 0..times {
+        after 1 second {
+            log("{i}")
+        }
+    }
+}

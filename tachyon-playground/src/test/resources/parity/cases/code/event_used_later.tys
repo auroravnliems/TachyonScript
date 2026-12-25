@@ -1,0 +1,5 @@
+event block.break {
+    after 1 second {
+        event.cancel()
+    }
+}

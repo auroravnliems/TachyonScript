@@ -1,0 +1,7 @@
+function f(n: int): int {
+    return n <= 0 ? 0 : f(n - 1)
+}
+
+event player.join {
+    log("{f(3)}")
+}

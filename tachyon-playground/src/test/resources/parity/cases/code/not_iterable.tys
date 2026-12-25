@@ -1,0 +1,4 @@
+event player.join {
+    for x in 5 {
+    }
+}

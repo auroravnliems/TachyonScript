@@ -1,0 +1,3 @@
+function rows(): int {
+    return 3
+}
